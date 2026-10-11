@@ -1,0 +1,33 @@
+
+# Laravel environment
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies
+**/vendor/
+**/node_modules/
+
+# Laravel generated files
+**/public/build/
+**/public/hot
+**/storage/logs/*.log
+**/.phpunit.cache/
+
+# Local databases
+**/*.sqlite
+**/*.sqlite-journal
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Sensitive keys
+*.pem
+*.key
+
+# Local Codex instructions and prompts
+/AGENTS.md
+/PROMPTS_CODEX_NCKH.md
