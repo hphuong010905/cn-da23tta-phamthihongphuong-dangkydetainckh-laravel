@@ -26,6 +26,7 @@ Route::prefix('prototype')->name('prototype.')
         Route::view('/projects', 'prototype.projects', [
             'sampleProjects' => $samples['projects'],
         ])->name('projects');
+        Route::view('/projects/create', 'prototype.projects.create')->name('projects.create');
         Route::view('/schedule', 'prototype.schedule', [
             'sampleEvents' => $samples['events'],
         ])->name('schedule');

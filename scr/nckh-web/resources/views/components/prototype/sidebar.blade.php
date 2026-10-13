@@ -14,7 +14,7 @@
         <p class="px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Không gian nghiên cứu</p>
         <nav class="mt-4 space-y-1.5" aria-label="Điều hướng nguyên mẫu">
             @foreach ($items as $item)
-                @php($active = request()->routeIs($item['route']))
+                @php($active = request()->routeIs($item['route'], $item['route'].'.*'))
                 <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
                     @class([
                         'flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition-colors duration-150',

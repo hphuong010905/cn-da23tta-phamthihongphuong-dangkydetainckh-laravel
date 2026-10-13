@@ -17,7 +17,13 @@
                 <h2 id="projects-title" class="text-base font-semibold text-slate-900">Danh sách hồ sơ mẫu</h2>
                 <p class="mt-1 text-xs leading-5 text-slate-500">Tên, lĩnh vực và nhóm bên dưới đều là dữ liệu minh họa.</p>
             </div>
-            <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">{{ count($sampleProjects) }} hồ sơ mẫu</span>
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">{{ count($sampleProjects) }} hồ sơ mẫu</span>
+                <a href="{{ route('prototype.projects.create') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-slate-700">
+                    Đăng ký đề tài
+                    <x-prototype.icon name="arrow-right" class="size-4" />
+                </a>
+            </div>
         </div>
         <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Bảng hồ sơ minh họa, có thể cuộn ngang trên màn hình nhỏ">
             <table class="w-full min-w-[580px] text-left text-sm">
