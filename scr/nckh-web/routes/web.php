@@ -1,9 +1,58 @@
 <?php
 
+use App\Enums\UserRole;
+use App\Http\Controllers\Accounts\LecturerApprovalController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\RoleHomeController;
+use App\Http\Middleware\EnsureAccountIsApproved;
+use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::get('/register/student', [RegisteredUserController::class, 'createStudent'])->name('register.student');
+Route::post('/register/student', [RegisteredUserController::class, 'storeStudent'])->name('register.student.store');
+Route::get('/register/lecturer', [RegisteredUserController::class, 'createLecturer'])->name('register.lecturer');
+Route::post('/register/lecturer', [RegisteredUserController::class, 'storeLecturer'])->name('register.lecturer.store');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware('signed')->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:6,1')->name('verification.send');
+
+    Route::get('/app', [RoleHomeController::class, 'index'])->name('home');
+
+    Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Lecturer->value])
+        ->get('/account/approval-pending', [RoleHomeController::class, 'pending'])
+        ->name('account.approval-pending');
+
+    Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Student->value])
+        ->get('/app/student', [RoleHomeController::class, 'student'])->name('app.student');
+
+    Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Lecturer->value, EnsureAccountIsApproved::class])
+        ->get('/app/lecturer', [RoleHomeController::class, 'lecturer'])->name('app.lecturer');
+
+    Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::SchoolStaff->value])
+        ->get('/app/school-staff', [RoleHomeController::class, 'schoolStaff'])->name('app.school-staff');
+
+    Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Admin->value])
+        ->group(function () {
+            Route::get('/app/admin', [RoleHomeController::class, 'admin'])->name('app.admin');
+            Route::get('/app/admin/lecturers/pending', [LecturerApprovalController::class, 'index'])
+                ->name('admin.lecturers.pending');
+            Route::post('/app/admin/lecturers/{lecturer}/approve', [LecturerApprovalController::class, 'approve'])
+                ->name('admin.lecturers.approve');
+        });
 });
 
 // Read-only UI previews: no authentication, session storage, or form submission.

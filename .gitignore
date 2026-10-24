@@ -31,3 +31,7 @@ Thumbs.db
 # Local Codex instructions and prompts
 /AGENTS.md
 /PROMPTS_CODEX_NCKH.md
+
+# Tai lieu phan tich nghiep vu noi bo
+/setup/analysis/*.md
+/setup/analysis/**/*.md
