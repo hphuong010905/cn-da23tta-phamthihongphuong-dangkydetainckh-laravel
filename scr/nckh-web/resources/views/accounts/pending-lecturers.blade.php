@@ -5,11 +5,11 @@
 @section('content')
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <p class="text-xs font-semibold uppercase tracking-widest text-teal-700">Quản trị tài khoản</p>
+            <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Quản trị tài khoản</p>
             <h1 class="mt-2 text-2xl font-bold text-slate-900">Giảng viên chờ xác nhận</h1>
             <p class="mt-2 text-sm text-slate-600">Chỉ hiển thị tài khoản giảng viên đã xác minh email.</p>
         </div>
-        <a href="{{ route('app.admin') }}" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-white">Quay lại</a>
+        <a href="{{ route('app.admin') }}" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold transition-colors hover:border-blue-200 hover:bg-blue-50">Quay lại</a>
     </div>
     <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table class="w-full min-w-[560px] text-left text-sm">
@@ -23,7 +23,7 @@
                         <td class="px-5 py-4">
                             <form method="POST" action="{{ route('admin.lecturers.approve', $lecturer) }}">
                                 @csrf
-                                <button type="submit" class="rounded-lg bg-slate-900 px-3 py-2 font-semibold text-white hover:bg-slate-700">Xác nhận</button>
+                                <button type="submit" class="rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white transition-colors hover:bg-blue-700">Xác nhận</button>
                             </form>
                         </td>
                     </tr>

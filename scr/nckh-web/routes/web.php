@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\RoleHomeController;
+use App\Http\Controllers\Student\ProjectController;
 use App\Http\Middleware\EnsureAccountIsApproved;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,18 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Student->value])
         ->get('/app/student', [RoleHomeController::class, 'student'])->name('app.student');
+
+    Route::prefix('/app/student/projects')
+        ->name('student.projects.')
+        ->middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Student->value])
+        ->group(function () {
+            Route::get('/', [ProjectController::class, 'index'])->name('index');
+            Route::get('/create', [ProjectController::class, 'create'])->name('create');
+            Route::post('/', [ProjectController::class, 'store'])->name('store');
+            Route::get('/{project}', [ProjectController::class, 'show'])->name('show');
+            Route::get('/{project}/documents/{document}/download', [ProjectController::class, 'download'])
+                ->name('documents.download');
+        });
 
     Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Lecturer->value, EnsureAccountIsApproved::class])
         ->get('/app/lecturer', [RoleHomeController::class, 'lecturer'])->name('app.lecturer');

@@ -12,6 +12,11 @@
 
 /* Scoped to the prototype so the existing welcome page keeps its appearance. */
 @layer components {
+    .portal-ui :where(a, button, input, select):focus-visible {
+        outline: 3px solid #2563eb;
+        outline-offset: 3px;
+    }
+
     .prototype-ui {
         font-family: 'Segoe UI', system-ui, sans-serif;
     }
