@@ -3,13 +3,14 @@
 @section('title', 'Hồ sơ đề tài của tôi')
 
 @section('content')
+    <div class="mx-auto max-w-6xl">
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Khu vực sinh viên</p>
             <h1 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">Hồ sơ đề tài của tôi</h1>
             <p class="mt-2 text-sm text-slate-600">Chỉ hiển thị hồ sơ do bạn là chủ nhiệm và đã gửi thành công.</p>
         </div>
-        <a href="{{ route('student.projects.create') }}" class="inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Đăng ký đề tài</a>
+        <a href="{{ route('student.projects.create') }}" class="inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Đăng ký đề tài</a>
     </div>
 
     <div class="space-y-3">
@@ -37,4 +38,5 @@
     </div>
 
     <div class="mt-6">{{ $projects->links() }}</div>
+    </div>
 @endsection

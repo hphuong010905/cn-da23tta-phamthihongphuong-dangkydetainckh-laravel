@@ -10,9 +10,9 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
-/* Scoped to the prototype so the existing welcome page keeps its appearance. */
+/* Keep focus styles scoped to the real portal and the separate prototype. */
 @layer components {
-    .portal-ui :where(a, button, input, select):focus-visible {
+    .portal-ui :where(a, button, input, select, summary, textarea):focus-visible {
         outline: 3px solid #2563eb;
         outline-offset: 3px;
     }

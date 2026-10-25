@@ -3,6 +3,7 @@
 @section('title', 'Hồ sơ đề tài #' . $project->id)
 
 @section('content')
+    <div class="mx-auto max-w-6xl">
     <a href="{{ route('student.projects.index') }}" class="text-sm font-semibold text-blue-700 hover:underline">← Hồ sơ của tôi</a>
     <div class="mt-5 flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
@@ -15,7 +16,7 @@
 
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h2 class="text-lg font-semibold text-slate-900">Người tham gia</h2>
+            <h2 class="text-xl font-semibold text-slate-900">Người tham gia</h2>
             <dl class="mt-4 space-y-3 text-sm">
                 <div><dt class="font-semibold text-slate-700">Chủ nhiệm</dt><dd class="mt-1 break-words text-slate-600">{{ $project->principalStudent->name }} ({{ $project->principalStudent->email }})</dd></div>
                 <div><dt class="font-semibold text-slate-700">Giảng viên hướng dẫn</dt><dd class="mt-1 break-words text-slate-600">{{ $project->supervisorLecturer->name }} ({{ $project->supervisorLecturer->email }})</dd></div>
@@ -31,14 +32,15 @@
         </section>
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h2 class="text-lg font-semibold text-slate-900">Tệp thuyết minh</h2>
+            <h2 class="text-xl font-semibold text-slate-900">Tệp thuyết minh</h2>
             @if ($currentDocument)
                 <p class="mt-4 break-all text-sm font-medium text-slate-800">{{ $currentDocument->original_name }}</p>
                 <p class="mt-1 text-xs text-slate-600">Phiên bản {{ $currentDocument->version_number }} · {{ number_format($currentDocument->size_bytes / 1024, 1) }} KiB</p>
-                <a href="{{ route('student.projects.documents.download', [$project, $currentDocument]) }}" class="mt-5 inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Tải tệp</a>
+                <a href="{{ route('student.projects.documents.download', [$project, $currentDocument]) }}" class="mt-5 inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Tải tệp</a>
             @else
                 <p class="mt-4 text-sm text-slate-600">Không tìm thấy thông tin tệp.</p>
             @endif
         </section>
+    </div>
     </div>
 @endsection

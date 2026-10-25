@@ -12,27 +12,27 @@
             @csrf
             <div>
                 <label for="name" class="block text-sm font-medium">Họ và tên</label>
-                <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required maxlength="255" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
+                <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required maxlength="255" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
                 @error('name') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="email" class="block text-sm font-medium">Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required maxlength="255" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
+                <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required maxlength="255" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
                 @error('email') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="password" class="block text-sm font-medium">Mật khẩu</label>
-                <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
+                <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
                 @error('password') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="password_confirmation" class="block text-sm font-medium">Nhập lại mật khẩu</label>
-                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required minlength="8" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
+                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required minlength="8" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
             </div>
             @foreach (['role', 'approved_at', 'approved_by_user_id', 'email_verified_at'] as $protectedField)
                 @error($protectedField) <p class="text-sm text-red-700">{{ $message }}</p> @enderror
             @endforeach
-            <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-blue-700">Tạo tài khoản</button>
+            <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700">Tạo tài khoản</button>
         </form>
         <p class="mt-5 text-sm text-slate-600"><a href="{{ route('login') }}" class="font-semibold text-blue-700 hover:underline">Quay lại đăng nhập</a></p>
     </div>

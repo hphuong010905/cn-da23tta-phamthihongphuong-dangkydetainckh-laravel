@@ -12,18 +12,18 @@
             @csrf
             <div>
                 <label for="email" class="block text-sm font-medium">Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required autofocus class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
+                <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required autofocus class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
                 @error('email') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="password" class="block text-sm font-medium">Mật khẩu</label>
-                <input id="password" name="password" type="password" autocomplete="current-password" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
+                <input id="password" name="password" type="password" autocomplete="current-password" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
                 @error('password') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
             </div>
             <label class="flex items-center gap-2 text-sm text-slate-600">
                 <input type="checkbox" name="remember" value="1" class="rounded border-slate-300 text-blue-700"> Ghi nhớ đăng nhập
             </label>
-            <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-blue-700">Đăng nhập</button>
+            <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700">Đăng nhập</button>
         </form>
         <div class="mt-6 border-t border-slate-200 pt-5 text-sm text-slate-600">
             <p>Chưa có tài khoản?</p>
