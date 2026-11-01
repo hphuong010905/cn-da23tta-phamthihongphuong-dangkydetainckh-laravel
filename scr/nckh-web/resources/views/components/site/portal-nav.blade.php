@@ -5,10 +5,12 @@
         @foreach ($items as $item)
             @php($active = request()->routeIs(...$item['active']))
             <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif @class([
-                'rounded-lg px-3 py-2 text-sm transition-colors',
+                'rounded-lg px-3 text-sm transition-colors',
+                'py-3' => $mobile,
+                'py-2' => ! $mobile,
                 'block' => $mobile,
-                'font-semibold bg-blue-50 text-blue-700' => $active,
-                'font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-700' => ! $active,
+                'font-semibold bg-blue-100 text-site-footer ring-1 ring-blue-300' => $active,
+                'font-medium text-site-footer hover:bg-blue-50 hover:text-blue-700' => ! $active,
             ])>{{ $item['label'] }}</a>
         @endforeach
     </nav>

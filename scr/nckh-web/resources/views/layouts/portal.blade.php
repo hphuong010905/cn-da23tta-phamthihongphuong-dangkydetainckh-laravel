@@ -7,7 +7,7 @@
     <title>@yield('title', 'Trang chủ') | Cổng Đăng ký NCKH Sinh viên</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="portal-ui flex min-h-dvh flex-col bg-slate-50 font-sans text-slate-800 antialiased">
+<body class="portal-ui flex min-h-dvh flex-col bg-site-content font-sans text-slate-900 antialiased">
     <a href="#noi-dung" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3">Đến nội dung chính</a>
     <x-site.header />
 
