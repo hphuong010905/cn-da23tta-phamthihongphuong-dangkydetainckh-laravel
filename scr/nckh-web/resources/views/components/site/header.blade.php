@@ -11,7 +11,7 @@
     $portalLinks = $user?->hasVerifiedEmail() ? match ($user->role) {
         \App\Enums\UserRole::Student => [
             ['label' => 'Trang chủ', 'route' => 'app.student', 'active' => ['app.student']],
-            ['label' => 'Hồ sơ của tôi', 'route' => 'student.projects.index', 'active' => ['student.projects.index', 'student.projects.show', 'student.projects.documents.*']],
+            ['label' => 'Hồ sơ của tôi', 'route' => 'student.projects.index', 'active' => ['student.projects.index', 'student.projects.show', 'student.projects.documents.*', 'student.projects.revisions.*']],
             ['label' => 'Đăng ký đề tài', 'route' => 'student.projects.create', 'active' => ['student.projects.create']],
         ],
         \App\Enums\UserRole::Lecturer => $user->approved_at ? [
@@ -19,6 +19,7 @@
         ] : [],
         \App\Enums\UserRole::SchoolStaff => [
             ['label' => 'Trang chủ', 'route' => 'app.school-staff', 'active' => ['app.school-staff']],
+            ['label' => 'Hồ sơ đề tài', 'route' => 'school-staff.projects.index', 'active' => ['school-staff.projects.*']],
         ],
         \App\Enums\UserRole::Admin => [
             ['label' => 'Trang chủ', 'route' => 'app.admin', 'active' => ['app.admin']],

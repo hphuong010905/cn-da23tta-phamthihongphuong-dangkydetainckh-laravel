@@ -11,8 +11,26 @@
             <h1 class="mt-2 break-words text-2xl font-bold text-slate-900 sm:text-3xl">{{ $project->title }}</h1>
             <p class="mt-2 text-sm text-slate-600">Gửi lúc {{ $project->submitted_at->format('d/m/Y H:i') }}</p>
         </div>
-        <span class="rounded-full bg-green-50 px-3 py-2 text-sm font-semibold text-green-800">{{ $project->status->label() }}</span>
+        <x-site.project-status :status="$project->status" class="py-2 text-sm" />
     </div>
+
+    @if ($project->status === \App\Enums\ProjectStatus::SupplementationRequested && $project->openRevisionRequest)
+        <section class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
+            <h2 class="text-lg font-semibold text-amber-900">Hồ sơ cần bổ sung</h2>
+            <p class="mt-2 whitespace-pre-wrap break-words text-sm text-amber-900">{{ $project->openRevisionRequest->note }}</p>
+            <p class="mt-2 text-xs text-amber-800">Yêu cầu lúc {{ $project->openRevisionRequest->requested_at->format('d/m/Y H:i') }}</p>
+
+            <form method="POST" action="{{ route('student.projects.revisions.store', $project) }}" enctype="multipart/form-data" class="mt-5 space-y-3 border-t border-amber-200 pt-5">
+                @csrf
+                <div>
+                    <label for="proposal_file" class="block text-sm font-medium text-amber-900">Tệp thuyết minh mới (PDF hoặc DOCX, tối đa 10 MiB)</label>
+                    <input id="proposal_file" name="proposal_file" type="file" accept=".pdf,.docx" required class="mt-2 block w-full min-w-0 rounded-xl border border-amber-300 bg-white p-2.5 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-semibold file:text-blue-700 focus:outline-2 focus:outline-blue-600">
+                    @error('proposal_file') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                </div>
+                <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Nộp hồ sơ bổ sung</button>
+            </form>
+        </section>
+    @endif
 
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -39,6 +57,17 @@
                 <a href="{{ route('student.projects.documents.download', [$project, $currentDocument]) }}" class="mt-5 inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Tải tệp</a>
             @else
                 <p class="mt-4 text-sm text-slate-600">Không tìm thấy thông tin tệp.</p>
+            @endif
+            @if ($project->documents->count() > 1)
+                <h3 class="mt-6 border-t border-slate-200 pt-4 text-sm font-semibold text-slate-700">Các phiên bản trước</h3>
+                <ul class="mt-2 space-y-2 text-sm">
+                    @foreach ($project->documents->sortByDesc('version_number')->skip(1) as $document)
+                        <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
+                            <span class="min-w-0 break-all text-slate-700">Phiên bản {{ $document->version_number }} · {{ $document->original_name }}</span>
+                            <a href="{{ route('student.projects.documents.download', [$project, $document]) }}" class="font-semibold text-blue-700 hover:underline">Tải tệp</a>
+                        </li>
+                    @endforeach
+                </ul>
             @endif
         </section>
     </div>

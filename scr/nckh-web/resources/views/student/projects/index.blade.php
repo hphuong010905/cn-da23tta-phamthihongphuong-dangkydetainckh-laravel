@@ -24,7 +24,7 @@
                         <p class="mt-1 text-xs text-slate-500">Gửi lúc {{ $project->submitted_at->format('d/m/Y H:i') }}</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
-                        <span class="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-800">{{ $project->status->label() }}</span>
+                        <x-site.project-status :status="$project->status" />
                         <a href="{{ route('student.projects.show', $project) }}" class="text-sm font-semibold text-blue-700 hover:underline">Xem chi tiết</a>
                     </div>
                 </div>

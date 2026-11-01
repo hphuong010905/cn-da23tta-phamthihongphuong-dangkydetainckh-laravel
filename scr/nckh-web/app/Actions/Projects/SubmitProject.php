@@ -84,6 +84,13 @@ class SubmitProject
                     'version_number' => 1,
                 ]);
 
+                $project->statusHistories()->create([
+                    'from_status' => null,
+                    'to_status' => ProjectStatus::Submitted->value,
+                    'changed_by_user_id' => $student->getKey(),
+                    'created_at' => now(),
+                ]);
+
                 return $project;
             }, 1);
         } catch (Throwable $exception) {

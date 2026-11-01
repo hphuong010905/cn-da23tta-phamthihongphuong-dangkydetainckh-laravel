@@ -7,7 +7,11 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\RoleHomeController;
+use App\Http\Controllers\Projects\ProjectDocumentDownloadController;
+use App\Http\Controllers\SchoolStaff\ProjectController as SchoolStaffProjectController;
+use App\Http\Controllers\SchoolStaff\ProjectProcessingController;
 use App\Http\Controllers\Student\ProjectController;
+use App\Http\Controllers\Student\ProjectRevisionController;
 use App\Http\Middleware\EnsureAccountIsApproved;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
@@ -47,8 +51,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/create', [ProjectController::class, 'create'])->name('create');
             Route::post('/', [ProjectController::class, 'store'])->name('store');
             Route::get('/{project}', [ProjectController::class, 'show'])->name('show');
-            Route::get('/{project}/documents/{document}/download', [ProjectController::class, 'download'])
+            Route::get('/{project}/documents/{document}/download', [ProjectDocumentDownloadController::class, 'student'])
                 ->name('documents.download');
+            Route::post('/{project}/revisions', [ProjectRevisionController::class, 'store'])->name('revisions.store');
         });
 
     Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Lecturer->value, EnsureAccountIsApproved::class])
@@ -56,6 +61,19 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::SchoolStaff->value])
         ->get('/app/school-staff', [RoleHomeController::class, 'schoolStaff'])->name('app.school-staff');
+
+    Route::prefix('/app/school-staff/projects')
+        ->name('school-staff.projects.')
+        ->middleware(['verified', EnsureUserHasRole::class.':'.UserRole::SchoolStaff->value])
+        ->group(function () {
+            Route::get('/', [SchoolStaffProjectController::class, 'index'])->name('index');
+            Route::get('/{project}', [SchoolStaffProjectController::class, 'show'])->name('show');
+            Route::get('/{project}/documents/{document}/download', [ProjectDocumentDownloadController::class, 'schoolStaff'])
+                ->name('documents.download');
+            Route::post('/{project}/receive', [ProjectProcessingController::class, 'receive'])->name('receive');
+            Route::post('/{project}/supplementation-requests', [ProjectProcessingController::class, 'requestSupplementation'])
+                ->name('supplementation-requests.store');
+        });
 
     Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Admin->value])
         ->group(function () {

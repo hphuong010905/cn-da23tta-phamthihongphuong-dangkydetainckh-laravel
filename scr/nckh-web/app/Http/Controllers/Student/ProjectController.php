@@ -6,14 +6,11 @@ use App\Actions\Projects\SubmitProject;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Student\StoreProjectRequest;
-use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProjectController extends Controller
 {
@@ -55,7 +52,7 @@ class ProjectController extends Controller
     public function show(Request $request, int $project): View
     {
         $record = $request->user()->principalProjects()
-            ->with(['principalStudent:id,name,email', 'supervisorLecturer:id,name,email', 'members', 'documents'])
+            ->with(['principalStudent:id,name,email', 'supervisorLecturer:id,name,email', 'members', 'documents', 'openRevisionRequest'])
             ->findOrFail($project);
 
         Gate::authorize('view', $record);
@@ -63,19 +60,6 @@ class ProjectController extends Controller
         return view('student.projects.show', [
             'project' => $record,
             'currentDocument' => $record->documents->sortByDesc('version_number')->first(),
-        ]);
-    }
-
-    public function download(Request $request, int $project, int $document): StreamedResponse
-    {
-        $record = $request->user()->principalProjects()->findOrFail($project);
-        Gate::authorize('download', $record);
-
-        $file = $record->documents()->findOrFail($document);
-        abort_unless(Storage::disk('local')->exists($file->stored_path), 404);
-
-        return Storage::disk('local')->download($file->stored_path, $file->original_name, [
-            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 }

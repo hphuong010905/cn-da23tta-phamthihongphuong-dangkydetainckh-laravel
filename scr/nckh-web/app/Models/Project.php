@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['principal_student_id', 'supervisor_lecturer_id', 'title', 'status', 'submitted_at'])]
 class Project extends Model
@@ -39,5 +40,20 @@ class Project extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(ProjectDocument::class);
+    }
+
+    public function revisionRequests(): HasMany
+    {
+        return $this->hasMany(ProjectRevisionRequest::class);
+    }
+
+    public function openRevisionRequest(): HasOne
+    {
+        return $this->hasOne(ProjectRevisionRequest::class)->whereNull('resolved_at');
+    }
+
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(ProjectStatusHistory::class);
     }
 }
