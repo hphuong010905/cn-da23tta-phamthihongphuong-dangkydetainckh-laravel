@@ -2,11 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\Accounts\ProvisionInternalUser;
 use App\Enums\UserRole;
-use App\Models\User;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +14,7 @@ class ProvisionUser extends Command
 
     protected $description = 'Cấp tài khoản nội bộ cho cán bộ NCKH hoặc quản trị viên';
 
-    public function handle(): int
+    public function handle(ProvisionInternalUser $provisionInternalUser): int
     {
         $role = UserRole::tryFrom($this->argument('role'));
 
@@ -53,14 +51,7 @@ class ProvisionUser extends Command
             return self::FAILURE;
         }
 
-        $user = new User();
-        $user->name = $data['name'];
-        $user->email = $data['email'];
-        $user->password = Hash::make($data['password']);
-        $user->role = $role;
-        $user->save();
-
-        event(new Registered($user));
+        $provisionInternalUser->handle($data, $role);
         $this->info('Đã tạo tài khoản. Người dùng cần xác minh email trước khi truy cập.');
 
         return self::SUCCESS;

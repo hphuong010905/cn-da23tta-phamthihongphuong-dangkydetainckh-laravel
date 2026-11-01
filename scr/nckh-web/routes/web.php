@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Accounts\LecturerApprovalController;
+use App\Http\Controllers\Accounts\SchoolStaffController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -63,6 +64,9 @@ Route::middleware('auth')->group(function () {
                 ->name('admin.lecturers.pending');
             Route::post('/app/admin/lecturers/{lecturer}/approve', [LecturerApprovalController::class, 'approve'])
                 ->name('admin.lecturers.approve');
+            Route::get('/app/admin/staff', [SchoolStaffController::class, 'index'])->name('admin.staff.index');
+            Route::get('/app/admin/staff/create', [SchoolStaffController::class, 'create'])->name('admin.staff.create');
+            Route::post('/app/admin/staff', [SchoolStaffController::class, 'store'])->name('admin.staff.store');
         });
 });
 

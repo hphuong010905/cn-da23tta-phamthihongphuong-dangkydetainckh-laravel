@@ -23,6 +23,7 @@
         \App\Enums\UserRole::Admin => [
             ['label' => 'Trang chủ', 'route' => 'app.admin', 'active' => ['app.admin']],
             ['label' => 'Giảng viên chờ xác nhận', 'route' => 'admin.lecturers.pending', 'active' => ['admin.lecturers.pending']],
+            ['label' => 'Cán bộ NCKH', 'route' => 'admin.staff.index', 'active' => ['admin.staff.*']],
         ],
         default => [],
     } : [];

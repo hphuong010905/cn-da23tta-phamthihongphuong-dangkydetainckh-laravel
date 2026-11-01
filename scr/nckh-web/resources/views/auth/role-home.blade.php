@@ -16,7 +16,10 @@
             <a href="{{ route('student.projects.index') }}" class="mt-6 inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Hồ sơ đề tài của tôi</a>
         @endif
         @if ($role === \App\Enums\UserRole::Admin)
-            <a href="{{ route('admin.lecturers.pending') }}" class="mt-6 inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Xem giảng viên chờ xác nhận</a>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a href="{{ route('admin.lecturers.pending') }}" class="inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Xem giảng viên chờ xác nhận</a>
+                <a href="{{ route('admin.staff.index') }}" class="inline-flex w-full justify-center rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50 sm:w-auto">Cán bộ NCKH</a>
+            </div>
         @endif
     </div>
 @endsection
