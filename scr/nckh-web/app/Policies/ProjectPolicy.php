@@ -37,4 +37,9 @@ class ProjectPolicy
             && $user->hasVerifiedEmail()
             && $project->principal_student_id === $user->getKey();
     }
+
+    public function manageReviewSchedule(User $user, Project $project): bool
+    {
+        return $user->role === UserRole::SchoolStaff && $user->hasVerifiedEmail();
+    }
 }

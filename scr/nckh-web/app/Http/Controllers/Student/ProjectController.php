@@ -52,14 +52,25 @@ class ProjectController extends Controller
     public function show(Request $request, int $project): View
     {
         $record = $request->user()->principalProjects()
-            ->with(['principalStudent:id,name,email', 'supervisorLecturer:id,name,email', 'members', 'documents', 'openRevisionRequest'])
+            ->with([
+                'principalStudent:id,name,email',
+                'supervisorLecturer:id,name,email',
+                'members',
+                'documents',
+                'openRevisionRequest',
+                'reviewScheduleEvents' => fn ($query) => $query->orderBy('version_number'),
+            ])
             ->findOrFail($project);
 
         Gate::authorize('view', $record);
 
+        $latestSchedule = $record->reviewScheduleEvents->last();
+
         return view('student.projects.show', [
             'project' => $record,
             'currentDocument' => $record->documents->sortByDesc('version_number')->first(),
+            'latestSchedule' => $latestSchedule,
+            'activeSchedule' => $latestSchedule?->event_type !== \App\Enums\ReviewScheduleEventType::Cancelled ? $latestSchedule : null,
         ]);
     }
 }

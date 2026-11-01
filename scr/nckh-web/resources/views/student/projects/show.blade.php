@@ -32,6 +32,28 @@
         </section>
     @endif
 
+    @if ($project->status === \App\Enums\ProjectStatus::Received)
+        <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="review-schedule-title">
+            <h2 id="review-schedule-title" class="text-lg font-semibold text-slate-900">Lịch thẩm định</h2>
+            @if ($activeSchedule)
+                <p class="mt-3 text-xl font-semibold text-blue-900">{{ $activeSchedule->scheduled_at->format('d/m/Y H:i') }}</p>
+                <p class="mt-1 break-words text-sm text-slate-700">Địa điểm: {{ $activeSchedule->location }}</p>
+                @if ($activeSchedule->event_type === \App\Enums\ReviewScheduleEventType::Scheduled && filled($activeSchedule->note))
+                    <div class="mt-3 rounded-xl bg-blue-50 p-3">
+                        <p class="text-sm font-semibold text-blue-900">Ghi chú từ cán bộ NCKH</p>
+                        <p class="mt-1 whitespace-pre-wrap break-words text-sm text-slate-700">{{ $activeSchedule->note }}</p>
+                    </div>
+                @endif
+                <p class="mt-2 text-xs text-slate-600">Giờ Việt Nam. Lịch do cán bộ NCKH ghi nhận; vui lòng theo dõi nếu có thay đổi.</p>
+            @elseif ($latestSchedule)
+                <p class="mt-3 font-semibold text-amber-900">Lịch đã hủy</p>
+                <p class="mt-1 text-sm text-slate-700">Hiện chưa có lịch thẩm định mới.</p>
+            @else
+                <p class="mt-3 text-sm text-slate-600">Chưa có lịch thẩm định.</p>
+            @endif
+        </section>
+    @endif
+
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <h2 class="text-xl font-semibold text-slate-900">Người tham gia</h2>

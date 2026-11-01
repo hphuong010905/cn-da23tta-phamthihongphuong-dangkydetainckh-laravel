@@ -69,8 +69,8 @@
                 <x-site.portal-nav :items="$portalLinks" />
             </div>
             <div class="hidden min-w-0 items-center gap-3 text-sm xl:flex">
-                <p class="max-w-44 min-w-0 break-words text-slate-600">Xin chào, <span class="font-semibold text-slate-800">{{ $user->name }}</span></p>
-                <form method="POST" action="{{ route('logout') }}">
+                <p class="min-w-0 max-w-60 truncate whitespace-nowrap text-slate-600" title="{{ $user->name }}">Xin chào, <span class="font-semibold text-slate-800">{{ $user->name }}</span></p>
+                <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                     @csrf
                     <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white transition-colors hover:bg-blue-700">Đăng xuất</button>
                 </form>

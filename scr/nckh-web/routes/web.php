@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\RoleHomeController;
 use App\Http\Controllers\Projects\ProjectDocumentDownloadController;
 use App\Http\Controllers\SchoolStaff\ProjectController as SchoolStaffProjectController;
 use App\Http\Controllers\SchoolStaff\ProjectProcessingController;
+use App\Http\Controllers\SchoolStaff\ProjectReviewScheduleController;
 use App\Http\Controllers\Student\ProjectController;
 use App\Http\Controllers\Student\ProjectRevisionController;
 use App\Http\Middleware\EnsureAccountIsApproved;
@@ -73,6 +74,12 @@ Route::middleware('auth')->group(function () {
             Route::post('/{project}/receive', [ProjectProcessingController::class, 'receive'])->name('receive');
             Route::post('/{project}/supplementation-requests', [ProjectProcessingController::class, 'requestSupplementation'])
                 ->name('supplementation-requests.store');
+            Route::post('/{project}/review-schedule', [ProjectReviewScheduleController::class, 'store'])
+                ->name('review-schedule.store');
+            Route::post('/{project}/review-schedule/reschedule', [ProjectReviewScheduleController::class, 'reschedule'])
+                ->name('review-schedule.reschedule');
+            Route::post('/{project}/review-schedule/cancel', [ProjectReviewScheduleController::class, 'cancel'])
+                ->name('review-schedule.cancel');
         });
 
     Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Admin->value])

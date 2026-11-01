@@ -56,4 +56,9 @@ class Project extends Model
     {
         return $this->hasMany(ProjectStatusHistory::class);
     }
+
+    public function reviewScheduleEvents(): HasMany
+    {
+        return $this->hasMany(ProjectReviewScheduleEvent::class);
+    }
 }
