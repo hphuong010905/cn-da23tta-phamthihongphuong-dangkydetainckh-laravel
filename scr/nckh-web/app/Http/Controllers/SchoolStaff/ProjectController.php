@@ -49,15 +49,20 @@ class ProjectController extends Controller
             'statusHistories' => fn ($query) => $query->with('changedBy:id,name')->orderBy('created_at')->orderBy('id'),
             'openRevisionRequest',
             'reviewScheduleEvents' => fn ($query) => $query->with('recordedBy:id,name')->orderBy('version_number'),
+            'reviewResults' => fn ($query) => $query->with(['recordedBy:id,name', 'reviewedDocument:id,project_id,version_number,original_name', 'publication.publishedBy:id,name'])->orderBy('version_number'),
         ])->findOrFail($project);
         Gate::authorize('view', $record);
 
         $latestSchedule = $record->reviewScheduleEvents->last();
+        $latestResult = $record->reviewResults->last();
+        $latestPublishedResult = $record->reviewResults->filter(fn ($result) => $result->publication !== null)->last();
 
         return view('school-staff.projects.show', [
             'project' => $record,
             'latestSchedule' => $latestSchedule,
             'activeSchedule' => $latestSchedule?->event_type !== \App\Enums\ReviewScheduleEventType::Cancelled ? $latestSchedule : null,
+            'latestResult' => $latestResult,
+            'latestPublishedResult' => $latestPublishedResult,
         ]);
     }
 }

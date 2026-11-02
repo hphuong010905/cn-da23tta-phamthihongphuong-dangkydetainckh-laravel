@@ -12,6 +12,7 @@ enum InAppNotificationType: string
     case ReviewRescheduled = 'review_rescheduled';
     case ReviewCancelled = 'review_cancelled';
     case LecturerApproved = 'lecturer_approved';
+    case ReviewResultPublished = 'review_result_published';
 
     public function label(): string
     {
@@ -24,6 +25,7 @@ enum InAppNotificationType: string
             self::ReviewRescheduled => 'Đổi lịch thẩm định',
             self::ReviewCancelled => 'Hủy lịch thẩm định',
             self::LecturerApproved => 'Tài khoản giảng viên',
+            self::ReviewResultPublished => 'Kết quả thẩm định',
         };
     }
 
@@ -38,6 +40,7 @@ enum InAppNotificationType: string
             self::ReviewRescheduled => 'Lịch thẩm định đã thay đổi',
             self::ReviewCancelled => 'Lịch thẩm định đã hủy',
             self::LecturerApproved => 'Tài khoản giảng viên đã được xác nhận',
+            self::ReviewResultPublished => 'Đã công bố kết quả thẩm định',
         };
     }
 
@@ -55,6 +58,7 @@ enum InAppNotificationType: string
             self::ReviewScheduled => "Hồ sơ #{$projectId} đã có lịch thẩm định. Mở hồ sơ để xem thời gian và địa điểm.",
             self::ReviewRescheduled => "Lịch thẩm định của hồ sơ #{$projectId} đã thay đổi. Mở hồ sơ để xem lịch mới.",
             self::ReviewCancelled => "Lịch thẩm định của hồ sơ #{$projectId} đã bị hủy.",
+            self::ReviewResultPublished => 'Hồ sơ đề tài của bạn đã có kết quả hội đồng được công bố. Nhấn để xem chi tiết.',
             self::LecturerApproved => '',
         };
     }
@@ -64,7 +68,8 @@ enum InAppNotificationType: string
         return match ($this) {
             self::ProjectSubmitted, self::ProjectRevisionSubmitted => 'staff_project',
             self::SupplementationRequested, self::ProjectReceived,
-            self::ReviewScheduled, self::ReviewRescheduled, self::ReviewCancelled => 'student_project',
+            self::ReviewScheduled, self::ReviewRescheduled, self::ReviewCancelled,
+            self::ReviewResultPublished => 'student_project',
             self::LecturerApproved => 'lecturer_home',
         };
     }

@@ -54,6 +54,21 @@
         </section>
     @endif
 
+    <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="review-result-title">
+        <h2 id="review-result-title" class="text-lg font-semibold text-slate-900">Kết quả thẩm định của hội đồng</h2>
+        @if ($publishedResult)
+            <span class="mt-4 inline-flex rounded-full px-3 py-1 text-sm font-semibold {{ $publishedResult->outcome === \App\Enums\ReviewOutcome::Passed ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' }}">{{ $publishedResult->outcome->label() }}</span>
+            <p class="mt-3 text-sm text-slate-700">Ngày đánh giá: {{ $publishedResult->reviewed_on->format('d/m/Y') }}</p>
+            <p class="mt-3 whitespace-pre-wrap break-words text-sm text-slate-800">Kết luận: {{ $publishedResult->conclusion }}</p>
+            @if ($publishedResult->recommendation_note)
+                <p class="mt-3 whitespace-pre-wrap break-words text-sm text-slate-800">Nhận xét/đề nghị gửi sinh viên: {{ $publishedResult->recommendation_note }}</p>
+            @endif
+        @else
+            <p class="mt-3 text-sm text-slate-600">Chưa có kết quả thẩm định được công bố.</p>
+        @endif
+        <p class="mt-4 text-xs text-slate-600">Đây là kết quả đánh giá của hội đồng, chưa phải quyết định phê duyệt hoặc giao nhiệm vụ chính thức.</p>
+    </section>
+
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <h2 class="text-xl font-semibold text-slate-900">Người tham gia</h2>

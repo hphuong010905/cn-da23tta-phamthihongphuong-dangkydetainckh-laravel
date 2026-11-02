@@ -36,6 +36,8 @@ class ProjectReviewScheduleController extends Controller
 
     private function backToProject(Project $project, string $message): RedirectResponse
     {
-        return redirect()->route('school-staff.projects.show', $project)->with('status', $message);
+        return redirect()->route('school-staff.projects.show', $project)
+            ->with('status', $message)
+            ->with('ui_tab', 'review');
     }
 }

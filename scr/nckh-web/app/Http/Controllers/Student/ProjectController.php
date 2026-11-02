@@ -65,12 +65,14 @@ class ProjectController extends Controller
         Gate::authorize('view', $record);
 
         $latestSchedule = $record->reviewScheduleEvents->last();
+        $publishedResult = $record->reviewResults()->whereHas('publication')->orderByDesc('version_number')->first();
 
         return view('student.projects.show', [
             'project' => $record,
             'currentDocument' => $record->documents->sortByDesc('version_number')->first(),
             'latestSchedule' => $latestSchedule,
             'activeSchedule' => $latestSchedule?->event_type !== \App\Enums\ReviewScheduleEventType::Cancelled ? $latestSchedule : null,
+            'publishedResult' => $publishedResult,
         ]);
     }
 }

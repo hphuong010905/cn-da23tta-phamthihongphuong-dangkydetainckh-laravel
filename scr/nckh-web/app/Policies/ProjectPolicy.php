@@ -42,4 +42,9 @@ class ProjectPolicy
     {
         return $user->role === UserRole::SchoolStaff && $user->hasVerifiedEmail();
     }
+
+    public function manageReviewResult(User $user, Project $project): bool
+    {
+        return $user->role === UserRole::SchoolStaff && $user->hasVerifiedEmail();
+    }
 }
