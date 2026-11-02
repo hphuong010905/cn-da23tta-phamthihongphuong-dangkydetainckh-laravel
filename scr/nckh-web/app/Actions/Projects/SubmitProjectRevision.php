@@ -3,8 +3,10 @@
 namespace App\Actions\Projects;
 
 use App\Enums\ProjectStatus;
+use App\Enums\InAppNotificationType;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\Notifications\InAppNotificationPublisher;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -16,6 +18,8 @@ use Throwable;
 
 class SubmitProjectRevision
 {
+    public function __construct(private readonly InAppNotificationPublisher $notifications) {}
+
     public function handle(User $student, Project $project, UploadedFile $file): Project
     {
         $storedPath = null;
@@ -66,6 +70,8 @@ class SubmitProjectRevision
                     'changed_by_user_id' => $student->getKey(),
                     'created_at' => now(),
                 ]);
+
+                $this->notifications->toVerifiedStaff(InAppNotificationType::ProjectRevisionSubmitted, $locked, $document->getKey());
 
                 return $locked;
             }, 1);

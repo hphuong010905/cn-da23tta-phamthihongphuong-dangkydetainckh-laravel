@@ -69,23 +69,31 @@
                 <x-site.portal-nav :items="$portalLinks" />
             </div>
             <div class="hidden min-w-0 items-center gap-3 text-sm xl:flex">
+                @if ($notificationEnabled)
+                    <x-site.notification-bell :recent-notifications="$recentNotifications" :unread-count="$unreadNotificationCount" />
+                @endif
                 <p class="min-w-0 max-w-60 truncate whitespace-nowrap text-slate-600" title="{{ $user->name }}">Xin chào, <span class="font-semibold text-slate-800">{{ $user->name }}</span></p>
                 <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                     @csrf
                     <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white transition-colors hover:bg-blue-700">Đăng xuất</button>
                 </form>
             </div>
-            <details class="w-full min-w-0 xl:hidden">
-                <summary class="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-site-footer hover:bg-blue-50 [&::-webkit-details-marker]:hidden">Menu <span aria-hidden="true" class="ml-1">☰</span></summary>
-                <div class="mt-3 max-h-[70dvh] w-full min-w-0 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                    <p class="break-words border-b border-slate-200 px-3 pb-3 text-sm text-slate-600">Xin chào, <span class="font-semibold text-slate-800">{{ $user->name }}</span></p>
-                    <div class="py-2"><x-site.portal-nav :items="$portalLinks" mobile /></div>
-                    <form method="POST" action="{{ route('logout') }}" class="border-t border-slate-200 pt-3">
-                        @csrf
-                        <button type="submit" class="min-h-11 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700">Đăng xuất</button>
-                    </form>
-                </div>
-            </details>
+            <div class="relative w-full min-w-0 xl:hidden">
+                @if ($notificationEnabled)
+                    <x-site.notification-bell :recent-notifications="$recentNotifications" :unread-count="$unreadNotificationCount" mobile />
+                @endif
+                <details class="w-full min-w-0">
+                    <summary class="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-site-footer hover:bg-blue-50 [&::-webkit-details-marker]:hidden">Menu <span aria-hidden="true" class="ml-1">☰</span></summary>
+                    <div class="mt-3 max-h-[70dvh] w-full min-w-0 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                        <p class="break-words border-b border-slate-200 px-3 pb-3 text-sm text-slate-600">Xin chào, <span class="font-semibold text-slate-800">{{ $user->name }}</span></p>
+                        <div class="py-2"><x-site.portal-nav :items="$portalLinks" mobile /></div>
+                        <form method="POST" action="{{ route('logout') }}" class="border-t border-slate-200 pt-3">
+                            @csrf
+                            <button type="submit" class="min-h-11 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700">Đăng xuất</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
         @endguest
     </div>
 </header>

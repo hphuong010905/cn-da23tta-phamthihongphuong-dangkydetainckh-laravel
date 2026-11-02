@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\RoleHomeController;
+use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Projects\ProjectDocumentDownloadController;
 use App\Http\Controllers\SchoolStaff\ProjectController as SchoolStaffProjectController;
 use App\Http\Controllers\SchoolStaff\ProjectProcessingController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\SchoolStaff\ProjectReviewScheduleController;
 use App\Http\Controllers\Student\ProjectController;
 use App\Http\Controllers\Student\ProjectRevisionController;
 use App\Http\Middleware\EnsureAccountIsApproved;
+use App\Http\Middleware\EnsureUserHasAnyRole;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +38,16 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')->name('verification.send');
 
     Route::get('/app', [RoleHomeController::class, 'index'])->name('home');
+
+    Route::prefix('/app/notifications')
+        ->name('notifications.')
+        ->middleware(['verified', EnsureUserHasAnyRole::class, EnsureAccountIsApproved::class])
+        ->group(function () {
+            Route::get('/', [NotificationController::class, 'index'])->name('index');
+            Route::post('/read-all', [NotificationController::class, 'readAll'])->name('read-all');
+            Route::post('/{notification}/open', [NotificationController::class, 'open'])->name('open');
+            Route::post('/{notification}/read', [NotificationController::class, 'read'])->name('read');
+        });
 
     Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Lecturer->value])
         ->get('/account/approval-pending', [RoleHomeController::class, 'pending'])

@@ -3,10 +3,12 @@
 namespace App\Actions\Projects;
 
 use App\Enums\ProjectStatus;
+use App\Enums\InAppNotificationType;
 use App\Enums\ReviewScheduleEventType;
 use App\Models\Project;
 use App\Models\ProjectReviewScheduleEvent;
 use App\Models\User;
+use App\Services\Notifications\InAppNotificationPublisher;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +17,8 @@ use Illuminate\Validation\ValidationException;
 
 class RecordReviewScheduleEvent
 {
+    public function __construct(private readonly InAppNotificationPublisher $notifications) {}
+
     public function handle(User $staff, Project $project, ReviewScheduleEventType $type, array $data): ProjectReviewScheduleEvent
     {
         try {
@@ -52,7 +56,7 @@ class RecordReviewScheduleEvent
                     $location = trim($data['location']);
                 }
 
-                return $locked->reviewScheduleEvents()->create([
+                $event = $locked->reviewScheduleEvents()->create([
                     'version_number' => $version + 1,
                     'event_type' => $type,
                     'scheduled_at' => $scheduledAt,
@@ -61,6 +65,15 @@ class RecordReviewScheduleEvent
                     'recorded_by_user_id' => $staff->getKey(),
                     'created_at' => now(),
                 ]);
+
+                $notificationType = match ($type) {
+                    ReviewScheduleEventType::Scheduled => InAppNotificationType::ReviewScheduled,
+                    ReviewScheduleEventType::Rescheduled => InAppNotificationType::ReviewRescheduled,
+                    ReviewScheduleEventType::Cancelled => InAppNotificationType::ReviewCancelled,
+                };
+                $this->notifications->toPrincipal($notificationType, $locked, $event->getKey());
+
+                return $event;
             }, 1);
         } catch (UniqueConstraintViolationException $exception) {
             $this->reject('Lịch vừa được người khác cập nhật. Vui lòng tải lại trang trước khi thao tác.');

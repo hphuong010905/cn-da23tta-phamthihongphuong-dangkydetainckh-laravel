@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Enums;
+
+enum InAppNotificationType: string
+{
+    case ProjectSubmitted = 'project_submitted';
+    case SupplementationRequested = 'supplementation_requested';
+    case ProjectRevisionSubmitted = 'project_revision_submitted';
+    case ProjectReceived = 'project_received';
+    case ReviewScheduled = 'review_scheduled';
+    case ReviewRescheduled = 'review_rescheduled';
+    case ReviewCancelled = 'review_cancelled';
+    case LecturerApproved = 'lecturer_approved';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::ProjectSubmitted => 'Hồ sơ mới',
+            self::SupplementationRequested => 'Yêu cầu bổ sung',
+            self::ProjectRevisionSubmitted => 'Hồ sơ bổ sung',
+            self::ProjectReceived => 'Tiếp nhận hồ sơ',
+            self::ReviewScheduled => 'Lịch thẩm định',
+            self::ReviewRescheduled => 'Đổi lịch thẩm định',
+            self::ReviewCancelled => 'Hủy lịch thẩm định',
+            self::LecturerApproved => 'Tài khoản giảng viên',
+        };
+    }
+
+    public function title(): string
+    {
+        return match ($this) {
+            self::ProjectSubmitted => 'Có hồ sơ đề tài mới',
+            self::SupplementationRequested => 'Hồ sơ cần bổ sung',
+            self::ProjectRevisionSubmitted => 'Sinh viên đã nộp hồ sơ bổ sung',
+            self::ProjectReceived => 'Hồ sơ đã được tiếp nhận',
+            self::ReviewScheduled => 'Đã có lịch thẩm định',
+            self::ReviewRescheduled => 'Lịch thẩm định đã thay đổi',
+            self::ReviewCancelled => 'Lịch thẩm định đã hủy',
+            self::LecturerApproved => 'Tài khoản giảng viên đã được xác nhận',
+        };
+    }
+
+    public function message(?int $projectId): string
+    {
+        if ($this === self::LecturerApproved) {
+            return 'Bạn có thể truy cập khu vực dành cho giảng viên.';
+        }
+
+        return match ($this) {
+            self::ProjectSubmitted => "Hồ sơ #{$projectId} đã được gửi. Mở hồ sơ để xem chi tiết.",
+            self::SupplementationRequested => "Hồ sơ #{$projectId} có yêu cầu bổ sung. Mở hồ sơ để xem nội dung.",
+            self::ProjectRevisionSubmitted => "Hồ sơ #{$projectId} đã có bản bổ sung mới.",
+            self::ProjectReceived => "Hồ sơ #{$projectId} đã được cán bộ NCKH tiếp nhận.",
+            self::ReviewScheduled => "Hồ sơ #{$projectId} đã có lịch thẩm định. Mở hồ sơ để xem thời gian và địa điểm.",
+            self::ReviewRescheduled => "Lịch thẩm định của hồ sơ #{$projectId} đã thay đổi. Mở hồ sơ để xem lịch mới.",
+            self::ReviewCancelled => "Lịch thẩm định của hồ sơ #{$projectId} đã bị hủy.",
+            self::LecturerApproved => '',
+        };
+    }
+
+    public function action(): string
+    {
+        return match ($this) {
+            self::ProjectSubmitted, self::ProjectRevisionSubmitted => 'staff_project',
+            self::SupplementationRequested, self::ProjectReceived,
+            self::ReviewScheduled, self::ReviewRescheduled, self::ReviewCancelled => 'student_project',
+            self::LecturerApproved => 'lecturer_home',
+        };
+    }
+}

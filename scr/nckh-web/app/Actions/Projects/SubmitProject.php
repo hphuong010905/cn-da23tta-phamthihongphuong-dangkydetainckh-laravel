@@ -3,10 +3,12 @@
 namespace App\Actions\Projects;
 
 use App\Enums\ProjectStatus;
+use App\Enums\InAppNotificationType;
 use App\Enums\UserRole;
 use App\Models\Project;
 use App\Models\ProjectMember;
 use App\Models\User;
+use App\Services\Notifications\InAppNotificationPublisher;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -18,6 +20,8 @@ use Throwable;
 
 class SubmitProject
 {
+    public function __construct(private readonly InAppNotificationPublisher $notifications) {}
+
     public function handle(User $student, array $data, UploadedFile $file): Project
     {
         abort_unless($student->role === UserRole::Student && $student->hasVerifiedEmail(), 403);
@@ -90,6 +94,8 @@ class SubmitProject
                     'changed_by_user_id' => $student->getKey(),
                     'created_at' => now(),
                 ]);
+
+                $this->notifications->toVerifiedStaff(InAppNotificationType::ProjectSubmitted, $project, $project->getKey());
 
                 return $project;
             }, 1);
