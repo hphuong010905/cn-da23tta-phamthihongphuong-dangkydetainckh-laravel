@@ -1,0 +1,153 @@
+# AN-03 — Use Case tổng quan và đặc tả v0.2
+
+**Ngày:** 10/11/2026 · **Tình trạng:** Hợp nhất UC-01–UC-12 v0.1 với phụ lục 10/11. `Có`/`Một phần`/`Chưa` là mức source, không phải xác nhận nghiệp vụ chính thức. Mọi quyền dưới đây là quyền phía server; chi tiết ở [ma trận v0.2](03_MA_TRAN_PHAN_QUYEN_v0.2.md).
+
+## Tác nhân và ranh giới
+
+| Tác nhân | Mục tiêu trong ứng dụng |
+|---|---|
+| Sinh viên (`student`) | Đăng ký tài khoản, gửi và xem hồ sơ do mình làm chủ nhiệm; gửi bổ sung khi được yêu cầu; các luồng sau hội đồng dự kiến. |
+| Giảng viên (`lecturer`) | Sau xác minh email và admin xác nhận, dự kiến xem đề tài được phân công hướng dẫn; hiện chưa có tra cứu đề tài. |
+| Cán bộ NCKH (`school_staff`) | Dùng chung tập hồ sơ để xử lý/ghi nhận/công bố thông tin có căn cứ; không thay hội đồng hay cấp có thẩm quyền ra quyết định. |
+| Quản trị viên (`admin`) | Duyệt tài khoản lecturer, cấp staff nội bộ; không mặc nhiên xét duyệt đề tài hoặc công bố văn bản. |
+
+Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case tác nghiệp trong phạm vi hiện tại. Kết quả hội đồng, quyết định đã ban hành và hợp đồng đã ký là **đầu vào từ ngoài hệ thống** khi có căn cứ. Không tự tạo workflow chuyển hồ sơ hành chính. Không có Use Case quản lý tài chính.
+
+## Danh mục và truy vết
+
+| UC | Mục tiêu | FR | Module/mức source |
+|---|---|---|---|
+| UC-01 | Đăng nhập/đăng xuất | FR-01,02 | BE-01/Có |
+| UC-02 | Đăng ký và gửi hồ sơ trực tiếp | FR-04,05,06 | BE-02/Có |
+| UC-03 | Tra cứu hồ sơ của mình | FR-07 | BE-02/Có |
+| UC-04 | Tiếp nhận/yêu cầu bổ sung trước tiếp nhận | FR-08,09,15 | BE-03B/Có |
+| UC-05 | Bổ sung hồ sơ theo yêu cầu trước tiếp nhận | FR-06,11,15 | BE-03B/Có cho luồng hiện tại |
+| UC-06 | Ghi nhận và công bố riêng kết quả hội đồng | FR-10,15 | BE-04B/Có |
+| UC-07 | Xem thông báo và kết quả được công bố | FR-07,12 | NT-01/BE-04B/Có cho sự kiện hiện tại |
+| UC-08 | Quản lý/tải biểu mẫu tham khảo | FR-13 | Chưa |
+| UC-09 | Quản trị tài khoản và vai trò | FR-02,03 | BE-01/BE-03A/Một phần |
+| UC-10 | Giảng viên tra cứu đề tài hướng dẫn | FR-14 | Chưa; UC-ADD-04 nhập vào đây |
+| UC-11 | Xem thống kê hồ sơ | FR-16 | Chưa |
+| UC-12 | Cán bộ tìm kiếm/lọc hồ sơ | FR-08 | Có ở mức màn hình hiện tại |
+| UC-13 | Hoàn thiện thuyết minh sau hội đồng | FR-17,18,19 | BE-04C/Chưa |
+| UC-14 | Ghi nhận/tra cứu quyết định đã ban hành | FR-20,22 | BE-05/Chưa |
+| UC-15 | Ghi nhận/tra cứu hợp đồng đã ký | FR-21,22 | BE-05/Chưa |
+| UC-16 | Báo cáo tiến độ | FR-23 | BE-06/Chưa |
+| UC-17 | Đề nghị gia hạn và ghi nhận xử lý | FR-24 | BE-07/Chưa |
+| UC-18 | Hồ sơ và kết quả nghiệm thu | FR-25,26 | BE-08/Chưa |
+
+`UC-ADD-01/02/03/05/06/07` lần lượt thành `UC-13/14/15/16/17/18`. `UC-ADD-04` trùng mục tiêu `UC-10`. `FR-ADD-07` trùng FR-14; `FR-ADD-12` mở rộng FR-12 và UC-07. UC-01 và UC-08 giữ mã ghép hai mục tiêu cũ để bảo toàn truy vết; có thể tách thành UC con sau khi duyệt danh mục tổng thể. Không dùng hình Use Case cũ có liên kết ảnh thiếu trong bản này.
+
+## Đặc tả tóm tắt các luồng hiện có
+
+### UC-01 — Đăng nhập/đăng xuất
+
+- **Tác nhân/tiền điều kiện:** người có tài khoản hợp lệ; đăng xuất cần phiên đăng nhập.
+- **Luồng chính:** nhập email/mật khẩu → server xác thực và tạo phiên → điều hướng khu vực theo role; khi đăng xuất, server hủy phiên.
+- **Ngoại lệ/hậu điều kiện:** sai thông tin hoặc tài khoản chưa đủ điều kiện thì từ chối khu vực nghiệp vụ; logout xong route bảo vệ yêu cầu xác thực lại. BE-01 còn có đăng ký Web student/lecturer và xác minh email; trường role được gán phía server, lecturer cần admin duyệt.
+
+### UC-02 — Đăng ký và gửi hồ sơ trực tiếp
+
+- **Tác nhân/tiền điều kiện:** student đã đăng nhập, xác minh email; có lecturer đã xác minh và được duyệt.
+- **Luồng chính:** nhập đề tài, nhóm, chọn giảng viên, chọn đúng một tệp → server kiểm tra → tạo project/member/document trong transaction → chuyển đến chi tiết hồ sơ.
+- **Ngoại lệ/hậu điều kiện:** sai dữ liệu, file hoặc lecturer thì không lưu; lỗi DB sau khi ghi file phải dọn file. Không có bản nháp; chủ nhiệm lấy từ session. Không có idempotency token bền vững ở BE-02.
+
+### UC-03 — Tra cứu hồ sơ của mình
+
+- **Tác nhân/tiền điều kiện:** student hợp lệ có hồ sơ do mình làm chủ nhiệm.
+- **Luồng chính:** mở danh sách/chi tiết → xem dữ liệu và tải tệp qua controller được kiểm tra quyền.
+- **Ngoại lệ/hậu điều kiện:** hồ sơ/tệp người khác bị chặn; không lộ đường dẫn lưu private.
+
+### UC-04 — Tiếp nhận hoặc yêu cầu bổ sung trước tiếp nhận
+
+- **Tác nhân/tiền điều kiện:** school_staff hợp lệ; hồ sơ ở trạng thái cho phép theo BE-03B.
+- **Luồng chính:** xem hồ sơ → chọn tiếp nhận hoặc gửi yêu cầu bổ sung có nội dung → hệ thống ghi lịch sử và thông báo đúng người nhận.
+- **Ngoại lệ/hậu điều kiện:** thao tác sai trạng thái/lặp hoặc thiếu nội dung bị từ chối; không tự coi tiếp nhận là hội đồng thông qua. Lịch thẩm định BE-04A là luồng phụ riêng có sự kiện lập/đổi/hủy và kiểm tra version, không thay mục tiêu UC-04.
+
+### UC-05 — Sinh viên bổ sung theo yêu cầu
+
+- **Tác nhân/tiền điều kiện:** student là chủ nhiệm; yêu cầu BE-03B còn hiệu lực.
+- **Luồng chính:** xem yêu cầu → gửi tệp thuyết minh phiên bản mới → server lưu lịch sử, cập nhật dữ liệu theo transition đã chốt và thông báo cán bộ.
+- **Ngoại lệ/hậu điều kiện:** không có yêu cầu, sai chủ nhiệm hoặc file lỗi thì từ chối; bản cũ vẫn còn. Hoàn thiện **sau hội đồng** thuộc UC-13, chưa triển khai.
+
+### UC-06 — Ghi nhận và công bố kết quả hội đồng
+
+- **Tác nhân/tiền điều kiện:** school_staff hợp lệ; hồ sơ và nguồn kết quả đáp ứng điều kiện BE-04B.
+- **Luồng chính:** cán bộ ghi `passed`/`failed` kèm tham chiếu nguồn → kết quả lưu nội bộ có version → cán bộ thực hiện bước công bố riêng → student mới được xem và nhận thông báo.
+- **Ngoại lệ/hậu điều kiện:** sai quyền, hồ sơ không phù hợp, form lỗi hoặc version cũ bị từ chối; ghi kết quả không tự đổi `projects.status`, không ban hành quyết định.
+
+### UC-07 — Xem thông báo và kết quả
+
+- **Tác nhân/tiền điều kiện:** người dùng đã xác thực là người nhận thông báo; kết quả chỉ hiển thị khi đã công bố.
+- **Luồng chính:** mở trung tâm thông báo → xem nội dung/đánh dấu đã đọc → theo liên kết được kiểm tra lại quyền.
+- **Ngoại lệ/hậu điều kiện:** thông báo của người khác hoặc tài nguyên đích không thuộc quyền bị chặn; sự kiện BE-04C–BE-08 chỉ thêm khi được thiết kế/duyệt.
+
+### UC-08 — Quản lý và tải biểu mẫu tham khảo
+
+- **Tác nhân/tiền điều kiện:** dự kiến school_staff quản lý, student tra cứu.
+- **Luồng chính dự kiến:** cán bộ đăng mẫu có nguồn/phiên bản → sinh viên tải mẫu được phép.
+- **Ngoại lệ/hậu điều kiện:** chưa có chức năng source; mẫu chưa xác minh không được giới thiệu là mẫu chính thức.
+
+### UC-09 — Quản trị tài khoản và vai trò
+
+- **Tác nhân/tiền điều kiện:** admin đã xác minh email.
+- **Luồng chính hiện có:** xem lecturer đã xác minh đang chờ → xác nhận, lưu người/thời điểm duyệt; cấp `school_staff` bằng luồng nội bộ đã có.
+- **Ngoại lệ/hậu điều kiện:** user không phải lecturer hoặc request cố gửi role/approval bị từ chối; màn hình quản trị tổng quát mọi role chưa có.
+
+### UC-10 — Giảng viên tra cứu đề tài hướng dẫn
+
+- **Tác nhân/tiền điều kiện dự kiến:** lecturer đã xác minh và được admin duyệt, có quan hệ hướng dẫn.
+- **Luồng chính dự kiến:** xem danh sách → mở hồ sơ được phân công với các thông tin cho phép.
+- **Ngoại lệ/hậu điều kiện:** hồ sơ không thuộc `supervisor_lecturer_id` bị chặn; không suy ra quyền duyệt hội đồng. Hiện source mới có trang khu vực role, chưa có luồng tra cứu.
+
+### UC-11 — Xem thống kê hồ sơ
+
+- **Tác nhân/tiền điều kiện dự kiến:** school_staff hợp lệ; kỳ/chỉ tiêu đã được chốt.
+- **Luồng chính dự kiến:** chọn phạm vi → hệ thống tổng hợp số liệu cơ bản.
+- **Ngoại lệ/hậu điều kiện:** chưa có source nghiệp vụ; không tự đặt định nghĩa trạng thái hoặc kỳ thống kê.
+
+### UC-12 — Tìm kiếm và lọc hồ sơ quản lý
+
+- **Tác nhân/tiền điều kiện:** school_staff hợp lệ.
+- **Luồng chính:** mở danh sách dùng chung → tìm/lọc theo khả năng màn hình hiện có → mở hồ sơ để xử lý.
+- **Ngoại lệ/hậu điều kiện:** dữ liệu ngoài quyền bị chặn; chưa suy rộng sang bộ lọc nâng cao hoặc phân chia khoa.
+
+## Đặc tả tóm tắt các luồng dự kiến, chưa triển khai
+
+### UC-13 — Hoàn thiện thuyết minh sau hội đồng (BE-04C)
+
+- **Tác nhân/tiền điều kiện dự kiến:** school_staff có kết quả/căn cứ phù hợp; student là chủ nhiệm.
+- **Luồng chính dự kiến:** cán bộ liên kết biên bản đã có và lập yêu cầu hoàn thiện → chủ nhiệm nộp phiên bản thuyết minh mới → cán bộ ghi nhận đã kiểm tra.
+- **Ngoại lệ/hậu điều kiện:** không có căn cứ, sai chủ nhiệm, file lỗi hoặc yêu cầu hết hiệu lực thì từ chối; lưu lịch sử, không tự tạo quyết định. Hạn, điều kiện và quyền xem biên bản `[CXN]`.
+
+### UC-14 — Ghi nhận và tra cứu quyết định đã ban hành (BE-05)
+
+- **Tác nhân/tiền điều kiện dự kiến:** school_staff có văn bản chính thức đã ban hành; student chỉ khi được công bố cho họ.
+- **Luồng chính dự kiến:** nhập số/ký hiệu, ngày, loại/trích yếu, liên kết đề tài và tệp private → kiểm tra → lưu → tra cứu/tải/công bố theo quyền.
+- **Ngoại lệ/hậu điều kiện:** không có văn bản, sai quyền hoặc dữ liệu/tệp lỗi thì không lưu; không tạo quyết định từ `passed`. Một quyết định áp dụng bao nhiêu đề tài và ai công bố `[CXN]`.
+
+### UC-15 — Lưu và tra cứu hợp đồng đã ký (BE-05)
+
+- **Tác nhân/tiền điều kiện dự kiến:** school_staff có hợp đồng đã ký.
+- **Luồng chính dự kiến:** lưu metadata, tệp private và liên kết đề tài → cán bộ tra cứu/tải, sửa nhập sai có lịch sử.
+- **Ngoại lệ/hậu điều kiện:** mặc định nội bộ, student không tự có quyền tải; không soạn/ký hợp đồng hoặc xử lý kinh phí. Quyền công bố bản nguyên gốc `[CXN]`.
+
+### UC-16 — Báo cáo tiến độ (BE-06)
+
+- **Tác nhân/tiền điều kiện dự kiến:** student chủ nhiệm và school_staff; đợt báo cáo đã xác định.
+- **Luồng chính dự kiến:** chủ nhiệm nộp báo cáo → cán bộ nhận/tra cứu và tổng hợp tình trạng cơ bản.
+- **Ngoại lệ/hậu điều kiện:** sai chủ nhiệm/đợt hoặc file lỗi thì từ chối; lịch, mẫu và quyền giảng viên xem `[CXN]`. Không quản lý chi phí.
+
+### UC-17 — Đề nghị gia hạn (BE-07)
+
+- **Tác nhân/tiền điều kiện dự kiến:** student chủ nhiệm; school_staff có căn cứ xử lý.
+- **Luồng chính dự kiến:** sinh viên gửi đơn/minh chứng → cán bộ ghi nhận kết quả xử lý và hạn mới khi văn bản cho phép.
+- **Ngoại lệ/hậu điều kiện:** không tự phê duyệt; điều kiện, số lần, ngoại lệ và thẩm quyền `[CXN]`.
+
+### UC-18 — Hồ sơ và kết quả nghiệm thu (BE-08)
+
+- **Tác nhân/tiền điều kiện dự kiến:** student chủ nhiệm; school_staff có nguồn kết quả có thẩm quyền.
+- **Luồng chính dự kiến:** sinh viên nộp báo cáo tổng kết/sản phẩm/đề nghị → cán bộ ghi nhận lịch, biên bản, kết quả/xếp loại khi có căn cứ.
+- **Ngoại lệ/hậu điều kiện:** hồ sơ không đủ hoặc nguồn kết quả thiếu thì từ chối; không tự chấm điểm. Điều kiện, mẫu và các trạng thái `[CXN]`.
+
+Xem [SRS v0.3](AN-02_DAC_TA_YEU_CAU_HE_THONG_SRS_v0.3.md) để đối chiếu từng FR. Mọi UC mới cần thiết kế và duyệt module riêng trước khi triển khai.

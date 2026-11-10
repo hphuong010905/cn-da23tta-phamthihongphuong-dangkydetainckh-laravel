@@ -1,0 +1,48 @@
+# Chỉ mục tài liệu phân tích NCKH sinh viên
+
+**Cập nhật:** 10/11/2026. Bộ tài liệu v0.2/v0.3 này hợp nhất nội dung để lập kế hoạch; việc xuất hiện trong chỉ mục không có nghĩa quy trình mới đã được nhà trường hoặc giảng viên hướng dẫn phê duyệt.
+
+## Thứ tự đọc
+
+1. [Mô tả bài toán v0.2](MO_TA_BAI_TOAN_v0.2.md): mục tiêu, ranh giới chuyên môn và phần loại trừ.
+2. [SRS AN-02 v0.3](AN-02_DAC_TA_YEU_CAU_HE_THONG_SRS_v0.3.md): yêu cầu, nguồn, mức triển khai và truy vết.
+3. [Use Case AN-03 v0.2](AN-03_USE_CASE_TONG_QUAN_VA_DAC_TA_v0.2.md): tác nhân và luồng sử dụng.
+4. [Ma trận phân quyền v0.2](03_MA_TRAN_PHAN_QUYEN_v0.2.md): quyền hiện có và quyền dự kiến.
+5. [Quyết định và dữ liệu chưa chốt v0.2](05_QUYET_DINH_DU_LIEU_CHUA_CHOT_v0.2.md): căn cứ và câu hỏi cần duyệt trước khi mã hóa.
+
+Kế hoạch `KE_HOACH_HOAN_THIEN_2026-11-10.md` là nguồn tham khảo **chỉ có trên máy hiện tại**, chưa được Git theo dõi. Các mốc trong đó là đề xuất, không phải xác nhận hoàn tất.
+
+Đọc cùng [AGENTS.md](../../AGENTS.md) khi triển khai. Kiểm tra source, migration và test thực tế trước khi kết luận một chức năng đã hoàn tất.
+
+## Tình trạng tài liệu
+
+| Nhóm | Tài liệu | Cách sử dụng |
+|---|---|---|
+| Hiện hành để lập kế hoạch | Năm tài liệu v0.2/v0.3 được liên kết ở trên và chỉ mục này | Là bộ tài liệu hợp nhất; các mục `[CXN]` vẫn cần xác minh. |
+| Nguồn đối chiếu, giữ nguyên | `MO_TA_BAI_TOAN.md`, `AN-02_DAC_TA_YEU_CAU_HE_THONG_SRS_v0.2.md`, `AN-03_USE_CASE_TONG_QUAN_VA_DAC_TA_v0.1.md`, `03_MA_TRAN_PHAN_QUYEN.md`, `05_QUYET_DINH_DU_LIEU_CHUA_CHOT.md` | Có trên máy, **chưa được Git theo dõi**; chỉ dùng truy vết, không khẳng định hiện trạng source hoặc phạm vi mới. |
+| Phụ lục đề xuất ngày 10/11 | `AN-02_PHU_LUC_SRS_PHAM_VI_v0.1.md`, `AN-03_PHU_LUC_USE_CASE_v0.1.md` | Có trên máy, **chưa được Git theo dõi**; nghiệp vụ BE-04C–BE-08 chưa được xác nhận đầy đủ. |
+| Kế hoạch đề xuất | `KE_HOACH_HOAN_THIEN_2026-11-10.md` | Có trên máy, **chưa được Git theo dõi**; mốc thời gian và baseline cần kiểm tra lại trước khi đưa vào Git. |
+| Cần cập nhật sau | `AN-03.3_DFD_MUC_NGU_CANH_VA_MUC_0_v0.1.md`, ERD và sơ đồ quy trình khi có bản được duyệt | DFD có trên máy, **chưa được Git theo dõi**; chỉ mô tả MVP cũ. |
+| Lịch sử | `archive/` | Có trên máy, **chưa được Git theo dõi**; không thay thế bản hiện hành. |
+
+Các tên file ghi bằng mã ở bảng trên không phải liên kết tới tài liệu có trong bản Git hiện tại. Không tự thêm các nguồn nội bộ vào commit chỉ vì được dẫn tên tại đây.
+
+## Đối chiếu module và mã
+
+| Mã cũ trong PROMPTS_CODEX_NCKH.md | Mã hiện dùng | Nội dung |
+|---|---|---|
+| BE-01 | BE-01 | Xác thực, vai trò, xác minh email, duyệt tài khoản giảng viên. |
+| BE-02/BE-03 cũ | BE-02 | Sinh viên gửi đề tài và tệp; BE-03A/03B thực tế là cấp cán bộ và tiếp nhận/bổ sung. |
+| BE-04 cũ | BE-03B/BE-04A | Tiếp nhận, bổ sung và lịch thẩm định. |
+| BE-05 cũ | BE-04B | Ghi nhận/công bố kết quả hội đồng. BE-05 **mới** là lưu văn bản quyết định/hợp đồng đã có. |
+| BE-06 cũ | NT-01, các phần chưa triển khai | Thông báo theo tài khoản đã có; biểu mẫu, tra cứu của giảng viên và thống kê cần kiểm tra riêng. BE-06 **mới** là báo cáo tiến độ. |
+| BE-07 cũ | QA/UI theo kế hoạch | BE-07 **mới** là yêu cầu gia hạn; BE-08 mới là nghiệm thu. |
+
+FR-01–FR-16 và UC-01–UC-12 giữ mã và mục tiêu từ bản cũ. Mã `FR-ADD-*`/`UC-ADD-*` được đối chiếu trong SRS/Use Case mới; các mục trùng được nhập vào FR/UC cũ, không tạo hai yêu cầu cho cùng mục tiêu.
+
+## Quy tắc xử lý mâu thuẫn
+
+- Phân biệt **quy định/biểu mẫu đã xác minh** `[QC]`, **khảo sát hoặc xác nhận từ người dùng** `[KS]`, **quyết định thiết kế** `[TK]` và **chưa xác minh** `[CXN]`. Một biểu mẫu tham khảo không tự thành quy định bắt buộc.
+- Source và test xác định mức **đã triển khai**; tài liệu mới xác định phạm vi **đề xuất**. Khi hai nguồn mâu thuẫn về thẩm quyền, dữ liệu nhạy cảm hoặc workflow, ghi vào danh sách chưa chốt và xin duyệt theo từng module.
+- Kết quả hội đồng `passed` không phải quyết định phê duyệt/giao nhiệm vụ. BE-05 chỉ lưu văn bản đã ban hành/ký; không quản lý tài chính.
+- Các tài liệu cũ, phụ lục và DFD v0.1 vẫn giữ nguyên để truy vết. Không suy diễn rằng phạm vi BE-04C–BE-08 đã được GVHD chấp thuận.
