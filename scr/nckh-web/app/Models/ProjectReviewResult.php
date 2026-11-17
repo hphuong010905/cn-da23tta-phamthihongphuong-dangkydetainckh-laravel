@@ -6,6 +6,7 @@ use App\Enums\ReviewOutcome;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['project_id', 'version_number', 'reviewed_on', 'outcome', 'conclusion', 'recommendation_note', 'source_reference', 'reviewed_document_id', 'recorded_by_user_id', 'recorded_at', 'correction_reason'])]
@@ -41,5 +42,15 @@ class ProjectReviewResult extends Model
     public function publication(): HasOne
     {
         return $this->hasOne(ProjectReviewResultPublication::class);
+    }
+
+    public function minuteLinks(): HasMany
+    {
+        return $this->hasMany(ProjectReviewMinuteResult::class);
+    }
+
+    public function postReviewRequests(): HasMany
+    {
+        return $this->hasMany(ProjectPostReviewRequest::class, 'basis_review_result_id');
     }
 }

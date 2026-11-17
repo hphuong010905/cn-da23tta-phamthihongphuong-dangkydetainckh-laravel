@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['principal_student_id', 'supervisor_lecturer_id', 'title', 'status', 'submitted_at'])]
@@ -65,5 +66,20 @@ class Project extends Model
     public function reviewResults(): HasMany
     {
         return $this->hasMany(ProjectReviewResult::class);
+    }
+
+    public function reviewMinuteLinks(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            ProjectReviewMinuteResult::class,
+            ProjectReviewResult::class,
+            'project_id',
+            'project_review_result_id',
+        );
+    }
+
+    public function postReviewRequests(): HasMany
+    {
+        return $this->hasMany(ProjectPostReviewRequest::class);
     }
 }
