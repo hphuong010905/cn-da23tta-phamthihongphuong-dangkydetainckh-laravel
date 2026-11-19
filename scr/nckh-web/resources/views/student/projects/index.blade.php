@@ -10,8 +10,16 @@
             <h1 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">Hồ sơ đề tài của tôi</h1>
             <p class="mt-2 text-sm text-slate-600">Chỉ hiển thị hồ sơ do bạn là chủ nhiệm và đã gửi thành công.</p>
         </div>
-        <a href="{{ route('student.projects.create') }}" class="inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Đăng ký đề tài</a>
+        @unless ($hasUnfinishedProject)
+            <a href="{{ route('student.projects.create') }}" class="inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Đăng ký đề tài</a>
+        @endunless
     </div>
+
+    @if ($hasUnfinishedProject)
+        <div class="mb-6 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-950" role="status">
+            {{ $unfinishedProjectMessage }} Bạn vẫn có thể xem và bổ sung hồ sơ hiện có khi được yêu cầu, hoặc tham gia nhóm đề tài khác.
+        </div>
+    @endif
 
     <div class="space-y-3">
         @forelse ($projects as $project)

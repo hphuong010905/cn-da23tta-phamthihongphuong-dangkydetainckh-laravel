@@ -240,8 +240,9 @@ class ProjectRevisionTest extends TestCase
         $this->assertDatabaseCount('project_status_histories', 0);
         $this->actingAs($student)->get(route('student.projects.show', $legacy))->assertOk();
 
+        $newStudent = $this->user(UserRole::Student);
         $lecturer = $this->user(UserRole::Lecturer);
-        $this->post(route('student.projects.store'), [
+        $this->actingAs($newStudent)->post(route('student.projects.store'), [
             'title' => 'Đề tài mới',
             'supervisor_lecturer_id' => $lecturer->id,
             'proposal_file' => UploadedFile::fake()->create('new.pdf', 100, 'application/pdf'),
@@ -252,7 +253,7 @@ class ProjectRevisionTest extends TestCase
             'project_id' => $new->id,
             'from_status' => null,
             'to_status' => ProjectStatus::Submitted->value,
-            'changed_by_user_id' => $student->id,
+            'changed_by_user_id' => $newStudent->id,
         ]);
         $this->assertSame(0, $legacy->statusHistories()->count());
     }

@@ -46,6 +46,99 @@ class ProjectSubmissionTest extends TestCase
         Storage::disk('local')->assertExists($document->stored_path);
     }
 
+    public function test_every_existing_project_status_blocks_a_second_principal_submission_without_writing_data_or_file(): void
+    {
+        Storage::fake('local');
+        $lecturer = $this->lecturer();
+
+        foreach (ProjectStatus::cases() as $index => $status) {
+            $student = $this->student("student{$index}@st.tvu.edu.vn");
+            $existing = Project::create([
+                'principal_student_id' => $student->id,
+                'supervisor_lecturer_id' => $lecturer->id,
+                'title' => "Đề tài hiện có {$index}",
+                'status' => $status,
+                'submitted_at' => now(),
+            ]);
+
+            $this->actingAs($student)->post(route('student.projects.store'), $this->payload($lecturer))
+                ->assertSessionHasErrors(['project' => SubmitProject::UNFINISHED_PROJECT_MESSAGE]);
+            $this->get(route('student.projects.index'))
+                ->assertOk()
+                ->assertViewHas('hasUnfinishedProject', true)
+                ->assertSee(SubmitProject::UNFINISHED_PROJECT_MESSAGE)
+                ->assertSee($existing->title);
+            $this->get(route('student.projects.create'))
+                ->assertRedirect(route('student.projects.index'));
+            $this->get(route('student.projects.show', $existing))->assertOk();
+        }
+
+        $this->assertDatabaseCount('projects', count(ProjectStatus::cases()));
+        $this->assertDatabaseCount('project_members', 0);
+        $this->assertDatabaseCount('project_documents', 0);
+        $this->assertDatabaseCount('project_status_histories', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles('projects'));
+    }
+
+    public function test_membership_in_another_project_does_not_limit_principal_submission(): void
+    {
+        Storage::fake('local');
+        $studentA = $this->student('a@st.tvu.edu.vn');
+        $studentB = $this->student('b@st.tvu.edu.vn');
+        $lecturer = $this->lecturer();
+
+        $this->actingAs($studentA)->post(route('student.projects.store'), $this->payload($lecturer, [
+            'members' => [['name' => $studentB->name, 'email' => $studentB->email]],
+        ]))->assertRedirect();
+
+        $this->actingAs($studentB)->post(route('student.projects.store'), $this->payload($lecturer, [
+            'members' => [['name' => $studentA->name, 'email' => $studentA->email]],
+        ]))->assertRedirect();
+
+        $this->assertDatabaseCount('projects', 2);
+        $this->assertDatabaseCount('project_members', 2);
+        $this->assertDatabaseHas('project_members', [
+            'project_id' => $studentA->principalProjects()->sole()->id,
+            'user_id' => $studentB->id,
+        ]);
+        $this->assertDatabaseHas('project_members', [
+            'project_id' => $studentB->principalProjects()->sole()->id,
+            'user_id' => $studentA->id,
+        ]);
+    }
+
+    public function test_action_rechecks_principal_limit_inside_transaction(): void
+    {
+        Storage::fake('local');
+        $student = $this->student();
+        $lecturer = $this->lecturer();
+        Project::create([
+            'principal_student_id' => $student->id,
+            'supervisor_lecturer_id' => $lecturer->id,
+            'title' => 'Đề tài hiện có',
+            'status' => ProjectStatus::Submitted,
+            'submitted_at' => now(),
+        ]);
+
+        try {
+            app(SubmitProject::class)->handle($student, [
+                'title' => 'Đề tài mới',
+                'supervisor_lecturer_id' => $lecturer->id,
+            ], UploadedFile::fake()->create('proposal.pdf', 100, 'application/pdf'));
+            $this->fail('Expected the existing principal project to block submission.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(
+                [SubmitProject::UNFINISHED_PROJECT_MESSAGE],
+                $exception->errors()['project']
+            );
+        }
+
+        $this->assertDatabaseCount('projects', 1);
+        $this->assertDatabaseCount('project_documents', 0);
+        $this->assertDatabaseCount('project_status_histories', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles('projects'));
+    }
+
     public function test_new_submission_uses_vietnam_time_for_submitted_and_eloquent_timestamps(): void
     {
         Storage::fake('local');

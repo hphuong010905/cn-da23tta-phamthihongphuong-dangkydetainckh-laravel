@@ -8,6 +8,13 @@ enum ProjectStatus: string
     case Received = 'received';
     case SupplementationRequested = 'supplementation_requested';
 
+    /** @return list<string> */
+    public static function finishedValues(): array
+    {
+        // No project completion status has been approved in the current workflow.
+        return [];
+    }
+
     public function label(): string
     {
         return match ($this) {

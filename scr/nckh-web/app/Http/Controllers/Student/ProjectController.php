@@ -22,11 +22,19 @@ class ProjectController extends Controller
             ->orderByDesc('id')
             ->paginate(10);
 
-        return view('student.projects.index', ['projects' => $projects]);
+        return view('student.projects.index', [
+            'projects' => $projects,
+            'hasUnfinishedProject' => $request->user()->principalProjects()->unfinished()->exists(),
+            'unfinishedProjectMessage' => SubmitProject::UNFINISHED_PROJECT_MESSAGE,
+        ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View|RedirectResponse
     {
+        if ($request->user()->principalProjects()->unfinished()->exists()) {
+            return redirect()->route('student.projects.index');
+        }
+
         $lecturers = User::query()
             ->where('role', UserRole::Lecturer->value)
             ->whereNotNull('email_verified_at')

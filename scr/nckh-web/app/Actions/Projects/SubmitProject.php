@@ -20,6 +20,8 @@ use Throwable;
 
 class SubmitProject
 {
+    public const UNFINISHED_PROJECT_MESSAGE = 'Bạn đang là chủ nhiệm của một đề tài chưa kết thúc. Mỗi sinh viên chỉ được làm chủ nhiệm một đề tài tại cùng thời điểm.';
+
     public function __construct(private readonly InAppNotificationPublisher $notifications) {}
 
     public function handle(User $student, array $data, UploadedFile $file): Project
@@ -30,6 +32,16 @@ class SubmitProject
 
         try {
             return DB::transaction(function () use ($student, $data, $file, &$storedPath): Project {
+                // Serialize submissions for this student before checking their projects.
+                $lockedStudent = User::query()->whereKey($student->getKey())->lockForUpdate()->firstOrFail();
+                abort_unless($lockedStudent->role === UserRole::Student && $lockedStudent->hasVerifiedEmail(), 403);
+
+                if ($lockedStudent->principalProjects()->unfinished()->exists()) {
+                    throw ValidationException::withMessages([
+                        'project' => self::UNFINISHED_PROJECT_MESSAGE,
+                    ]);
+                }
+
                 $supervisor = User::query()
                     ->whereKey($data['supervisor_lecturer_id'])
                     ->where('role', UserRole::Lecturer->value)
@@ -45,7 +57,7 @@ class SubmitProject
                 }
 
                 $project = Project::create([
-                    'principal_student_id' => $student->getKey(),
+                    'principal_student_id' => $lockedStudent->getKey(),
                     'supervisor_lecturer_id' => $supervisor->getKey(),
                     'title' => $data['title'],
                     'status' => ProjectStatus::Submitted,

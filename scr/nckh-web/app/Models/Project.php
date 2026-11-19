@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ProjectStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,6 +14,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['principal_student_id', 'supervisor_lecturer_id', 'title', 'status', 'submitted_at'])]
 class Project extends Model
 {
+    public function scopeUnfinished(Builder $query): Builder
+    {
+        $finishedStatuses = ProjectStatus::finishedValues();
+
+        return $finishedStatuses === [] ? $query : $query->whereNotIn('status', $finishedStatuses);
+    }
+
     protected function casts(): array
     {
         return [
