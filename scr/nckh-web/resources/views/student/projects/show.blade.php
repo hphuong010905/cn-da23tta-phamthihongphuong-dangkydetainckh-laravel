@@ -69,6 +69,20 @@
         <p class="mt-4 text-xs text-slate-600">Đây là kết quả đánh giá của hội đồng, chưa phải quyết định phê duyệt hoặc giao nhiệm vụ chính thức.</p>
     </section>
 
+    @if ($publishedPostReviewRequests->isNotEmpty())
+        <section class="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:p-6" aria-labelledby="post-review-title">
+            <h2 id="post-review-title" class="text-lg font-semibold text-blue-950">Yêu cầu hoàn thiện thuyết minh sau hội đồng</h2>
+            @foreach ($publishedPostReviewRequests as $item)
+                <div class="mt-4 border-t border-blue-200 pt-4 text-sm text-slate-800">
+                    <p class="font-semibold">Vòng {{ $item->round_number }} · công bố lúc {{ $item->published_at->format('d/m/Y H:i') }}</p>
+                    <p class="mt-2 whitespace-pre-wrap break-words">{{ $item->instructions }}</p>
+                    @if ($item->due_at)<p class="mt-2">Hạn ghi nhận: {{ $item->due_at->format('d/m/Y H:i') }}</p>@endif
+                </div>
+            @endforeach
+            <p class="mt-4 text-xs text-slate-600">Chức năng nộp bản hoàn thiện sau hội đồng sẽ được triển khai ở giai đoạn tiếp theo.</p>
+        </section>
+    @endif
+
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <h2 class="text-xl font-semibold text-slate-900">Người tham gia</h2>

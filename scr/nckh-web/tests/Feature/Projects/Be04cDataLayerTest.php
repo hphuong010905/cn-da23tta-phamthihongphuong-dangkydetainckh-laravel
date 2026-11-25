@@ -27,7 +27,7 @@ class Be04cDataLayerTest extends TestCase
         $columns = [
             'project_review_minutes' => ['reference_code', 'stored_path', 'recorded_by_user_id'],
             'project_review_minute_results' => ['project_review_minute_id', 'project_review_result_id'],
-            'project_post_review_requests' => ['project_id', 'basis_review_result_id', 'round_number', 'published_at'],
+            'project_post_review_requests' => ['project_id', 'basis_review_result_id', 'round_number', 'revision_number', 'superseded_at', 'supersedes_request_id', 'published_at'],
             'project_post_review_submissions' => ['project_post_review_request_id', 'project_document_id'],
             'project_post_review_inspections' => ['project_post_review_submission_id', 'content_matches_file'],
             'project_document_contents' => ['project_document_id', 'objectives', 'research_methods', 'expected_products'],
@@ -47,7 +47,7 @@ class Be04cDataLayerTest extends TestCase
         $indexes = [
             'project_review_minutes' => ['prm_stored_path_unique', 'prm_recorded_at_idx'],
             'project_review_minute_results' => ['prmr_minute_result_unique', 'prmr_result_idx'],
-            'project_post_review_requests' => ['ppr_project_round_unique', 'ppr_project_published_idx', 'ppr_due_at_idx'],
+            'project_post_review_requests' => ['ppr_project_round_revision_unique', 'ppr_supersedes_unique', 'ppr_project_published_idx', 'ppr_due_at_idx'],
             'project_post_review_submissions' => ['pprs_request_unique', 'pprs_document_unique', 'pprs_submitted_at_idx'],
             'project_post_review_inspections' => ['ppri_submission_unique', 'ppri_checked_at_idx'],
             'project_document_contents' => ['pdc_document_unique'],
@@ -79,6 +79,8 @@ class Be04cDataLayerTest extends TestCase
                 'project_review_minute_id' => 'project_review_minutes',
                 'created_by_user_id' => 'users',
                 'published_by_user_id' => 'users',
+                'superseded_by_user_id' => 'users',
+                'supersedes_request_id' => 'project_post_review_requests',
             ],
             'project_post_review_submissions' => [
                 'project_post_review_request_id' => 'project_post_review_requests',

@@ -5,7 +5,7 @@
 @section('content')
     @php
         $tabs = ['overview', 'review', 'history'];
-        $reviewForms = ['schedule-create', 'schedule-reschedule', 'schedule-cancel', 'result-create', 'result-correct', 'result-publish'];
+        $reviewForms = ['schedule-create', 'schedule-reschedule', 'schedule-cancel', 'result-create', 'result-correct', 'result-publish', 'post-review'];
         $oldForm = old('ui_form');
         $requestedForm = request()->query('form');
         $openForm = in_array($requestedForm, [...$reviewForms, 'supplementation'], true) ? $requestedForm : null;
@@ -62,6 +62,7 @@
         <section id="tab-review" aria-label="Thẩm định hồ sơ" @class(['space-y-5', 'hidden' => $activeTab !== 'review'])>
             @include('school-staff.projects.partials.review-schedule')
             @include('school-staff.projects.partials.review-results')
+            @include('school-staff.projects.partials.post-review')
         </section>
         <section id="tab-history" aria-label="Lịch sử hồ sơ" @class(['space-y-5', 'hidden' => $activeTab !== 'history'])>
             @include('school-staff.projects.partials.history')

@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
@@ -74,6 +75,12 @@ class ProjectController extends Controller
 
         $latestSchedule = $record->reviewScheduleEvents->last();
         $publishedResult = $record->reviewResults()->whereHas('publication')->orderByDesc('version_number')->first();
+        $publishedPostReviewRequests = Schema::hasTable('project_post_review_requests')
+            ? $record->postReviewRequests()->whereNotNull('published_at')
+                ->when(Schema::hasColumn('project_post_review_requests', 'superseded_at'),
+                    fn ($query) => $query->whereNull('superseded_at'))
+                ->orderBy('round_number')->get(['id', 'project_id', 'round_number', 'instructions', 'due_at', 'published_at'])
+            : collect();
 
         return view('student.projects.show', [
             'project' => $record,
@@ -81,6 +88,7 @@ class ProjectController extends Controller
             'latestSchedule' => $latestSchedule,
             'activeSchedule' => $latestSchedule?->event_type !== \App\Enums\ReviewScheduleEventType::Cancelled ? $latestSchedule : null,
             'publishedResult' => $publishedResult,
+            'publishedPostReviewRequests' => $publishedPostReviewRequests,
         ]);
     }
 }

@@ -13,6 +13,8 @@ use App\Http\Controllers\SchoolStaff\ProjectController as SchoolStaffProjectCont
 use App\Http\Controllers\SchoolStaff\ProjectProcessingController;
 use App\Http\Controllers\SchoolStaff\ProjectReviewScheduleController;
 use App\Http\Controllers\SchoolStaff\ProjectReviewResultController;
+use App\Http\Controllers\SchoolStaff\PostReviewRequestController;
+use App\Http\Controllers\SchoolStaff\ReviewMinuteController;
 use App\Http\Controllers\Student\ProjectController;
 use App\Http\Controllers\Student\ProjectRevisionController;
 use App\Http\Middleware\EnsureAccountIsApproved;
@@ -99,6 +101,22 @@ Route::middleware('auth')->group(function () {
                 ->name('review-results.correct');
             Route::post('/{project}/review-results/{result}/publish', [ProjectReviewResultController::class, 'publish'])
                 ->name('review-results.publish');
+            Route::post('/{project}/post-review-requests', [PostReviewRequestController::class, 'store'])
+                ->name('post-review-requests.store');
+            Route::post('/{project}/post-review-requests/{postReviewRequest}/replace', [PostReviewRequestController::class, 'replace'])
+                ->name('post-review-requests.replace');
+            Route::post('/{project}/post-review-requests/{postReviewRequest}/publish', [PostReviewRequestController::class, 'publish'])
+                ->name('post-review-requests.publish');
+        });
+
+    Route::prefix('/app/school-staff/review-minutes')
+        ->name('school-staff.review-minutes.')
+        ->middleware(['verified', EnsureUserHasRole::class.':'.UserRole::SchoolStaff->value])
+        ->group(function () {
+            Route::get('/create', [ReviewMinuteController::class, 'create'])->name('create');
+            Route::post('/', [ReviewMinuteController::class, 'store'])->name('store');
+            Route::get('/{minute}', [ReviewMinuteController::class, 'show'])->name('show');
+            Route::get('/{minute}/download', [ReviewMinuteController::class, 'download'])->name('download');
         });
 
     Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Admin->value])
