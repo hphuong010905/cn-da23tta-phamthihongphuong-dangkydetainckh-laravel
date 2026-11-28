@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ProjectStatus;
 use App\Enums\UserRole;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -31,6 +33,55 @@ class PortalNavigationTest extends TestCase
 
         $response = $this->get(route('student.projects.create'))->assertOk();
         $this->assertActiveLink($response, route('student.projects.create'));
+    }
+
+    public function test_student_with_each_unfinished_status_keeps_project_navigation_but_cannot_see_registration_link(): void
+    {
+        $lecturer = User::factory()->create(['role' => UserRole::Lecturer, 'approved_at' => now()]);
+
+        foreach ([ProjectStatus::Submitted, ProjectStatus::SupplementationRequested, ProjectStatus::Received] as $status) {
+            $student = User::factory()->create(['role' => UserRole::Student]);
+            Project::create([
+                'principal_student_id' => $student->id,
+                'supervisor_lecturer_id' => $lecturer->id,
+                'title' => 'Đề tài đang diễn ra',
+                'status' => $status,
+                'submitted_at' => now(),
+            ]);
+
+            $this->actingAs($student)->get(route('app.student'))
+                ->assertOk()
+                ->assertSee('Hồ sơ của tôi')
+                ->assertDontSee('href="'.route('student.projects.create').'"', false);
+            $this->get(route('student.projects.index'))
+                ->assertOk()
+                ->assertSee('Hồ sơ của tôi')
+                ->assertDontSee('href="'.route('student.projects.create').'"', false);
+            $this->get(route('student.projects.create'))
+                ->assertRedirect(route('student.projects.index'));
+        }
+    }
+
+    public function test_student_who_is_only_a_member_can_still_see_registration_navigation(): void
+    {
+        $member = User::factory()->create(['role' => UserRole::Student]);
+        $principal = User::factory()->create(['role' => UserRole::Student]);
+        $lecturer = User::factory()->create(['role' => UserRole::Lecturer, 'approved_at' => now()]);
+        $project = Project::create([
+            'principal_student_id' => $principal->id,
+            'supervisor_lecturer_id' => $lecturer->id,
+            'title' => 'Đề tài của sinh viên khác',
+            'status' => ProjectStatus::Submitted,
+            'submitted_at' => now(),
+        ]);
+        $project->members()->create(['user_id' => $member->id, 'name' => $member->name, 'email' => $member->email]);
+
+        $response = $this->actingAs($member)->get(route('app.student'))->assertOk();
+        $this->assertSame(2, substr_count($response->getContent(), 'href="'.route('student.projects.create').'"'));
+        $this->get(route('student.projects.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('student.projects.create').'"', false);
+        $this->get(route('student.projects.create'))->assertOk();
     }
 
     public function test_other_roles_only_see_their_existing_portal_destinations(): void

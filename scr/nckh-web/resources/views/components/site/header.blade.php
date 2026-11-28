@@ -12,7 +12,7 @@
         \App\Enums\UserRole::Student => [
             ['label' => 'Trang chủ', 'route' => 'app.student', 'active' => ['app.student']],
             ['label' => 'Hồ sơ của tôi', 'route' => 'student.projects.index', 'active' => ['student.projects.index', 'student.projects.show', 'student.projects.documents.*', 'student.projects.revisions.*']],
-            ['label' => 'Đăng ký đề tài', 'route' => 'student.projects.create', 'active' => ['student.projects.create']],
+            ...($canRegisterProject ? [['label' => 'Đăng ký đề tài', 'route' => 'student.projects.create', 'active' => ['student.projects.create']]] : []),
         ],
         \App\Enums\UserRole::Lecturer => $user->approved_at ? [
             ['label' => 'Trang chủ', 'route' => 'app.lecturer', 'active' => ['app.lecturer']],
