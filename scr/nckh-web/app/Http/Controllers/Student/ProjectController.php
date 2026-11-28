@@ -6,6 +6,7 @@ use App\Actions\Projects\SubmitProject;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Student\StoreProjectRequest;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,13 @@ class ProjectController extends Controller
 {
     public function index(Request $request): View
     {
-        $projects = $request->user()->principalProjects()
+        $studentId = $request->user()->getKey();
+
+        $projects = Project::query()
+            ->where(function ($query) use ($studentId): void {
+                $query->where('principal_student_id', $studentId)
+                    ->orWhereHas('members', fn ($members) => $members->where('user_id', $studentId));
+            })
             ->with('supervisorLecturer:id,name')
             ->orderByDesc('submitted_at')
             ->orderByDesc('id')
@@ -25,6 +32,7 @@ class ProjectController extends Controller
 
         return view('student.projects.index', [
             'projects' => $projects,
+            'studentId' => $studentId,
             'hasUnfinishedProject' => $request->user()->principalProjects()->unfinished()->exists(),
             'unfinishedProjectMessage' => SubmitProject::UNFINISHED_PROJECT_MESSAGE,
         ]);

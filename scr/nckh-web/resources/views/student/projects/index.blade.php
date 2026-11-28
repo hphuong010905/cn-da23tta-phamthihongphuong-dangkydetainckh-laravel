@@ -8,7 +8,7 @@
         <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Khu vực sinh viên</p>
             <h1 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">Hồ sơ đề tài của tôi</h1>
-            <p class="mt-2 text-sm text-slate-600">Chỉ hiển thị hồ sơ do bạn là chủ nhiệm và đã gửi thành công.</p>
+            <p class="mt-2 text-sm text-slate-600">Hiển thị các đề tài bạn làm chủ nhiệm hoặc tham gia với vai trò thành viên.</p>
         </div>
         @unless ($hasUnfinishedProject)
             <a href="{{ route('student.projects.create') }}" class="inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:w-auto">Đăng ký đề tài</a>
@@ -32,15 +32,22 @@
                         <p class="mt-1 text-xs text-slate-500">Gửi lúc {{ $project->submitted_at->format('d/m/Y H:i') }}</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
+                        @if ($project->principal_student_id === $studentId)
+                            <span class="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">Chủ nhiệm</span>
+                        @else
+                            <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Thành viên</span>
+                        @endif
                         <x-site.project-status :status="$project->status" />
-                        <a href="{{ route('student.projects.show', $project) }}" class="text-sm font-semibold text-blue-700 hover:underline">Xem chi tiết</a>
+                        @if ($project->principal_student_id === $studentId)
+                            <a href="{{ route('student.projects.show', $project) }}" class="text-sm font-semibold text-blue-700 hover:underline">Xem chi tiết</a>
+                        @endif
                     </div>
                 </div>
             </article>
         @empty
             <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
-                <p class="font-semibold text-slate-900">Bạn chưa gửi hồ sơ đề tài nào.</p>
-                <p class="mt-2 text-sm text-slate-600">Chọn “Đăng ký đề tài” để tạo và gửi hồ sơ đầu tiên.</p>
+                <p class="font-semibold text-slate-900">Bạn chưa có đề tài nào trong danh sách.</p>
+                <p class="mt-2 text-sm text-slate-600">Đề tài bạn làm chủ nhiệm hoặc tham gia với vai trò thành viên sẽ xuất hiện tại đây.</p>
             </div>
         @endforelse
     </div>
