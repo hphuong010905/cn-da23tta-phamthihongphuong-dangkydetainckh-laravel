@@ -4,14 +4,17 @@ namespace App\Actions\Projects;
 
 use App\Enums\InAppNotificationType;
 use App\Enums\ProjectStatus;
+use App\Enums\ReviewResultAttachmentStatus;
 use App\Models\Project;
 use App\Models\ProjectReviewResult;
 use App\Models\ProjectReviewResultPublication;
+use App\Models\ProjectReviewResultAttachment;
 use App\Models\User;
 use App\Services\Notifications\InAppNotificationPublisher;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class PublishProjectReviewResult
@@ -36,6 +39,15 @@ class PublishProjectReviewResult
                 }
                 if ($latest->publication()->exists()) {
                     $this->reject('Kết quả này đã được công bố. Vui lòng tải lại trang.');
+                }
+                if (Schema::hasTable('project_review_result_attachments')
+                    && ProjectReviewResultAttachment::query()
+                        ->where('project_review_result_id', $latest->getKey())
+                        ->whereIn('status', [
+                            ReviewResultAttachmentStatus::PendingUpload->value,
+                            ReviewResultAttachmentStatus::PendingDeletion->value,
+                        ])->exists()) {
+                    $this->reject('Còn tệp chứng cứ chờ hoàn tất hoặc chờ xóa. Vui lòng chạy tác vụ dọn tệp trước khi công bố.');
                 }
 
                 $publication = $latest->publication()->create([

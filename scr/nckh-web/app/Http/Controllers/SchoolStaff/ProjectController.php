@@ -4,8 +4,10 @@ namespace App\Http\Controllers\SchoolStaff;
 
 use App\Enums\ProjectStatus;
 use App\Enums\ReviewOutcome;
+use App\Enums\ReviewResultAttachmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Support\ReviewResultSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
@@ -40,7 +42,7 @@ class ProjectController extends Controller
         return view('school-staff.projects.index', compact('projects', 'search', 'status'));
     }
 
-    public function show(int $project): View
+    public function show(int $project, ReviewResultSchedule $scheduleEligibility): View
     {
         $record = Project::query()->with([
             'principalStudent:id,name,email',
@@ -57,7 +59,20 @@ class ProjectController extends Controller
 
         $latestSchedule = $record->reviewScheduleEvents->last();
         $latestResult = $record->reviewResults->last();
+        $resultScheduleBlock = $latestResult === null ? $scheduleEligibility->blockingReason($latestSchedule) : null;
         $latestPublishedResult = $record->reviewResults->filter(fn ($result) => $result->publication !== null)->last();
+        $resultAttachmentsReady = Schema::hasTable('project_review_result_attachments');
+        if ($resultAttachmentsReady) {
+            $record->reviewResults->load('attachments.uploadedBy:id,name');
+        }
+        $pendingAttachmentCount = $resultAttachmentsReady && $latestResult
+            ? \App\Models\ProjectReviewResultAttachment::query()
+                ->where('project_review_result_id', $latestResult->getKey())
+                ->whereIn('status', [
+                    ReviewResultAttachmentStatus::PendingUpload->value,
+                    ReviewResultAttachmentStatus::PendingDeletion->value,
+                ])->count()
+            : 0;
 
         $postReviewReady = Schema::hasTable('project_post_review_requests')
             && Schema::hasTable('project_review_minute_results')
@@ -103,6 +118,9 @@ class ProjectController extends Controller
         return view('school-staff.projects.show', [
             'project' => $record,
             'latestSchedule' => $latestSchedule,
+            'resultScheduleBlock' => $resultScheduleBlock,
+            'resultAttachmentsReady' => $resultAttachmentsReady,
+            'pendingAttachmentCount' => $pendingAttachmentCount,
             'activeSchedule' => $latestSchedule?->event_type !== \App\Enums\ReviewScheduleEventType::Cancelled ? $latestSchedule : null,
             'latestResult' => $latestResult,
             'latestPublishedResult' => $latestPublishedResult,

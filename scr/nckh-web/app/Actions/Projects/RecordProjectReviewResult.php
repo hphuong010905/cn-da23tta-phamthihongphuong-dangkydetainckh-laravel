@@ -7,6 +7,7 @@ use App\Enums\ReviewOutcome;
 use App\Models\Project;
 use App\Models\ProjectReviewResult;
 use App\Models\User;
+use App\Support\ReviewResultSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,8 @@ use Illuminate\Validation\ValidationException;
 
 class RecordProjectReviewResult
 {
+    public function __construct(private readonly ReviewResultSchedule $scheduleEligibility) {}
+
     public function handle(User $staff, Project $project, array $data, bool $correction): ProjectReviewResult
     {
         try {
@@ -37,10 +40,24 @@ class RecordProjectReviewResult
                 if (! $correction && $latest) {
                     $this->reject('Hồ sơ đã có kết quả. Vui lòng tải lại trang.');
                 }
+                if (! in_array($data['meeting_completed_confirmation'] ?? null, [true, 1, '1', 'on', 'yes'], true)) {
+                    $this->reject('Vui lòng xác nhận Hội đồng đã hoàn thành đánh giá dựa trên tài liệu hợp lệ.');
+                }
 
-                $reviewedOn = CarbonImmutable::parse($data['reviewed_on'], config('app.timezone'));
-                if ($reviewedOn->isAfter(CarbonImmutable::today(config('app.timezone')))) {
+                $reviewedOn = CarbonImmutable::parse($data['reviewed_on'], ReviewResultSchedule::TIMEZONE);
+                if ($reviewedOn->isAfter(CarbonImmutable::today(ReviewResultSchedule::TIMEZONE))) {
                     throw ValidationException::withMessages(['reviewed_on' => 'Ngày đánh giá không được ở tương lai.']);
+                }
+                // The project lock also serializes schedule changes made by BE-04A.
+                // Existing versions remain valid if a schedule is changed later.
+                if (! $correction) {
+                    $schedule = $locked->reviewScheduleEvents()->orderByDesc('version_number')->first();
+                    if ($reason = $this->scheduleEligibility->blockingReason($schedule)) {
+                        $this->reject($reason);
+                    }
+                    if ($reviewedOn->lessThan($schedule->scheduled_at->timezone(ReviewResultSchedule::TIMEZONE)->startOfDay())) {
+                        throw ValidationException::withMessages(['reviewed_on' => 'Ngày đánh giá không được trước ngày lịch thẩm định hiện hành.']);
+                    }
                 }
 
                 $documentId = $data['reviewed_document_id'] ?? null;

@@ -32,6 +32,7 @@ class StoreReviewResultRequest extends FormRequest
             'conclusion' => ['required', 'string', 'max:10000'],
             'recommendation_note' => ['nullable', 'string', 'max:5000'],
             'source_reference' => ['required', 'string', 'max:500'],
+            'meeting_completed_confirmation' => ['accepted'],
             'reviewed_document_id' => [
                 'nullable', 'integer',
                 Rule::exists('project_documents', 'id')->where('project_id', $this->route('project')?->getKey()),
@@ -43,6 +44,13 @@ class StoreReviewResultRequest extends FormRequest
             'recorded_at' => ['prohibited'],
             'published_by_user_id' => ['prohibited'],
             'published_at' => ['prohibited'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'meeting_completed_confirmation.accepted' => 'Vui lòng xác nhận Hội đồng đã hoàn thành đánh giá dựa trên tài liệu hợp lệ.',
         ];
     }
 }

@@ -13,6 +13,7 @@ use App\Http\Controllers\SchoolStaff\ProjectController as SchoolStaffProjectCont
 use App\Http\Controllers\SchoolStaff\ProjectProcessingController;
 use App\Http\Controllers\SchoolStaff\ProjectReviewScheduleController;
 use App\Http\Controllers\SchoolStaff\ProjectReviewResultController;
+use App\Http\Controllers\SchoolStaff\ProjectReviewResultAttachmentController;
 use App\Http\Controllers\SchoolStaff\PostReviewRequestController;
 use App\Http\Controllers\SchoolStaff\ReviewMinuteController;
 use App\Http\Controllers\Student\ProjectController;
@@ -101,6 +102,12 @@ Route::middleware('auth')->group(function () {
                 ->name('review-results.correct');
             Route::post('/{project}/review-results/{result}/publish', [ProjectReviewResultController::class, 'publish'])
                 ->name('review-results.publish');
+            Route::post('/{project}/review-results/{result}/attachments', [ProjectReviewResultAttachmentController::class, 'store'])
+                ->name('review-results.attachments.store');
+            Route::get('/{project}/review-results/{result}/attachments/{attachment}/download', [ProjectReviewResultAttachmentController::class, 'download'])
+                ->name('review-results.attachments.download');
+            Route::delete('/{project}/review-results/{result}/attachments/{attachment}', [ProjectReviewResultAttachmentController::class, 'destroy'])
+                ->name('review-results.attachments.destroy');
             Route::post('/{project}/post-review-requests', [PostReviewRequestController::class, 'store'])
                 ->name('post-review-requests.store');
             Route::post('/{project}/post-review-requests/{postReviewRequest}/replace', [PostReviewRequestController::class, 'replace'])

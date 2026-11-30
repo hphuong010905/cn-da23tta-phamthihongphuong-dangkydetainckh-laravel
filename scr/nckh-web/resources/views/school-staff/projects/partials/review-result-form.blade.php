@@ -58,6 +58,13 @@
         </div>
     @endif
     <div>
+        <label class="flex items-start gap-3 text-sm font-medium text-slate-800">
+            <input type="checkbox" name="meeting_completed_confirmation" value="1" @checked(old('meeting_completed_confirmation')) required class="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-600">
+            <span>Hội đồng đã hoàn thành việc đánh giá và kết quả được nhập dựa trên tài liệu xét duyệt hợp lệ.</span>
+        </label>
+        @error('meeting_completed_confirmation') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+    </div>
+    <div>
         <button type="submit" class="min-h-11 w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto">{{ $correcting ? 'Lưu hiệu chỉnh nội bộ' : 'Ghi kết quả nội bộ' }}</button>
     </div>
 </form>

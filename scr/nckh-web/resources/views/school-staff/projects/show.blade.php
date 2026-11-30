@@ -5,7 +5,7 @@
 @section('content')
     @php
         $tabs = ['overview', 'review', 'history'];
-        $reviewForms = ['schedule-create', 'schedule-reschedule', 'schedule-cancel', 'result-create', 'result-correct', 'result-publish', 'post-review'];
+        $reviewForms = ['schedule-create', 'schedule-reschedule', 'schedule-cancel', 'result-create', 'result-correct', 'result-publish', 'result-attachments', 'post-review'];
         $oldForm = old('ui_form');
         $requestedForm = request()->query('form');
         $openForm = in_array($requestedForm, [...$reviewForms, 'supplementation'], true) ? $requestedForm : null;

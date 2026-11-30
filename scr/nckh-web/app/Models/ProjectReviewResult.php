@@ -44,6 +44,11 @@ class ProjectReviewResult extends Model
         return $this->hasOne(ProjectReviewResultPublication::class);
     }
 
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(ProjectReviewResultAttachment::class)->active()->orderBy('id');
+    }
+
     public function minuteLinks(): HasMany
     {
         return $this->hasMany(ProjectReviewMinuteResult::class);

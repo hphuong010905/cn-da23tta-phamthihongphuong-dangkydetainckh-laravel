@@ -53,12 +53,11 @@ class ProjectDetailInterfaceTest extends TestCase
 
         $review = $this->get($this->showUrl($project, 'review'))->assertOk();
         $review->assertSee('id="schedule-create-form"', false)
-            ->assertSee('id="result-create-form"', false)
-            ->assertSee('name="expected_version" value="0"', false);
+            ->assertSee('Chưa có lịch thẩm định. Cần lập lịch trước khi ghi kết quả hội đồng.')
+            ->assertDontSee('id="result-create-form"', false);
         $this->assertStringNotContainsString('hidden', $this->byId($review, 'tab-review')->getAttribute('class'));
         $this->assertStringContainsString('hidden', $this->byId($review, 'tab-overview')->getAttribute('class'));
         $this->assertFalse($this->byId($review, 'schedule-create-form')->hasAttribute('open'));
-        $this->assertFalse($this->byId($review, 'result-create-form')->hasAttribute('open'));
 
         $history = $this->get($this->showUrl($project, 'history'))->assertOk();
         $history->assertSee('Lịch sử xử lý hồ sơ')
@@ -149,6 +148,7 @@ class ProjectDetailInterfaceTest extends TestCase
     public function test_invalid_result_opens_its_form_and_successful_actions_keep_review_tab(): void
     {
         $project = $this->project();
+        $this->scheduled($project);
         $this->from($this->showUrl($project, 'review'))
             ->post(route('school-staff.projects.review-results.store', $project), [
                 'ui_form' => 'result-create',
@@ -173,6 +173,7 @@ class ProjectDetailInterfaceTest extends TestCase
             'outcome' => 'passed',
             'conclusion' => 'Kết luận hợp lệ',
             'source_reference' => 'Biên bản hợp lệ',
+            'meeting_completed_confirmation' => '1',
         ])->assertRedirect(route('school-staff.projects.show', $project))
             ->assertSessionHas('ui_tab', 'review');
 
@@ -195,6 +196,7 @@ class ProjectDetailInterfaceTest extends TestCase
             ])->assertOk();
         $this->assertFormError($schedule, 'schedule-create-form');
 
+        $this->scheduled($project);
         $result = $this->followingRedirects()->from($this->showUrl($project, 'review'))
             ->post(route('school-staff.projects.review-results.store', $project), [
                 'ui_form' => 'result-create',
@@ -223,6 +225,18 @@ class ProjectDetailInterfaceTest extends TestCase
             'title' => 'Đề tài kiểm tra giao diện',
             'status' => $status,
             'submitted_at' => now(),
+        ]);
+    }
+
+    private function scheduled(Project $project): void
+    {
+        $project->reviewScheduleEvents()->create([
+            'version_number' => 1,
+            'event_type' => ReviewScheduleEventType::Scheduled,
+            'scheduled_at' => '2026-11-02 07:00:00',
+            'location' => 'Phòng thẩm định',
+            'recorded_by_user_id' => auth()->id(),
+            'created_at' => now(),
         ]);
     }
 

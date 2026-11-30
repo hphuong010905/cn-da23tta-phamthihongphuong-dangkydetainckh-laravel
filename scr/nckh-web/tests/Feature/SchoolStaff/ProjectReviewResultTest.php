@@ -28,7 +28,7 @@ class ProjectReviewResultTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-11-02 08:00:00', 'Asia/Ho_Chi_Minh'));
     }
 
-    public function test_staff_records_first_result_without_a_website_schedule_and_keeps_it_private(): void
+    public function test_staff_records_first_result_after_the_schedule_and_keeps_it_private(): void
     {
         $staff = $this->user(UserRole::SchoolStaff);
         $project = $this->project();
@@ -49,11 +49,11 @@ class ProjectReviewResultTest extends TestCase
             ->assertDontSee('Kết luận riêng tư')->assertDontSee('Căn cứ nội bộ');
     }
 
-    public function test_cancelled_website_schedule_does_not_block_a_supported_result(): void
+    public function test_cancelled_schedule_blocks_a_new_result(): void
     {
         $project = $this->project();
         $project->reviewScheduleEvents()->create([
-            'version_number' => 1,
+            'version_number' => 2,
             'event_type' => ReviewScheduleEventType::Cancelled,
             'note' => 'Lịch website đã hủy',
             'recorded_by_user_id' => $this->user(UserRole::SchoolStaff)->id,
@@ -61,8 +61,144 @@ class ProjectReviewResultTest extends TestCase
         ]);
 
         $this->actingAs($this->user(UserRole::SchoolStaff))->post($this->storeUrl($project), $this->data())
+            ->assertSessionHasErrors('review_result');
+        $this->assertDatabaseCount('project_review_results', 0);
+    }
+
+    public function test_missing_schedule_and_direct_post_before_the_scheduled_time_are_blocked(): void
+    {
+        $staff = $this->user(UserRole::SchoolStaff);
+        $project = $this->project();
+        $project->reviewScheduleEvents()->delete();
+        $this->actingAs($staff)->post($this->storeUrl($project), $this->data())
+            ->assertSessionHasErrors('review_result');
+        $this->get(route('school-staff.projects.show', $project))
+            ->assertOk()->assertSee('Chưa có lịch thẩm định')
+            ->assertDontSee('id="result-create-form"', false);
+
+        $project->reviewScheduleEvents()->create([
+            'version_number' => 1,
+            'event_type' => ReviewScheduleEventType::Scheduled,
+            'scheduled_at' => '2026-11-02 09:00:00',
+            'location' => 'Phòng B',
+            'recorded_by_user_id' => $staff->id,
+            'created_at' => now(),
+        ]);
+        $this->get(route('school-staff.projects.show', $project))
+            ->assertOk()->assertSee('02/11/2026 09:00')
+            ->assertDontSee('id="result-create-form"', false);
+        $this->post($this->storeUrl($project), $this->data())->assertSessionHasErrors('review_result');
+        $this->assertDatabaseCount('project_review_results', 0);
+    }
+
+    public function test_recording_opens_at_the_exact_rescheduled_time_and_uses_the_new_date(): void
+    {
+        $project = $this->project();
+        $project->reviewScheduleEvents()->create([
+            'version_number' => 2,
+            'event_type' => ReviewScheduleEventType::Rescheduled,
+            'scheduled_at' => '2026-11-03 09:00:00',
+            'location' => 'Phòng mới',
+            'note' => 'Lý do đổi lịch',
+            'recorded_by_user_id' => $this->user(UserRole::SchoolStaff)->id,
+            'created_at' => now(),
+        ]);
+        $this->actingAs($this->user(UserRole::SchoolStaff));
+        $this->post($this->storeUrl($project), $this->data())->assertSessionHasErrors('review_result');
+
+        $this->travelTo(CarbonImmutable::parse('2026-11-03 09:00:00', 'Asia/Ho_Chi_Minh'));
+        $this->post($this->storeUrl($project), $this->data())->assertSessionHasErrors('reviewed_on');
+        $this->get(route('school-staff.projects.show', $project))
+            ->assertOk()->assertSee('id="result-create-form"', false);
+        $this->post($this->storeUrl($project), $this->data(['reviewed_on' => '2026-11-03']))
             ->assertRedirect();
         $this->assertDatabaseCount('project_review_results', 1);
+    }
+
+    public function test_multiple_reschedules_use_only_the_latest_time_for_the_first_result(): void
+    {
+        $project = $this->project();
+        $staff = $this->user(UserRole::SchoolStaff);
+        foreach ([2 => '2026-11-03 09:00:00', 3 => '2026-11-04 10:00:00'] as $version => $time) {
+            $project->reviewScheduleEvents()->create([
+                'version_number' => $version,
+                'event_type' => ReviewScheduleEventType::Rescheduled,
+                'scheduled_at' => $time,
+                'location' => 'Phòng mới',
+                'note' => 'Đổi lịch',
+                'recorded_by_user_id' => $staff->id,
+                'created_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($staff);
+        $this->travelTo(CarbonImmutable::parse('2026-11-03 09:00:00', 'Asia/Ho_Chi_Minh'));
+        $this->post($this->storeUrl($project), $this->data(['reviewed_on' => '2026-11-03']))
+            ->assertSessionHasErrors('review_result');
+        $this->assertDatabaseCount('project_review_results', 0);
+
+        $this->travelTo(CarbonImmutable::parse('2026-11-04 10:00:00', 'Asia/Ho_Chi_Minh'));
+        $this->post($this->storeUrl($project), $this->data(['reviewed_on' => '2026-11-04']))
+            ->assertRedirect();
+        $this->assertDatabaseCount('project_review_results', 1);
+    }
+
+    public function test_meeting_confirmation_is_required_and_existing_published_result_survives_later_cancellation(): void
+    {
+        $project = $this->project();
+        $this->actingAs($this->user(UserRole::SchoolStaff));
+        $this->post($this->storeUrl($project), $this->data(['meeting_completed_confirmation' => null]))
+            ->assertSessionHasErrors('meeting_completed_confirmation');
+        $this->assertDatabaseCount('project_review_results', 0);
+        $this->post($this->storeUrl($project), $this->data())->assertRedirect();
+        $result = ProjectReviewResult::sole();
+        $this->post($this->publishUrl($project, $result), ['expected_version' => 1])->assertRedirect();
+        $project->reviewScheduleEvents()->create([
+            'version_number' => 2,
+            'event_type' => ReviewScheduleEventType::Cancelled,
+            'note' => 'Hủy sau khi đã công bố',
+            'recorded_by_user_id' => auth()->id(),
+            'created_at' => now(),
+        ]);
+        $this->assertDatabaseCount('project_review_results', 1);
+        $this->assertDatabaseCount('project_review_result_publications', 1);
+        $this->actingAs($project->principalStudent)->get(route('student.projects.show', $project))
+            ->assertOk()->assertSee('Kết luận riêng tư');
+    }
+
+    public function test_correction_preserves_history_after_schedule_changes_but_cannot_create_first_or_future_result(): void
+    {
+        $this->actingAs($this->user(UserRole::SchoolStaff));
+        $withoutResult = $this->project();
+        $this->post($this->correctUrl($withoutResult), $this->data([
+            'expected_version' => 1,
+            'correction_reason' => 'Không có bản gốc',
+        ]))->assertSessionHasErrors('review_result');
+
+        $project = $this->project();
+        $this->post($this->storeUrl($project), $this->data())->assertRedirect();
+        $first = ProjectReviewResult::sole();
+        $project->reviewScheduleEvents()->create([
+            'version_number' => 2,
+            'event_type' => ReviewScheduleEventType::Cancelled,
+            'note' => 'Lịch thay đổi về sau',
+            'recorded_by_user_id' => auth()->id(),
+            'created_at' => now(),
+        ]);
+        $this->post($this->correctUrl($project), $this->data([
+            'expected_version' => 1,
+            'reviewed_on' => '2026-11-03',
+            'correction_reason' => 'Ngày họp tương lai',
+        ]))->assertSessionHasErrors('reviewed_on');
+        $this->post($this->correctUrl($project), $this->data([
+            'expected_version' => 1,
+            'correction_reason' => 'Sửa nội dung bản ghi cũ',
+            'conclusion' => 'Nội dung đã sửa',
+        ]))->assertRedirect();
+
+        $this->assertDatabaseCount('project_review_results', 2);
+        $this->assertSame('Kết luận riêng tư', $first->fresh()->conclusion);
+        $this->assertSame('Nội dung đã sửa', $project->reviewResults()->orderByDesc('version_number')->first()->conclusion);
     }
 
     public function test_unreceived_project_and_duplicate_first_record_are_rejected(): void
@@ -322,13 +458,25 @@ class ProjectReviewResultTest extends TestCase
 
     private function project(ProjectStatus $status = ProjectStatus::Received): Project
     {
-        return Project::create([
+        $project = Project::create([
             'principal_student_id' => $this->user(UserRole::Student)->id,
             'supervisor_lecturer_id' => $this->user(UserRole::Lecturer)->id,
             'title' => 'Đề tài kết quả hội đồng',
             'status' => $status,
             'submitted_at' => now(),
         ]);
+        if ($status === ProjectStatus::Received) {
+            $project->reviewScheduleEvents()->create([
+                'version_number' => 1,
+                'event_type' => ReviewScheduleEventType::Scheduled,
+                'scheduled_at' => '2026-11-02 07:00:00',
+                'location' => 'Phòng thẩm định',
+                'recorded_by_user_id' => $this->user(UserRole::SchoolStaff)->id,
+                'created_at' => now(),
+            ]);
+        }
+
+        return $project;
     }
 
     private function document(Project $project): ProjectDocument
@@ -353,6 +501,7 @@ class ProjectReviewResultTest extends TestCase
             'recommendation_note' => null,
             'source_reference' => 'Căn cứ nội bộ',
             'reviewed_document_id' => null,
+            'meeting_completed_confirmation' => '1',
         ], $overrides);
     }
 
