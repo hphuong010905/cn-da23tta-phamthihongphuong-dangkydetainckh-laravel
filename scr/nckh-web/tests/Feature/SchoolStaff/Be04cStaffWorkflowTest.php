@@ -527,7 +527,7 @@ class Be04cStaffWorkflowTest extends TestCase
             ->assertDontSee('GHI_CHU_CU');
     }
 
-    public function test_replacement_requires_a_newer_published_pass_and_cannot_replace_a_published_request(): void
+    public function test_replacement_requires_a_newer_published_pass_and_preserves_original_publication(): void
     {
         $staff = $this->user(UserRole::SchoolStaff);
         $project = $this->project();
@@ -570,8 +570,14 @@ class Be04cStaffWorkflowTest extends TestCase
         $nextResult = $this->reviewResult($publishedProject, version: 2);
         $nextMinute = $this->minute($staff, [$nextResult]);
         $this->post(route('school-staff.projects.post-review-requests.replace', [$publishedProject, $publishedRequest]),
-            $this->requestData($nextMinute))->assertSessionHasErrors('post_review_request');
-        $this->assertNull($publishedRequest->fresh()->superseded_at);
+            $this->requestData($publishedMinute))->assertSessionHasErrors('post_review_request');
+        $this->post(route('school-staff.projects.post-review-requests.replace', [$publishedProject, $publishedRequest]),
+            $this->requestData($nextMinute))->assertRedirect();
+        $publishedRequest->refresh();
+        $this->assertNotNull($publishedRequest->superseded_at);
+        $this->assertNotNull($publishedRequest->published_at);
+        $this->assertSame(1, $publishedRequest->replacement->round_number);
+        $this->assertNull($publishedRequest->replacement->published_at);
     }
 
     public function test_replacement_failure_rolls_back_supersession_and_a_retry_can_succeed(): void

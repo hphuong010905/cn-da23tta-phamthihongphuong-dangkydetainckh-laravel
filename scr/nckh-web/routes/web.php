@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\RoleHomeController;
 use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Projects\ProjectDocumentDownloadController;
+use App\Http\Controllers\Projects\PostReviewCompletionController;
 use App\Http\Controllers\SchoolStaff\ProjectController as SchoolStaffProjectController;
 use App\Http\Controllers\SchoolStaff\ProjectProcessingController;
 use App\Http\Controllers\SchoolStaff\ProjectReviewScheduleController;
@@ -71,6 +72,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/{project}/documents/{document}/download', [ProjectDocumentDownloadController::class, 'student'])
                 ->name('documents.download');
             Route::post('/{project}/revisions', [ProjectRevisionController::class, 'store'])->name('revisions.store');
+            Route::post('/{project}/post-review-requests/{postReviewRequest}/submissions', [PostReviewCompletionController::class, 'submit'])
+                ->whereNumber('postReviewRequest')->name('post-review-submissions.store');
         });
 
     Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Lecturer->value, EnsureAccountIsApproved::class])
@@ -114,6 +117,10 @@ Route::middleware('auth')->group(function () {
                 ->name('post-review-requests.replace');
             Route::post('/{project}/post-review-requests/{postReviewRequest}/publish', [PostReviewRequestController::class, 'publish'])
                 ->name('post-review-requests.publish');
+            Route::post('/{project}/post-review-requests/{postReviewRequest}/submissions/{submission}/inspect', [PostReviewCompletionController::class, 'inspect'])
+                ->whereNumber(['postReviewRequest', 'submission'])->name('post-review-submissions.inspect');
+            Route::post('/{project}/review-results/{result}/completion-not-required', [PostReviewCompletionController::class, 'confirmNotRequired'])
+                ->whereNumber('result')->name('post-review-completion.not-required');
         });
 
     Route::prefix('/app/school-staff/review-minutes')

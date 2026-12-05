@@ -33,10 +33,11 @@ class PublishPostReviewRequest
                 || $requests->whereNull('superseded_at')->first()->getKey() !== $item->getKey()) {
                 $this->reject('Yêu cầu đã bị thay thế hoặc không còn là bản hiện hành.');
             }
-            $latest = $locked->reviewResults()->orderByDesc('version_number')->first();
+            $latest = $locked->reviewResults()->with('publication')->orderByDesc('version_number')->first();
             if ($locked->status !== ProjectStatus::Received || ! $latest
                 || $latest->getKey() !== $item->basis_review_result_id
-                || $latest->outcome !== ReviewOutcome::Passed || ! $latest->publication()->exists()
+                || $latest->outcome !== ReviewOutcome::Passed || $latest->publication === null
+                || $latest->publication->completion_not_required_at !== null
                 || $latest->reviewed_document_id !== $item->baseline_document_id
                 || ! $locked->documents()->whereKey($item->baseline_document_id)->exists()
                 || ! $latest->minuteLinks()->where('project_review_minute_id', $item->project_review_minute_id)->exists()

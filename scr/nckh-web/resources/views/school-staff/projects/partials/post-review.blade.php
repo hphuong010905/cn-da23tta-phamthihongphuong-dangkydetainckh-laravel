@@ -37,12 +37,13 @@
             <article class="mt-3 rounded-xl border border-slate-200 p-4 text-sm">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-semibold text-slate-900">Vòng {{ $item->round_number }} · Phiên bản yêu cầu {{ $item->revision_number }} ·
-                        @if ($item->published_at) Đã công bố
-                        @elseif ($item->superseded_at) Đã bị thay thế
+                        @if ($item->superseded_at) Đã bị thay thế
+                        @elseif ($item->published_at && $latestResult?->getKey() !== $item->basis_review_result_id) Tạm dừng do kết quả hội đồng đã thay đổi
+                        @elseif ($item->published_at) Đã công bố
                         @elseif ($publishablePostReviewRequestIds->contains($item->id)) Yêu cầu nội bộ đang hợp lệ
                         @else Không còn đủ căn cứ công bố @endif
                     </p>
-                    @unless ($item->published_at)
+                    @if ($item->superseded_at || ! $item->published_at)
                         @if ($item->superseded_at)
                             <p class="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700">Bản này được {{ $item->supersededBy->name }} thay thế lúc {{ $item->superseded_at->format('d/m/Y H:i') }}; nội dung cũ được giữ để tra cứu.</p>
                         @elseif ($publishablePostReviewRequestIds->contains($item->id))
@@ -54,10 +55,14 @@
                         @else
                             <p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">Căn cứ hội đồng đã thay đổi hoặc không còn đủ điều kiện công bố. Yêu cầu nội bộ này chưa được gửi cho sinh viên.</p>
                         @endif
-                    @endunless
+                    @endif
                 </div>
                 <p class="mt-2 whitespace-pre-wrap break-words text-slate-800">{{ $item->instructions }}</p>
                 @if ($item->due_at)<p class="mt-2 text-slate-700">Hạn ghi nhận: {{ $item->due_at->format('d/m/Y H:i') }}</p>@endif
+                @if ($completionReady && $item->superseded_at === null)
+                    @php($used = $postReviewSubmissions->filter(fn ($submission) => $submission->request->round_number === $item->round_number)->count())
+                    <p class="mt-2 text-slate-700">Đã nộp {{ $used }} lượt · Còn {{ max(0, $postReviewMaxAttempts - $used) }} lượt trong vòng</p>
+                @endif
                 @if ($item->internal_note)<p class="mt-2 whitespace-pre-wrap break-words text-slate-700">Ghi chú nội bộ: {{ $item->internal_note }}</p>@endif
                 <p class="mt-2 text-xs text-slate-600">{{ $item->createdBy->name }} lập lúc {{ $item->created_at->format('d/m/Y H:i') }}.
                     @if ($item->published_at) {{ $item->publishedBy->name }} công bố lúc {{ $item->published_at->format('d/m/Y H:i') }}. @endif</p>
@@ -102,6 +107,29 @@
                 </div>
                 <button type="submit" class="min-h-11 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">{{ $replaceablePostReviewRequest ? 'Tạo bản thay thế' : 'Lưu yêu cầu nội bộ' }}</button>
             </form>
+        @endif
+
+        @if ($completionReady)
+            @error('post_review_basis') <p class="mt-3 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
+            @if ($latestResult?->publication?->completion_not_required_at)
+                <div class="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-950">
+                    <p class="font-semibold">Hội đồng không yêu cầu hoàn thiện</p>
+                    <p class="mt-2 whitespace-pre-wrap break-words">Căn cứ: {{ $latestResult->publication->completion_not_required_basis }}</p>
+                    <p class="mt-2">{{ $completionConfirmedByName }} · {{ $latestResult->publication->completion_not_required_at->format('d/m/Y H:i') }}</p>
+                </div>
+            @elseif ($canConfirmPostReviewNotRequired)
+                <form method="POST" action="{{ route('school-staff.projects.post-review-completion.not-required', [$project, $latestResult]) }}" class="mt-4 space-y-3 rounded-xl border border-slate-200 p-4 text-sm">
+                    @csrf
+                    <input type="hidden" name="ui_form" value="post-review">
+                    <label class="block font-medium">Căn cứ hội đồng không yêu cầu hoàn thiện
+                        <textarea name="basis" rows="2" required maxlength="10000" class="mt-1 block w-full rounded-lg border border-slate-300 p-2">{{ $oldText('basis') }}</textarea>
+                    </label>
+                    @error('basis') <p class="text-red-700" role="alert">{{ $message }}</p> @enderror
+                    <button type="submit" class="min-h-11 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800">Xác nhận không cần hoàn thiện</button>
+                </form>
+            @endif
+
+            @include('school-staff.projects.partials.post-review-inspection')
         @endif
     @endunless
 </section>

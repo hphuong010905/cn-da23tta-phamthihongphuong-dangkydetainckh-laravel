@@ -28,8 +28,8 @@ class Be04cDataLayerTest extends TestCase
             'project_review_minutes' => ['reference_code', 'stored_path', 'recorded_by_user_id'],
             'project_review_minute_results' => ['project_review_minute_id', 'project_review_result_id'],
             'project_post_review_requests' => ['project_id', 'basis_review_result_id', 'round_number', 'revision_number', 'superseded_at', 'supersedes_request_id', 'published_at'],
-            'project_post_review_submissions' => ['project_post_review_request_id', 'project_document_id'],
-            'project_post_review_inspections' => ['project_post_review_submission_id', 'content_matches_file'],
+            'project_post_review_submissions' => ['project_post_review_request_id', 'project_document_id', 'attempt_number'],
+            'project_post_review_inspections' => ['project_post_review_submission_id', 'content_matches_file', 'outcome'],
             'project_document_contents' => ['project_document_id', 'objectives', 'research_methods', 'expected_products'],
         ];
 
@@ -48,7 +48,7 @@ class Be04cDataLayerTest extends TestCase
             'project_review_minutes' => ['prm_stored_path_unique', 'prm_recorded_at_idx'],
             'project_review_minute_results' => ['prmr_minute_result_unique', 'prmr_result_idx'],
             'project_post_review_requests' => ['ppr_project_round_revision_unique', 'ppr_supersedes_unique', 'ppr_project_published_idx', 'ppr_due_at_idx'],
-            'project_post_review_submissions' => ['pprs_request_unique', 'pprs_document_unique', 'pprs_submitted_at_idx'],
+            'project_post_review_submissions' => ['pprs_request_attempt_unique', 'pprs_document_unique', 'pprs_submitted_at_idx'],
             'project_post_review_inspections' => ['ppri_submission_unique', 'ppri_checked_at_idx'],
             'project_document_contents' => ['pdc_document_unique'],
         ];
@@ -164,13 +164,15 @@ class Be04cDataLayerTest extends TestCase
         $this->request($project, $result, $document, $staff);
     }
 
-    public function test_one_request_cannot_have_two_submissions(): void
+    public function test_a_request_accepts_distinct_attempt_numbers_but_never_reuses_one(): void
     {
         [$request, $project, $student] = $this->submissionFixture();
-        $request->submission()->create($this->submissionData($this->document($project, 2), $student));
+        $request->submissions()->create($this->submissionData($this->document($project, 2), $student) + ['attempt_number' => 1]);
+        $request->submissions()->create($this->submissionData($this->document($project, 3), $student) + ['attempt_number' => 2]);
+        $this->assertSame([1, 2], $request->submissions()->orderBy('attempt_number')->pluck('attempt_number')->all());
 
         $this->expectException(QueryException::class);
-        $request->submission()->create($this->submissionData($this->document($project, 3), $student));
+        $request->submissions()->create($this->submissionData($this->document($project, 4), $student) + ['attempt_number' => 2]);
     }
 
     public function test_one_document_cannot_be_used_by_two_submissions(): void
@@ -178,16 +180,16 @@ class Be04cDataLayerTest extends TestCase
         [$firstRequest, $project, $student, $staff, $result, $baseline] = $this->submissionFixture();
         $secondRequest = $this->request($project, $result, $baseline, $staff, ['round_number' => 2]);
         $document = $this->document($project, 2);
-        $firstRequest->submission()->create($this->submissionData($document, $student));
+        $firstRequest->submissions()->create($this->submissionData($document, $student));
 
         $this->expectException(QueryException::class);
-        $secondRequest->submission()->create($this->submissionData($document, $student));
+        $secondRequest->submissions()->create($this->submissionData($document, $student));
     }
 
     public function test_one_submission_cannot_have_two_inspections(): void
     {
         [$request, $project, $student, $staff] = $this->submissionFixture();
-        $submission = $request->submission()->create($this->submissionData($this->document($project, 2), $student));
+        $submission = $request->submissions()->create($this->submissionData($this->document($project, 2), $student));
         $submission->inspection()->create([
             'checked_by_user_id' => $staff->id,
             'checked_at' => now(),

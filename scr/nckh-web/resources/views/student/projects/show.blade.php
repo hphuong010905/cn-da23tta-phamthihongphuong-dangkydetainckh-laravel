@@ -69,17 +69,46 @@
         <p class="mt-4 text-xs text-slate-600">Đây là kết quả đánh giá của hội đồng, chưa phải quyết định phê duyệt hoặc giao nhiệm vụ chính thức.</p>
     </section>
 
-    @if ($publishedPostReviewRequests->isNotEmpty())
-        <section class="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:p-6" aria-labelledby="post-review-title">
+    @if ($publishedPostReviewRequests->isNotEmpty() || $postReviewSubmissions->isNotEmpty() || $completionNotRequired)
+        <section id="post-review" class="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:p-6" aria-labelledby="post-review-title">
             <h2 id="post-review-title" class="text-lg font-semibold text-blue-950">Yêu cầu hoàn thiện thuyết minh sau hội đồng</h2>
+            @if ($completionNotRequired)
+                <p class="mt-3 text-sm font-medium text-emerald-800">Cán bộ đã xác nhận kết quả hội đồng hiện hành không yêu cầu hoàn thiện.</p>
+            @endif
+            @error('post_review_submission') <p class="mt-3 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
+            @error('expected_attempt') <p class="mt-3 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
             @foreach ($publishedPostReviewRequests as $item)
+                @php($progress = $postReviewProgress->get($item->id))
                 <div class="mt-4 border-t border-blue-200 pt-4 text-sm text-slate-800">
                     <p class="font-semibold">Vòng {{ $item->round_number }} · công bố lúc {{ $item->published_at->format('d/m/Y H:i') }}</p>
                     <p class="mt-2 whitespace-pre-wrap break-words">{{ $item->instructions }}</p>
-                    @if ($item->due_at)<p class="mt-2">Hạn ghi nhận: {{ $item->due_at->format('d/m/Y H:i') }}</p>@endif
+                    <p class="mt-2">Hạn nộp: {{ $item->due_at?->format('d/m/Y H:i') ?? 'Chưa ghi nhận' }}</p>
+                    @if ($progress)
+                        <p class="mt-2 font-medium">Đã nộp {{ $progress['used'] }} lượt · Còn {{ $progress['remaining'] }} lượt</p>
+                        @if ($project->documents->contains('id', $item->baseline_document_id))
+                            <a class="mt-2 inline-block font-medium text-blue-700 hover:underline" href="{{ route('student.projects.documents.download', [$project, $item->baseline_document_id]) }}">Tải tệp thuyết minh làm căn cứ</a>
+                        @endif
+                        @if ($progress['block'])
+                            <p class="mt-3 rounded-lg bg-white p-3 text-slate-800" role="status">{{ $progress['block'] }}</p>
+                        @else
+                            @include('student.projects.partials.post-review-form')
+                        @endif
+                    @else
+                        <p class="mt-3 text-slate-600">Chức năng nộp bản hoàn thiện chưa sẵn sàng.</p>
+                    @endif
                 </div>
             @endforeach
-            <p class="mt-4 text-xs text-slate-600">Chức năng nộp bản hoàn thiện sau hội đồng sẽ được triển khai ở giai đoạn tiếp theo.</p>
+            @if ($postReviewSubmissions->isNotEmpty())
+                <h3 class="mt-5 font-semibold text-slate-900">Lịch sử nộp và kiểm tra</h3>
+                <div class="mt-3 space-y-3">
+                    @foreach ($postReviewSubmissions as $submission)
+                        @include('projects.post-review-submission', ['staff' => false,
+                            'pendingLabel' => $submission->request->superseded_at ? 'Yêu cầu đã được thay thế'
+                                : (($postReviewProgress->get($submission->project_post_review_request_id)['current'] ?? false)
+                                    ? null : 'Tạm dừng kiểm tra lượt nộp này')])
+                    @endforeach
+                </div>
+            @endif
         </section>
     @endif
 

@@ -13,6 +13,9 @@
                             @if ($result->correction_reason)<p class="mt-1 whitespace-pre-wrap break-words">Lý do hiệu chỉnh (nội bộ): {{ $result->correction_reason }}</p>@endif
                             <p class="mt-2 text-xs text-slate-600">{{ $result->recordedBy->name }} ghi nhận lúc {{ $result->recorded_at->format('d/m/Y H:i') }}</p>
                             @if ($result->publication)<p class="mt-1 text-xs text-slate-600">{{ $result->publication->publishedBy->name }} công bố lúc {{ $result->publication->published_at->format('d/m/Y H:i') }}</p>@endif
+                            @if ($result->publication?->completion_not_required_at)
+                                <p class="mt-2 whitespace-pre-wrap break-words">Xác nhận không cần hoàn thiện lúc {{ $result->publication->completion_not_required_at->format('d/m/Y H:i') }}. Căn cứ: {{ $result->publication->completion_not_required_basis }}</p>
+                            @endif
                             @include('school-staff.projects.partials.review-result-attachments')
                         </li>
                     @endforeach

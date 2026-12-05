@@ -14,6 +14,8 @@ enum InAppNotificationType: string
     case LecturerApproved = 'lecturer_approved';
     case ReviewResultPublished = 'review_result_published';
     case PostReviewRequestPublished = 'post_review_request_published';
+    case PostReviewProposalSubmitted = 'post_review_proposal_submitted';
+    case PostReviewProposalInspected = 'post_review_proposal_inspected';
 
     public function label(): string
     {
@@ -28,6 +30,7 @@ enum InAppNotificationType: string
             self::LecturerApproved => 'Tài khoản giảng viên',
             self::ReviewResultPublished => 'Kết quả thẩm định',
             self::PostReviewRequestPublished => 'Hoàn thiện thuyết minh',
+            self::PostReviewProposalSubmitted, self::PostReviewProposalInspected => 'Hồ sơ hoàn thiện',
         };
     }
 
@@ -44,6 +47,8 @@ enum InAppNotificationType: string
             self::LecturerApproved => 'Tài khoản giảng viên đã được xác nhận',
             self::ReviewResultPublished => 'Đã công bố kết quả thẩm định',
             self::PostReviewRequestPublished => 'Yêu cầu hoàn thiện thuyết minh',
+            self::PostReviewProposalSubmitted => 'Có bản thuyết minh hoàn thiện chờ kiểm tra',
+            self::PostReviewProposalInspected => 'Bản thuyết minh hoàn thiện đã được kiểm tra',
         };
     }
 
@@ -63,6 +68,8 @@ enum InAppNotificationType: string
             self::ReviewCancelled => "Lịch thẩm định của hồ sơ #{$projectId} đã bị hủy.",
             self::ReviewResultPublished => 'Hồ sơ đề tài của bạn đã có kết quả hội đồng được công bố. Nhấn để xem chi tiết.',
             self::PostReviewRequestPublished => "Hồ sơ #{$projectId} có yêu cầu hoàn thiện thuyết minh sau hội đồng. Mở hồ sơ để xem nội dung.",
+            self::PostReviewProposalSubmitted => "Hồ sơ #{$projectId} có lượt nộp hoàn thiện mới. Mở hồ sơ để kiểm tra.",
+            self::PostReviewProposalInspected => "Hồ sơ #{$projectId} đã có kết quả kiểm tra bản thuyết minh hoàn thiện.",
             self::LecturerApproved => '',
         };
     }
@@ -70,10 +77,10 @@ enum InAppNotificationType: string
     public function action(): string
     {
         return match ($this) {
-            self::ProjectSubmitted, self::ProjectRevisionSubmitted => 'staff_project',
+            self::ProjectSubmitted, self::ProjectRevisionSubmitted, self::PostReviewProposalSubmitted => 'staff_project',
             self::SupplementationRequested, self::ProjectReceived,
             self::ReviewScheduled, self::ReviewRescheduled, self::ReviewCancelled,
-            self::ReviewResultPublished, self::PostReviewRequestPublished => 'student_project',
+            self::ReviewResultPublished, self::PostReviewRequestPublished, self::PostReviewProposalInspected => 'student_project',
             self::LecturerApproved => 'lecturer_home',
         };
     }

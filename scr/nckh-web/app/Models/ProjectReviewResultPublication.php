@@ -13,7 +13,7 @@ class ProjectReviewResultPublication extends Model
 
     protected function casts(): array
     {
-        return ['published_at' => 'datetime'];
+        return ['published_at' => 'datetime', 'completion_not_required_at' => 'datetime'];
     }
 
     public function result(): BelongsTo
@@ -24,5 +24,10 @@ class ProjectReviewResultPublication extends Model
     public function publishedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'published_by_user_id');
+    }
+
+    public function completionConfirmedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'completion_not_required_by_user_id');
     }
 }

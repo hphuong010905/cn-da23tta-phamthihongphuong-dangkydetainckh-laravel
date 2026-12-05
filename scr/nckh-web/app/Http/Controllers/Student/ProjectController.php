@@ -7,7 +7,9 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Student\StoreProjectRequest;
 use App\Models\Project;
+use App\Models\ProjectPostReviewSubmission;
 use App\Models\User;
+use App\Support\PostReviewWorkflow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -66,7 +68,7 @@ class ProjectController extends Controller
             ->with('status', 'Đã gửi đăng ký đề tài.');
     }
 
-    public function show(Request $request, int $project): View
+    public function show(Request $request, int $project, PostReviewWorkflow $workflow): View
     {
         $record = $request->user()->principalProjects()
             ->with([
@@ -82,13 +84,35 @@ class ProjectController extends Controller
         Gate::authorize('view', $record);
 
         $latestSchedule = $record->reviewScheduleEvents->last();
-        $publishedResult = $record->reviewResults()->whereHas('publication')->orderByDesc('version_number')->first();
+        $publishedResult = $record->reviewResults()->with('publication')->whereHas('publication')->orderByDesc('version_number')->first();
+        $completionReady = $workflow->ready() && Schema::hasColumn('project_post_review_requests', 'superseded_at');
         $publishedPostReviewRequests = Schema::hasTable('project_post_review_requests')
             ? $record->postReviewRequests()->whereNotNull('published_at')
                 ->when(Schema::hasColumn('project_post_review_requests', 'superseded_at'),
                     fn ($query) => $query->whereNull('superseded_at'))
-                ->orderBy('round_number')->get(['id', 'project_id', 'round_number', 'instructions', 'due_at', 'published_at'])
+                ->orderBy('round_number')->get($completionReady
+                    ? ['id', 'project_id', 'basis_review_result_id', 'baseline_document_id', 'project_review_minute_id', 'round_number', 'instructions', 'due_at', 'published_at', 'superseded_at']
+                    : ['id', 'project_id', 'round_number', 'instructions', 'due_at', 'published_at'])
             : collect();
+
+        $latestResult = $completionReady ? $workflow->latestResult($record) : null;
+        $submissions = $completionReady ? ProjectPostReviewSubmission::query()
+            ->whereHas('request', fn ($query) => $query->where('project_id', $record->getKey())->whereNotNull('published_at'))
+            ->with(['request:id,round_number,revision_number,superseded_at', 'document.content',
+                'inspection:id,project_post_review_submission_id,outcome,checked_at,content_matches_file,discrepancy_note'])
+            ->orderBy('attempt_number')->orderBy('id')->get() : collect();
+        $postReviewProgress = $completionReady ? $publishedPostReviewRequests->mapWithKeys(function ($item) use ($record, $submissions, $latestResult, $workflow) {
+            $round = $submissions->filter(fn ($submission) => $submission->request->round_number === $item->round_number);
+            $current = $workflow->isCurrent($record, $item, $latestResult);
+
+            return [$item->id => [
+                'current' => $current,
+                'used' => $round->count(),
+                'remaining' => max(0, PostReviewWorkflow::MAX_ATTEMPTS - $round->count()),
+                'block' => $workflow->submissionBlock($item, $current, $round->count(), $round->last()),
+                'lastSubmission' => $round->last(),
+            ]];
+        }) : collect();
 
         return view('student.projects.show', [
             'project' => $record,
@@ -97,6 +121,9 @@ class ProjectController extends Controller
             'activeSchedule' => $latestSchedule?->event_type !== \App\Enums\ReviewScheduleEventType::Cancelled ? $latestSchedule : null,
             'publishedResult' => $publishedResult,
             'publishedPostReviewRequests' => $publishedPostReviewRequests,
+            'postReviewSubmissions' => $submissions,
+            'postReviewProgress' => $postReviewProgress,
+            'completionNotRequired' => $latestResult?->publication?->completion_not_required_at,
         ]);
     }
 }

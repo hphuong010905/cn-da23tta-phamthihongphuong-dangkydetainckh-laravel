@@ -7,6 +7,8 @@ use App\Enums\ReviewOutcome;
 use App\Enums\ReviewResultAttachmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Models\ProjectPostReviewSubmission;
+use App\Support\PostReviewWorkflow;
 use App\Support\ReviewResultSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -16,14 +18,17 @@ use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, PostReviewWorkflow $workflow): View
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(array_column(ProjectStatus::cases(), 'value'))],
+            'awaiting_inspection' => ['nullable', 'boolean'],
         ]);
         $search = trim($filters['q'] ?? '');
         $status = $filters['status'] ?? null;
+        $inspectionFilterAvailable = $workflow->ready();
+        $awaitingInspection = $inspectionFilterAvailable && $request->boolean('awaiting_inspection');
 
         $projects = Project::query()
             ->with(['principalStudent:id,name,email', 'supervisorLecturer:id,name'])
@@ -34,15 +39,16 @@ class ProjectController extends Controller
                         ->orWhere('email', 'like', '%'.$search.'%'));
             }))
             ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($awaitingInspection, fn ($query) => $workflow->awaitingInspection($query))
             ->orderByDesc('submitted_at')
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
-        return view('school-staff.projects.index', compact('projects', 'search', 'status'));
+        return view('school-staff.projects.index', compact('projects', 'search', 'status', 'inspectionFilterAvailable', 'awaitingInspection'));
     }
 
-    public function show(int $project, ReviewResultSchedule $scheduleEligibility): View
+    public function show(int $project, ReviewResultSchedule $scheduleEligibility, PostReviewWorkflow $workflow): View
     {
         $record = Project::query()->with([
             'principalStudent:id,name,email',
@@ -95,14 +101,14 @@ class ProjectController extends Controller
         $activeRequest = $activeRequests->count() === 1 ? $activeRequests->first() : null;
         $validNewBasis = $postReviewReady && $record->status === ProjectStatus::Received
             && $latestResult?->outcome === ReviewOutcome::Passed && $latestResult->publication !== null
+            && $latestResult->publication->completion_not_required_at === null
             && $latestResult->reviewed_document_id !== null
             && $record->documents->contains('id', $latestResult->reviewed_document_id)
             && $currentResultMinutes->isNotEmpty();
-        $replaceablePostReviewRequest = $validNewBasis && $activeRequest !== null && $activeRequest->published_at === null
+        $replaceablePostReviewRequest = $validNewBasis && $activeRequest !== null
             && $activeRequest->basis_review_result_id !== $latestResult->getKey()
             && $activeRequest->basisReviewResult !== null
             && $activeRequest->basisReviewResult->version_number < $latestResult->version_number
-            && ! $record->postReviewRequests->contains(fn ($item) => $item->published_at !== null)
             ? $activeRequest : null;
         // Presentation hint only; the publish Action rechecks these conditions under a lock.
         $publishablePostReviewRequestIds = $validNewBasis && $activeRequest !== null
@@ -114,6 +120,22 @@ class ProjectController extends Controller
                 && $currentResultMinutes->contains('id', $item->project_review_minute_id)
                 && trim($item->instructions) !== '')->pluck('id')
             : collect();
+
+        $completionReady = $postReviewReady && $workflow->ready();
+        $submissions = $completionReady ? ProjectPostReviewSubmission::query()
+            ->whereHas('request', fn ($query) => $query->where('project_id', $record->getKey()))
+            ->with(['request', 'inspection.checkedBy:id,name', 'document.content', 'submittedBy:id,name'])
+            ->orderBy('attempt_number')->orderBy('id')->get() : collect();
+        $latestAttempt = $activeRequest ? $submissions->filter(
+            fn ($item) => $item->request->round_number === $activeRequest->round_number,
+        )->last() : null;
+        $inspectable = $latestAttempt !== null && $latestAttempt->inspection === null
+            && $latestAttempt->project_post_review_request_id === $activeRequest->getKey()
+            && $workflow->isCurrent($record, $activeRequest, $latestResult) ? $latestAttempt : null;
+        $canConfirmNotRequired = $completionReady && $workflow->isPublishedPass($record, $latestResult)
+            && $latestResult->publication->completion_not_required_at === null
+            && ! $record->postReviewRequests->contains(fn ($item) => $item->superseded_at === null
+                && $item->basis_review_result_id === $latestResult->getKey());
 
         return view('school-staff.projects.show', [
             'project' => $record,
@@ -129,6 +151,13 @@ class ProjectController extends Controller
             'publishablePostReviewRequestIds' => $publishablePostReviewRequestIds,
             'canCreatePostReviewRequest' => $validNewBasis && $record->postReviewRequests->isEmpty(),
             'replaceablePostReviewRequest' => $replaceablePostReviewRequest,
+            'completionReady' => $completionReady,
+            'postReviewSubmissions' => $submissions,
+            'inspectablePostReviewSubmission' => $inspectable,
+            'canConfirmPostReviewNotRequired' => $canConfirmNotRequired,
+            'completionConfirmedByName' => $completionReady && $latestResult?->publication?->completion_not_required_at
+                ? $latestResult->publication->completionConfirmedBy?->name : null,
+            'postReviewMaxAttempts' => PostReviewWorkflow::MAX_ATTEMPTS,
         ]);
     }
 }

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['project_id', 'basis_review_result_id', 'baseline_document_id', 'project_review_minute_id', 'round_number', 'revision_number', 'instructions', 'internal_note', 'due_at', 'created_by_user_id', 'published_by_user_id', 'published_at', 'superseded_at', 'superseded_by_user_id', 'supersedes_request_id'])]
@@ -68,8 +69,8 @@ class ProjectPostReviewRequest extends Model
         return $this->hasOne(self::class, 'supersedes_request_id');
     }
 
-    public function submission(): HasOne
+    public function submissions(): HasMany
     {
-        return $this->hasOne(ProjectPostReviewSubmission::class);
+        return $this->hasMany(ProjectPostReviewSubmission::class);
     }
 }

@@ -27,9 +27,12 @@ class CreatePostReviewRequest
                 if ($locked->status !== ProjectStatus::Received) {
                     $this->reject('Hồ sơ cần được tiếp nhận trước khi lập yêu cầu hoàn thiện.');
                 }
-                $result = $locked->reviewResults()->orderByDesc('version_number')->first();
-                if (! $result || $result->outcome !== ReviewOutcome::Passed || ! $result->publication()->exists()) {
+                $result = $locked->reviewResults()->with('publication')->orderByDesc('version_number')->first();
+                if (! $result || $result->outcome !== ReviewOutcome::Passed || $result->publication === null) {
                     $this->reject('Cần kết quả Đạt hiện hành đã công bố trước khi lập yêu cầu.');
+                }
+                if ($result->publication->completion_not_required_at !== null) {
+                    $this->reject('Cán bộ đã xác nhận kết quả hiện hành không yêu cầu hoàn thiện.');
                 }
                 if (! $result->reviewed_document_id
                     || ! $locked->documents()->whereKey($result->reviewed_document_id)->exists()) {
@@ -48,8 +51,8 @@ class CreatePostReviewRequest
                 } else {
                     $current = $requests->whereNull('superseded_at');
                     if ($current->count() !== 1 || $current->first()->getKey() !== $replacing->getKey()
-                        || $requests->contains(fn ($item) => $item->round_number !== 1 || $item->published_at !== null)) {
-                        $this->reject('Yêu cầu cần thay thế không còn là bản nội bộ hiện hành của vòng 1.');
+                        || $requests->contains(fn ($item) => $item->round_number !== 1)) {
+                        $this->reject('Yêu cầu cần thay thế không còn là bản hiện hành của vòng 1.');
                     }
                     $old = $current->first();
                     $oldBasis = $old->basisReviewResult;
