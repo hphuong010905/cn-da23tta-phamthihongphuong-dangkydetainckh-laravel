@@ -59,6 +59,6 @@ Chủ dự án xác nhận các quy tắc dưới đây. FR-17–19 và UC-13 d�
 - Chỉ lập thiết kế tối thiểu cho **module được giao**, trình duyệt schema, quyền, điều kiện và test trước khi tạo migration. Không dùng ERD dự thảo cũ như thiết kế bắt buộc.
 - Không tự thêm trạng thái `projects.status` hoặc chuyển `passed` thành quyết định. Không giả định lịch/biên bản/đơn là bằng chứng đã được cấp có thẩm quyền duyệt.
 - Không đưa trường kinh phí của mẫu tham khảo vào chức năng quản lý tiền; không mở quyền hợp đồng cho student mặc định.
-- DFD v0.1 và sơ đồ ERD cần cập nhật **sau** khi phạm vi/quan hệ mới được xác minh và triển khai; không sửa trong lượt hợp nhất tài liệu này.
+- DFD v0.1 chỉ dùng để tham khảo lịch sử. Sơ đồ ERD cần cập nhật **sau** khi phạm vi/quan hệ mới được xác minh và triển khai.
 
 Tham chiếu [SRS v0.3](AN-02_DAC_TA_YEU_CAU_HE_THONG_SRS_v0.3.md), [Use Case v0.2](AN-03_USE_CASE_TONG_QUAN_VA_DAC_TA_v0.2.md) và kế hoạch nội bộ `KE_HOACH_HOAN_THIEN_2026-11-10.md` (hiện chưa được Git theo dõi).

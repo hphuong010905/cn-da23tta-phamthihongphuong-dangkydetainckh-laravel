@@ -17,6 +17,7 @@ BE-05 chỉ lưu metadata cơ bản, tệp private, liên kết đề tài, tra 
 
 ## 2. Quy tắc thiết kế và giới hạn xác nhận
 
+- `[TK]` DFD nằm ngoài phạm vi thiết kế chính thức và không phải điều kiện nghiệm thu hoặc chuyển giai đoạn.
 - `[TK]` Hồ sơ BE-02 chỉ được tạo khi gửi hợp lệ; không có `DRAFT`. Chủ nhiệm lấy từ tài khoản đang đăng nhập; giảng viên hướng dẫn là tài khoản lecturer đã xác minh email và được admin xác nhận. Tối đa bốn thành viên bổ sung theo quyết định BE-02; thành viên không cần tài khoản.
 - `[TK]` Tệp thuyết minh lưu private, phiên bản mới không ghi đè bản cũ. Quyền xem/tải dựa trên vai trò **và** quan hệ với hồ sơ; không dựa vào việc ẩn nút trên Blade.
 - `[TK]` BE-03B phân biệt `submitted`, `supplementation_requested`, `received`; BE-04A lưu sự kiện lập/đổi/hủy lịch; BE-04B lưu kết quả `passed`/`failed` tách bước công bố. Đây là dữ liệu/transition source đã có, **không phải toàn bộ workflow chính thức**.

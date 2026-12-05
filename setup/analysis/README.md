@@ -23,7 +23,8 @@ Kế hoạch `KE_HOACH_HOAN_THIEN_2026-11-10.md` là nguồn tham khảo **chỉ
 | Nguồn đối chiếu, giữ nguyên | `MO_TA_BAI_TOAN.md`, `AN-02_DAC_TA_YEU_CAU_HE_THONG_SRS_v0.2.md`, `AN-03_USE_CASE_TONG_QUAN_VA_DAC_TA_v0.1.md`, `03_MA_TRAN_PHAN_QUYEN.md`, `05_QUYET_DINH_DU_LIEU_CHUA_CHOT.md` | Có trên máy, **chưa được Git theo dõi**; chỉ dùng truy vết, không khẳng định hiện trạng source hoặc phạm vi mới. |
 | Phụ lục đề xuất ngày 10/11 | `AN-02_PHU_LUC_SRS_PHAM_VI_v0.1.md`, `AN-03_PHU_LUC_USE_CASE_v0.1.md` | Có trên máy, **chưa được Git theo dõi**; nghiệp vụ BE-04C–BE-08 chưa được xác nhận đầy đủ. |
 | Kế hoạch đề xuất | `KE_HOACH_HOAN_THIEN_2026-11-10.md` | Có trên máy, **chưa được Git theo dõi**; mốc thời gian và baseline cần kiểm tra lại trước khi đưa vào Git. |
-| Cần cập nhật sau | `AN-03.3_DFD_MUC_NGU_CANH_VA_MUC_0_v0.1.md` và sơ đồ quy trình được duyệt | DFD có trên máy, **chưa được Git theo dõi**, mô tả MVP cũ. |
+| Tham khảo lịch sử | `AN-03.3_DFD_MUC_NGU_CANH_VA_MUC_0_v0.1.md` | Có trên máy, **chưa được Git theo dõi**. DFD mô tả MVP cũ, nằm ngoài phạm vi thiết kế chính thức. Nghiệm thu và chuyển giai đoạn không yêu cầu DFD. |
+| Cần cập nhật sau | Sơ đồ quy trình được duyệt | Theo phạm vi đã thống nhất. |
 | Thiếu đầu vào thiết kế | PowerDesigner/ERD V2 36 thực thể, từ điển và DDL thiết kế V2 | Chưa tìm thấy trong vùng dự án đã kiểm kê. [Danh sách cần cung cấp và đối chiếu kỹ thuật hiện có](../../progress-report/2026-12-05-be-04c-uat.md#tài-liệu-v2-cần-bổ-sung). |
 | Lịch sử | `archive/` | Có trên máy, **chưa được Git theo dõi**; không thay thế bản hiện hành. |
 
@@ -47,4 +48,4 @@ FR-01–FR-16 và UC-01–UC-12 giữ mã và mục tiêu từ bản cũ. Mã `F
 - Phân biệt **quy định/biểu mẫu đã xác minh** `[QC]`, **khảo sát hoặc xác nhận từ người dùng** `[KS]`, **quyết định thiết kế** `[TK]` và **chưa xác minh** `[CXN]`. Một biểu mẫu tham khảo không tự thành quy định bắt buộc.
 - Source và test xác định mức **đã triển khai**; tài liệu mới xác định phạm vi **đề xuất**. Khi hai nguồn mâu thuẫn về thẩm quyền, dữ liệu nhạy cảm hoặc workflow, ghi vào danh sách chưa chốt và xin duyệt theo từng module.
 - Kết quả hội đồng `passed` không phải quyết định phê duyệt/giao nhiệm vụ. BE-05 chỉ lưu văn bản đã ban hành/ký; không quản lý tài chính.
-- Các tài liệu cũ, phụ lục và DFD v0.1 vẫn giữ nguyên để truy vết. Không suy diễn rằng phạm vi BE-04C–BE-08 đã được GVHD chấp thuận.
+- Các tài liệu cũ và phụ lục được giữ để truy vết. Những mục yêu cầu DFD trong tài liệu lịch sử, kể cả kế hoạch ngày 10/11, đã hết hiệu lực. Không suy diễn rằng phạm vi BE-04C–BE-08 đã được GVHD chấp thuận.

@@ -14,6 +14,7 @@
 - Lấy `scr/nckh-web` làm working directory khi chạy Artisan, Composer, npm. Không suy đoán tên file, version hay migration chưa kiểm tra thực tế.
 
 ## 3. Phạm vi đã chốt và phần đang lập kế hoạch
+- DFD nằm ngoài phạm vi phân tích và thiết kế chính thức. Bản DFD v0.1 chỉ dùng để tham khảo lịch sử. Nghiệm thu và chuyển giai đoạn không yêu cầu DFD.
 - Đăng nhập, phân quyền `student`, `lecturer`, `school_staff`, `admin`.
 - Sinh viên **đăng ký và gửi hồ sơ trực tiếp**, **KHÔNG có lưu nháp** (`DRAFT`). Hồ sơ chỉ được tạo khi một lần gửi thành công.
 - Sinh viên cung cấp thông tin đề tài, nhóm, giảng viên hướng dẫn và **01 tệp thuyết minh hiện hành**; lần thay thế khi có yêu cầu phải có dấu vết.

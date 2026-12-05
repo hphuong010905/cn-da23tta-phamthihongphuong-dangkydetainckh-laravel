@@ -2,6 +2,8 @@
 
 **Cập nhật ngày 05/12/2026.** Theo dõi tiến độ dự án từ [chỉ mục yêu cầu](../setup/analysis/README.md), [checkpoint BE-04B/BE-04C](2026-12-05-be-04c.md) và [checklist nghiệm thu BE-04C](2026-12-05-be-04c-uat.md). Giữ kế hoạch đề xuất ngày 10/11 làm bản tham chiếu theo thời điểm lập.
 
+DFD nằm ngoài phạm vi thiết kế chính thức. Các mục DFD trong kế hoạch đề xuất ngày 10/11 chỉ dùng để tham khảo lịch sử. Kế hoạch sáu giai đoạn áp dụng các điều kiện trong bảng dưới đây và không yêu cầu DFD để nghiệm thu hoặc chuyển giai đoạn.
+
 | Giai đoạn | Phạm vi | Tiến độ và điều kiện sang bước sau |
 |---|---|---|
 | 1 | Đăng ký, tiếp nhận, xét duyệt và hoàn thiện hồ sơ | BE-04B đã commit `f3bf9e7`. Migration chứng cứ đã chạy ở batch 9, nhóm chứng cứ đạt test tự động và HTTP tạm, chưa kiểm thử trình duyệt. BE-04C đã commit `175931d`, đạt PHPUnit và HTTP biệt lập, migration hoàn thiện còn Pending trên MySQL thật. Sau phê duyệt migration, chạy checklist nghiệm thu theo vai trò. |
