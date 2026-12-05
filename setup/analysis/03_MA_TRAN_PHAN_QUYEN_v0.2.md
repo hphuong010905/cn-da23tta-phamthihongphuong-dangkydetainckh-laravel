@@ -1,6 +1,6 @@
 # Ma trận phân quyền v0.2
 
-**Ngày:** 10/11/2026 · **Phạm vi:** Quyền Web theo source hiện tại và dự kiến của BE-04C–BE-08. Bảng này không tự cấp quyền mới. `C` = có source cho luồng nêu; `D` = dự kiến, chưa triển khai/chưa duyệt chi tiết; `—` = không cấp trong phạm vi này; `?` = cần xác minh. Mọi `C` vẫn phải kiểm tra `auth`, `verified`, role và quyền trên bản ghi tại server.
+**Ngày lập:** 10/11/2026 · **Cập nhật quyền BE-04C:** 05/12/2026. `C` là có source cho luồng nêu, `D` là dự kiến, `—` là không cấp trong phạm vi và `?` là cần xác minh. Mọi thao tác vẫn phải kiểm tra `auth`, `verified`, role và quyền trên bản ghi tại server.
 
 | Tài nguyên/thao tác | student | lecturer | school_staff | admin | Điều kiện, trạng thái |
 |---|---|---|---|---|---|
@@ -19,9 +19,10 @@
 | Xem/đánh dấu thông báo | C: của mình | C: của mình | C: của mình | C: của mình | NT-01; không mở thông báo hoặc đích của tài khoản khác. |
 | Duyệt tài khoản giảng viên | — | — | — | C | Chỉ lecturer đã verify đang chờ, lưu admin thực hiện. |
 | Cấp tài khoản cán bộ nội bộ | — | — | — | C | BE-03A; không đồng nghĩa admin có quyền duyệt nghiệp vụ. |
-| Lưu/xem biên bản xét duyệt | ?: xem/tải chưa chốt | ? | D: lưu/tra cứu | — | BE-04C chưa triển khai; quyền sinh viên/giảng viên xem biên bản cần xác minh, không tự cấp hoặc phủ nhận. |
-| Yêu cầu hoàn thiện sau hội đồng | — | — | D | — | BE-04C; tách khỏi BE-03B. |
-| Gửi thuyết minh hoàn thiện | D: chủ nhiệm khi có yêu cầu | — | D: xác nhận đã kiểm tra | — | BE-04C; bản cũ vẫn lưu, không tự được giao nhiệm vụ. |
+| Lưu/xem biên bản xét duyệt | ?: xem/tải chưa chốt | ? | C: lưu/tra cứu | — | Source hiện cấp đường tải biên bản cho cán bộ. |
+| Lập, thay thế và công bố yêu cầu hoàn thiện | C: chủ nhiệm xem yêu cầu đã công bố | — | C: quản lý | — | Yêu cầu tạm dừng khi căn cứ bị hiệu chỉnh. Thành viên nhóm không có quyền nộp thay chủ nhiệm. |
+| Nộp và kiểm tra thuyết minh hoàn thiện | C: chủ nhiệm nộp, xem lịch sử và phản hồi của mình | — | C: xem bản khai, tải tệp, ghi kết quả | — | Kiểm tra hạn, lượt và căn cứ ở server. Ghi chú nội bộ chỉ hiện cho cán bộ. Migration hoàn thiện đang Pending trên MySQL thật. |
+| Xác nhận không cần hoàn thiện | C: chủ nhiệm xem xác nhận | — | C: ghi căn cứ trên bản công bố | — | Chỉ với kết quả Đạt hiện hành. Xác nhận không kích hoạt chuyển giai đoạn thực hiện. |
 | Ghi nhận/sửa metadata và tệp quyết định đã ban hành | — | — | D | — | BE-05; không soạn, duyệt, ban hành hay ký. |
 | Xem/tải quyết định | D: chủ nhiệm nếu công bố | ?: cần duyệt | D | — | Tệp private; quyết định được phép công bố cần căn cứ và quyền riêng. |
 | Ghi nhận/sửa metadata và tệp hợp đồng đã ký | — | — | D | — | BE-05; không ký kết trực tuyến hoặc quản lý tài chính. |

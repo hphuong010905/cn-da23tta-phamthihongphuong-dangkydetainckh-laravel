@@ -1,12 +1,12 @@
 # AN-03 — Use Case tổng quan và đặc tả v0.2
 
-**Ngày:** 10/11/2026 · **Tình trạng:** Hợp nhất UC-01–UC-12 v0.1 với phụ lục 10/11. `Có`/`Một phần`/`Chưa` là mức source, không phải xác nhận nghiệp vụ chính thức. Mọi quyền dưới đây là quyền phía server; chi tiết ở [ma trận v0.2](03_MA_TRAN_PHAN_QUYEN_v0.2.md).
+**Ngày hợp nhất:** 10/11/2026 · **Cập nhật UC-13:** 05/12/2026. `Có`/`Một phần`/`Chưa` mô tả mức source. Quyền phía server được chi tiết ở [ma trận v0.2](03_MA_TRAN_PHAN_QUYEN_v0.2.md).
 
 ## Tác nhân và ranh giới
 
 | Tác nhân | Mục tiêu trong ứng dụng |
 |---|---|
-| Sinh viên (`student`) | Đăng ký tài khoản, gửi và xem hồ sơ do mình làm chủ nhiệm; gửi bổ sung khi được yêu cầu; các luồng sau hội đồng dự kiến. |
+| Sinh viên (`student`) | Đăng ký tài khoản, gửi và xem hồ sơ do mình làm chủ nhiệm, gửi bổ sung trước tiếp nhận và nộp bản hoàn thiện sau hội đồng khi có yêu cầu đủ điều kiện. |
 | Giảng viên (`lecturer`) | Sau xác minh email và admin xác nhận, dự kiến xem đề tài được phân công hướng dẫn; hiện chưa có tra cứu đề tài. |
 | Cán bộ NCKH (`school_staff`) | Dùng chung tập hồ sơ để xử lý/ghi nhận/công bố thông tin có căn cứ; không thay hội đồng hay cấp có thẩm quyền ra quyết định. |
 | Quản trị viên (`admin`) | Duyệt tài khoản lecturer, cấp staff nội bộ; không mặc nhiên xét duyệt đề tài hoặc công bố văn bản. |
@@ -29,7 +29,7 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 | UC-10 | Giảng viên tra cứu đề tài hướng dẫn | FR-14 | Chưa; UC-ADD-04 nhập vào đây |
 | UC-11 | Xem thống kê hồ sơ | FR-16 | Chưa |
 | UC-12 | Cán bộ tìm kiếm/lọc hồ sơ | FR-08 | Có ở mức màn hình hiện tại |
-| UC-13 | Hoàn thiện thuyết minh sau hội đồng | FR-17,18,19 | BE-04C/Chưa |
+| UC-13 | Hoàn thiện thuyết minh sau hội đồng | FR-17,18,19 | BE-04C/Có, migration hoàn thiện Pending trên MySQL thật |
 | UC-14 | Ghi nhận/tra cứu quyết định đã ban hành | FR-20,22 | BE-05/Chưa |
 | UC-15 | Ghi nhận/tra cứu hợp đồng đã ký | FR-21,22 | BE-05/Chưa |
 | UC-16 | Báo cáo tiến độ | FR-23 | BE-06/Chưa |
@@ -68,7 +68,7 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 
 - **Tác nhân/tiền điều kiện:** student là chủ nhiệm; yêu cầu BE-03B còn hiệu lực.
 - **Luồng chính:** xem yêu cầu → gửi tệp thuyết minh phiên bản mới → server lưu lịch sử, cập nhật dữ liệu theo transition đã chốt và thông báo cán bộ.
-- **Ngoại lệ/hậu điều kiện:** không có yêu cầu, sai chủ nhiệm hoặc file lỗi thì từ chối; bản cũ vẫn còn. Hoàn thiện **sau hội đồng** thuộc UC-13, chưa triển khai.
+- **Ngoại lệ/hậu điều kiện:** không có yêu cầu, sai chủ nhiệm hoặc file lỗi thì từ chối. Bản cũ vẫn còn. Hoàn thiện sau hội đồng thuộc UC-13.
 
 ### UC-06 — Ghi nhận và công bố kết quả hội đồng
 
@@ -80,7 +80,7 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 
 - **Tác nhân/tiền điều kiện:** người dùng đã xác thực là người nhận thông báo; kết quả chỉ hiển thị khi đã công bố.
 - **Luồng chính:** mở trung tâm thông báo → xem nội dung/đánh dấu đã đọc → theo liên kết được kiểm tra lại quyền.
-- **Ngoại lệ/hậu điều kiện:** thông báo của người khác hoặc tài nguyên đích không thuộc quyền bị chặn; sự kiện BE-04C–BE-08 chỉ thêm khi được thiết kế/duyệt.
+- **Ngoại lệ/hậu điều kiện:** thông báo của người khác hoặc tài nguyên đích ngoài quyền bị chặn. BE-04C gửi thông báo khi công bố yêu cầu, có lượt nộp mới và lưu kết quả kiểm tra.
 
 ### UC-08 — Quản lý và tải biểu mẫu tham khảo
 
@@ -112,13 +112,16 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 - **Luồng chính:** mở danh sách dùng chung → tìm/lọc theo khả năng màn hình hiện có → mở hồ sơ để xử lý.
 - **Ngoại lệ/hậu điều kiện:** dữ liệu ngoài quyền bị chặn; chưa suy rộng sang bộ lọc nâng cao hoặc phân chia khoa.
 
-## Đặc tả tóm tắt các luồng dự kiến, chưa triển khai
-
 ### UC-13 — Hoàn thiện thuyết minh sau hội đồng (BE-04C)
 
-- **Tác nhân/tiền điều kiện dự kiến:** school_staff có kết quả/căn cứ phù hợp; student là chủ nhiệm.
-- **Luồng chính dự kiến:** cán bộ liên kết biên bản đã có và lập yêu cầu hoàn thiện → chủ nhiệm nộp phiên bản thuyết minh mới → cán bộ ghi nhận đã kiểm tra.
-- **Ngoại lệ/hậu điều kiện:** không có căn cứ, sai chủ nhiệm, file lỗi hoặc yêu cầu hết hiệu lực thì từ chối; lưu lịch sử, không tự tạo quyết định. Hạn, điều kiện và quyền xem biên bản `[CXN]`.
+- **Tiền điều kiện:** cán bộ NCKH có kết quả Đạt hiện hành đã công bố. Khi cần yêu cầu hoàn thiện, cán bộ sử dụng tệp thuyết minh nền và biên bản đã liên kết với kết quả. Sinh viên nộp phải là chủ nhiệm.
+- **Luồng chính:** cán bộ lập và công bố yêu cầu → chủ nhiệm xem căn cứ, nội dung, hạn và số lượt còn lại → nộp tệp thuyết minh cùng bản khai → hệ thống lưu phiên bản và tính một lượt khi giao dịch thành công → cán bộ đối chiếu tệp và bản khai, ghi kết quả kiểm tra. Nếu đáp ứng và nội dung khớp, cán bộ có thể xác nhận hoàn thiện.
+- **Trả và nộp lại:** cán bộ nêu lý do khi hồ sơ chưa đáp ứng. Hệ thống cho nộp lại khi còn hạn và còn lượt, tối đa ba lượt thành công trong cùng vòng. Hết hạn hoặc hết lượt thì khóa nộp và lưu lý do, bản nộp cùng kết quả kiểm tra để cán bộ xem xét. Hồ sơ lỗi hoặc giao dịch thất bại không mất lượt.
+- **Hiệu chỉnh kết quả:** hệ thống dừng xử lý yêu cầu cũ và giữ toàn bộ lịch sử. Cán bộ có thể công bố bản thay thế khi có kết quả Đạt hiện hành mới đủ điều kiện. Bản thay thế không đặt lại số lượt của vòng.
+- **Không cần hoàn thiện:** với kết quả Đạt không yêu cầu chỉnh sửa, cán bộ xác nhận và lưu căn cứ, người xác nhận, thời điểm trên bản công bố.
+- **Hậu điều kiện:** hồ sơ hoàn thiện hoặc xác nhận không cần hoàn thiện là căn cứ cho bước sau. Chỉ chuyển sang thực hiện khi có cả quyết định giao nhiệm vụ và hợp đồng đã ký. Quy tắc chi tiết ở [BR-04C-01–10](05_QUYET_DINH_DU_LIEU_CHUA_CHOT_v0.2.md#quy-tắc-be-04c-đã-chốt).
+
+## Đặc tả tóm tắt các luồng dự kiến, chưa triển khai
 
 ### UC-14 — Ghi nhận và tra cứu quyết định đã ban hành (BE-05)
 

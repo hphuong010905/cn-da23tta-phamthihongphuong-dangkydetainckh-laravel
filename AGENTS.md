@@ -1,6 +1,6 @@
 # AGENTS.md — Hướng dẫn Codex cho dự án NCKH sinh viên
 
-> **Cập nhật:** 10/11/2026. Đọc [chỉ mục tài liệu](setup/analysis/README.md), [SRS AN-02 v0.3](setup/analysis/AN-02_DAC_TA_YEU_CAU_HE_THONG_SRS_v0.3.md), [Use Case v0.2](setup/analysis/AN-03_USE_CASE_TONG_QUAN_VA_DAC_TA_v0.2.md), [ma trận quyền v0.2](setup/analysis/03_MA_TRAN_PHAN_QUYEN_v0.2.md) và [quyết định chưa chốt v0.2](setup/analysis/05_QUYET_DINH_DU_LIEU_CHUA_CHOT_v0.2.md). Những bản v0.1/v0.2 cũ và phụ lục 10/11 được giữ để truy vết. Nếu tài liệu cũ mâu thuẫn với quyết định đã chốt hoặc source, **dừng và báo người dùng**, không tự chọn phương án nghiệp vụ.
+> **Cập nhật:** 05/12/2026. Bắt đầu từ [chỉ mục tài liệu](setup/analysis/README.md). Dùng SRS, Use Case, ma trận quyền và quy tắc đã chốt được liên kết ở đó để xác định nghiệp vụ. Dùng [kế hoạch theo giai đoạn](progress-report/KE_HOACH_TRIEN_KHAI_THEO_GIAI_DOAN.md) và checkpoint để tra tiến độ. Source, migration và kết quả kiểm tra xác định tình trạng kỹ thuật thực tế. Khi có mâu thuẫn nghiệp vụ chưa giải quyết, dừng phần liên quan và báo người dùng.
 
 ## 1. Định danh chính thức
 - **Tên hệ thống:** HỆ THỐNG ĐĂNG KÝ ĐỀ TÀI NGHIÊN CỨU KHOA HỌC CỦA SINH VIÊN.
@@ -19,7 +19,8 @@
 - Sinh viên cung cấp thông tin đề tài, nhóm, giảng viên hướng dẫn và **01 tệp thuyết minh hiện hành**; lần thay thế khi có yêu cầu phải có dấu vết.
 - Cán bộ NCKH tiếp nhận hồ sơ hoặc yêu cầu bổ sung trước tiếp nhận; quản lý lịch thẩm định; **ghi nhận** kết quả xét duyệt **đã có từ hội đồng** (`Đạt` / `Không đạt`) và công bố bằng bước riêng. NT-01 thông báo trong ứng dụng theo tài khoản. Kiểm tra source/test từng mục trước khi tuyên bố hoàn tất.
 - `school_staff` hợp lệ xử lý chung tập hồ sơ hiện có, **không phân chia theo khoa**. Quản trị viên duyệt tài khoản giảng viên và cấp cán bộ nội bộ; không mặc nhiên có quyền phê duyệt nghiệp vụ. Giảng viên tra cứu đề tài được hướng dẫn, biểu mẫu tham khảo và thống kê vẫn là mục tiêu chưa có đầy đủ source.
-- **Dự kiến, chưa triển khai/chưa xác minh toàn bộ:** BE-04C hoàn thiện thuyết minh sau hội đồng; BE-05 ghi nhận metadata và tệp private của quyết định **đã ban hành** và hợp đồng **đã ký**; BE-06 báo cáo tiến độ; BE-07 yêu cầu gia hạn; BE-08 hồ sơ và kết quả nghiệm thu. Chốt quyền, dữ liệu, trạng thái và migration riêng cho từng module trước khi code.
+- BE-04C có source. Theo dõi migration, kiểm thử và điều kiện nghiệm thu tại [checklist BE-04C](progress-report/2026-12-05-be-04c-uat.md). Quy tắc BE-04C nằm trong tài liệu quyết định nghiệp vụ.
+- **Các nhóm tiếp theo:** BE-05 ghi nhận quyết định **đã ban hành** và hợp đồng **đã ký**. BE-06 theo dõi kế hoạch và tiến độ. BE-07 ghi nhận gia hạn. BE-08 hồ sơ, kết quả nghiệm thu và kết thúc. Chốt quyền, dữ liệu, trạng thái và migration theo từng nhóm trước khi code.
 - BE-05 **chỉ quản lý văn bản**: liên kết đề tài, tra cứu/tải/công bố theo quyền và lịch sử phù hợp. Hợp đồng mặc định nội bộ, không tự mở quyền tải cho sinh viên. Việc mức này đáp ứng đề cương chi tiết vẫn cần GVHD xác nhận.
 - **Không đồng nhất**: tiếp nhận hồ sơ ≠ hội đồng xét duyệt đạt ≠ Hiệu trưởng phê duyệt giao nhiệm vụ.
 - Không tự làm API chuyển hồ sơ lên Phòng KHCN, không tự lập tài khoản hội đồng/Hiệu trưởng, không tự ban hành quyết định/ký hợp đồng, không tự ra quyết định gia hạn/nghiệm thu, không làm SSO hoặc email/SMS nghiệp vụ. **Không triển khai quản lý kinh phí, tạm ứng, giải ngân, thanh toán, quyết toán hoặc thanh lý tài chính.**
@@ -29,7 +30,7 @@
 - Việc cô Duyên (cán bộ Trường Kỹ thuật và Công nghệ) nhận hồ sơ từ sinh viên/giảng viên và chuyển lên Phòng KHCN là thông tin đã được người dùng xác nhận, **nhưng thời điểm chuyển chưa rõ**. Không tự mã hóa bước chuyển trạng thái hoặc thông báo hành chính này.
 - Mẫu thuyết minh chính thức **chưa được cung cấp trong đặc tả đã chốt**. Khi chưa có, chỉ dùng các trường cốt lõi ở SRS, đánh dấu giả định, giới hạn kiểm tra chỉ ở mức đủ dùng và bảo mật.
 - Biểu mẫu và quy trình sau hội đồng, quyết định/hợp đồng, tiến độ, gia hạn và nghiệm thu cần đối chiếu văn bản hiện hành. Không suy diễn thẩm quyền, điều kiện, thời hạn, số lần hoặc trạng thái từ biểu mẫu tham khảo. Không tự coi kế hoạch 10/11 đã được GVHD phê duyệt.
-- **AN-04.1 ERD v0.1/v0.2 chưa được người dùng chấp thuận**; không triển khai theo các sơ đồ này như thiết kế bắt buộc. Khi cần schema, lập thiết kế bảng tối thiểu cho module được giao, trình duyệt rồi mới tạo migration.
+- Các ERD AN-04.1 v0.1/v0.2 từng được nhắc đến chưa có căn cứ làm thiết kế bắt buộc. Mô hình V2 gồm 36 thực thể và từ điển tương ứng chưa có trong workspace đã kiểm kê. Khi được cung cấp, đối chiếu bản đã duyệt với migration và MySQL. Giữ nguyên số thực thể đã thống nhất và không suy ra đầy đủ mô hình từ schema hiện tại.
 - Các trạng thái đã có trong source chỉ áp dụng cho các module tương ứng; trạng thái/transition mở rộng trong SRS là **dự thảo**, không là workflow chính thức để lập trình toàn bộ một lượt. `passed` không tự tạo quyết định hoặc đổi `projects.status`.
 - Nếu có mâu thuẫn tài liệu hoặc dữ liệu nghiệp vụ còn thiếu khiến thay đổi thiết kế quan trọng, trình bày tác động và phương án an toàn trước khi sửa.
 
@@ -49,4 +50,4 @@
 3. Chỉ sau khi được duyệt mới lập trình phần đã duyệt; không tự mở rộng sang module khác, không làm refactor diện rộng, không tự sửa `.env` hay tài liệu gốc.
 4. Khi xong: báo `git diff --stat`, danh sách thay đổi, kết quả test **thực tế** (không tự nhận pass nếu chưa chạy), rủi ro/còn thiếu, cách kiểm tra thủ công.
 5. **KHÔNG tự `git add`, `git commit` hoặc `git push`**; chủ dự án tự thực hiện sau khi kiểm tra.
-6. Tài liệu Markdown trong `setup/analysis/` là **nội bộ**, không tự stage/commit/xóa. `AGENTS.md` và `PROMPTS_CODEX_NCKH.md` ở gốc cũng được `.gitignore` hiện tại bỏ qua. Nếu chủ dự án muốn đưa phiên bản tài liệu được duyệt vào Git, chỉ đề xuất danh sách file cụ thể và cách stage chọn lọc; không tự sửa `.gitignore` hoặc force-add cả thư mục.
+6. Phân biệt tài liệu hiện hành đã được Git theo dõi và bản tham chiếu nội bộ. Dùng `git ls-files` để xác định phạm vi. Chỉ stage hoặc commit đúng các file được chủ dự án cho phép. Giữ nguyên tài liệu gốc, tài liệu tham chiếu nội bộ và cấu hình ignore ngoài phạm vi.

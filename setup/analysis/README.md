@@ -1,6 +1,6 @@
 # Chỉ mục tài liệu phân tích NCKH sinh viên
 
-**Cập nhật:** 10/11/2026. Bộ tài liệu v0.2/v0.3 này hợp nhất nội dung để lập kế hoạch; việc xuất hiện trong chỉ mục không có nghĩa quy trình mới đã được nhà trường hoặc giảng viên hướng dẫn phê duyệt.
+**Cập nhật:** 05/12/2026. Bộ tài liệu v0.2/v0.3 ghi yêu cầu, quyết định của chủ dự án và các phần còn phải xác minh với nhà trường hoặc giảng viên hướng dẫn.
 
 ## Thứ tự đọc
 
@@ -9,6 +9,7 @@
 3. [Use Case AN-03 v0.2](AN-03_USE_CASE_TONG_QUAN_VA_DAC_TA_v0.2.md): tác nhân và luồng sử dụng.
 4. [Ma trận phân quyền v0.2](03_MA_TRAN_PHAN_QUYEN_v0.2.md): quyền hiện có và quyền dự kiến.
 5. [Quyết định và dữ liệu chưa chốt v0.2](05_QUYET_DINH_DU_LIEU_CHUA_CHOT_v0.2.md): căn cứ và câu hỏi cần duyệt trước khi mã hóa.
+6. [Kế hoạch triển khai theo giai đoạn](../../progress-report/KE_HOACH_TRIEN_KHAI_THEO_GIAI_DOAN.md) và [checklist nghiệm thu BE-04C](../../progress-report/2026-12-05-be-04c-uat.md): tiến độ, tình trạng migration, đối chiếu schema và việc cần làm trước nghiệm thu.
 
 Kế hoạch `KE_HOACH_HOAN_THIEN_2026-11-10.md` là nguồn tham khảo **chỉ có trên máy hiện tại**, chưa được Git theo dõi. Các mốc trong đó là đề xuất, không phải xác nhận hoàn tất.
 
@@ -22,7 +23,8 @@ Kế hoạch `KE_HOACH_HOAN_THIEN_2026-11-10.md` là nguồn tham khảo **chỉ
 | Nguồn đối chiếu, giữ nguyên | `MO_TA_BAI_TOAN.md`, `AN-02_DAC_TA_YEU_CAU_HE_THONG_SRS_v0.2.md`, `AN-03_USE_CASE_TONG_QUAN_VA_DAC_TA_v0.1.md`, `03_MA_TRAN_PHAN_QUYEN.md`, `05_QUYET_DINH_DU_LIEU_CHUA_CHOT.md` | Có trên máy, **chưa được Git theo dõi**; chỉ dùng truy vết, không khẳng định hiện trạng source hoặc phạm vi mới. |
 | Phụ lục đề xuất ngày 10/11 | `AN-02_PHU_LUC_SRS_PHAM_VI_v0.1.md`, `AN-03_PHU_LUC_USE_CASE_v0.1.md` | Có trên máy, **chưa được Git theo dõi**; nghiệp vụ BE-04C–BE-08 chưa được xác nhận đầy đủ. |
 | Kế hoạch đề xuất | `KE_HOACH_HOAN_THIEN_2026-11-10.md` | Có trên máy, **chưa được Git theo dõi**; mốc thời gian và baseline cần kiểm tra lại trước khi đưa vào Git. |
-| Cần cập nhật sau | `AN-03.3_DFD_MUC_NGU_CANH_VA_MUC_0_v0.1.md`, ERD và sơ đồ quy trình khi có bản được duyệt | DFD có trên máy, **chưa được Git theo dõi**; chỉ mô tả MVP cũ. |
+| Cần cập nhật sau | `AN-03.3_DFD_MUC_NGU_CANH_VA_MUC_0_v0.1.md` và sơ đồ quy trình được duyệt | DFD có trên máy, **chưa được Git theo dõi**, mô tả MVP cũ. |
+| Thiếu đầu vào thiết kế | PowerDesigner/ERD V2 36 thực thể, từ điển và DDL thiết kế V2 | Chưa tìm thấy trong vùng dự án đã kiểm kê. [Danh sách cần cung cấp và đối chiếu kỹ thuật hiện có](../../progress-report/2026-12-05-be-04c-uat.md#tài-liệu-v2-cần-bổ-sung). |
 | Lịch sử | `archive/` | Có trên máy, **chưa được Git theo dõi**; không thay thế bản hiện hành. |
 
 Các tên file ghi bằng mã ở bảng trên không phải liên kết tới tài liệu có trong bản Git hiện tại. Không tự thêm các nguồn nội bộ vào commit chỉ vì được dẫn tên tại đây.
