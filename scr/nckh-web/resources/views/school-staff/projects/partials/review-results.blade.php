@@ -26,6 +26,7 @@
                     @if ($latestResult->publication)<p class="mt-1 text-xs text-emerald-800">{{ $latestResult->publication->publishedBy->name }} công bố lúc {{ $latestResult->publication->published_at->format('d/m/Y H:i') }}.</p>@endif
                 </div>
                 @include('school-staff.projects.partials.review-result-attachments', ['result' => $latestResult])
+                @error('attachments') <p class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{{ $message }}</p> @enderror
                 @if ($pendingAttachmentCount > 0)
                     <p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">{{ $pendingAttachmentCount }} tệp đang chờ hoàn tất hoặc dọn sau gián đoạn. Không thể công bố bản kết quả này cho đến khi xử lý xong.</p>
                 @endif
@@ -36,7 +37,8 @@
                             @csrf
                             <p class="text-xs text-slate-600">PDF/DOCX, tối đa 10 MiB mỗi tệp và 10 tệp mỗi lượt. Chứng cứ chỉ cán bộ được xem; không tự công bố cho sinh viên.</p>
                             <p data-upload-feedback class="hidden text-sm" aria-live="polite"></p>
-                            <div data-attachment-rows class="space-y-3">
+                            <fieldset data-attachment-rows class="min-w-0 space-y-3">
+                                <legend class="sr-only">Danh sách tệp chứng cứ</legend>
                                 <div data-attachment-row class="min-w-0">
                                     <div class="grid min-w-0 gap-2 sm:grid-cols-2">
                                     <label class="min-w-0 text-sm font-medium text-slate-700">Loại chứng cứ
@@ -52,7 +54,7 @@
                                     </div>
                                     <p data-attachment-error class="hidden mt-1 text-sm text-red-700" role="alert"></p>
                                 </div>
-                            </div>
+                            </fieldset>
                             <button data-add-attachment-row type="button" disabled class="min-h-11 rounded-xl border border-blue-300 px-3 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50">Thêm tệp trong lượt này</button>
                             <button data-submit-attachments type="submit" disabled class="min-h-11 w-full rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 sm:w-auto">Lưu chứng cứ nội bộ</button>
                             <noscript><p class="text-sm text-amber-800">Cần bật JavaScript để tải chứng cứ mà không làm mất nội dung kết luận đang soạn.</p></noscript>

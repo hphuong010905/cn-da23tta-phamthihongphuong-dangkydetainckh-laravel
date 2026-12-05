@@ -51,6 +51,7 @@ class ProjectReviewResultAttachmentTest extends TestCase
         foreach ($files as $file) {
             $this->assertSame(ReviewResultAttachmentStatus::Active, $file->status);
             $this->assertSame($files->first()->upload_batch_id, $file->upload_batch_id);
+            $this->assertNull($file->deletion_requested_at);
             $this->assertSame($result->id, $file->project_review_result_id);
             $this->assertSame($staff->id, $file->uploaded_by_user_id);
             $this->assertStringStartsWith('review-result-attachments/'.$result->id.'/', $file->stored_path);
@@ -60,7 +61,10 @@ class ProjectReviewResultAttachmentTest extends TestCase
         }
 
         $html = $this->get(route('school-staff.projects.show', ['project' => $project, 'tab' => 'review']))
-            ->assertOk()->assertSee('danh-gia.pdf')->assertSee('nhan-xet.docx')->getContent();
+            ->assertOk()->assertSee('danh-gia.pdf')->assertSee('nhan-xet.docx')
+            ->assertSee('BM8 · Phiếu đánh giá')->assertSee('BM9 · Phiếu nhận xét')
+            ->assertSee('100.0 KiB')->assertSee($files->first()->uploaded_at->format('d/m/Y H:i'))
+            ->getContent();
         foreach ($files as $file) {
             $this->assertStringNotContainsString($file->stored_path, $html);
         }
@@ -452,6 +456,27 @@ class ProjectReviewResultAttachmentTest extends TestCase
         Storage::disk('local')->assertExists($attachment->stored_path);
         $this->get(route('school-staff.projects.show', ['project' => $project, 'tab' => 'review']))
             ->assertOk()->assertDontSee('Xóa tệp nháp');
+    }
+
+    public function test_delete_validation_error_returns_to_the_review_tab_with_a_visible_message(): void
+    {
+        $staff = $this->user(UserRole::SchoolStaff);
+        [$project, $result] = $this->projectWithResult($staff);
+        $detailUrl = route('school-staff.projects.show', $project);
+        $this->actingAs($staff)->post($this->uploadUrl($project, $result), [
+            'attachments' => [['type' => 'bm8', 'file' => $this->pdf()]],
+        ])->assertRedirect();
+        $attachment = ProjectReviewResultAttachment::sole();
+
+        $this->createResult($project, $staff, 2);
+
+        $this->from($detailUrl)->followingRedirects()
+            ->delete($this->deleteUrl($project, $result, $attachment), ['ui_form' => 'result-attachments'])
+            ->assertOk()
+            ->assertSee('id="tab-review" aria-label="Thẩm định hồ sơ" class="space-y-5"', false)
+            ->assertSee('Chỉ có thể xóa chứng cứ của bản kết quả hiện hành chưa công bố.');
+        Storage::disk('local')->assertExists($attachment->stored_path);
+        $this->assertSame(ReviewResultAttachmentStatus::Active, $attachment->fresh()->status);
     }
 
     public function test_db_failure_before_pending_commit_keeps_active_row_and_file(): void
