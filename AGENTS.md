@@ -1,6 +1,6 @@
 # AGENTS.md — Hướng dẫn Codex cho dự án NCKH sinh viên
 
-> **Cập nhật:** 05/12/2026. Bắt đầu từ [chỉ mục tài liệu](setup/analysis/README.md). Dùng SRS, Use Case, ma trận quyền và quy tắc đã chốt được liên kết ở đó để xác định nghiệp vụ. Dùng [kế hoạch theo giai đoạn](progress-report/KE_HOACH_TRIEN_KHAI_THEO_GIAI_DOAN.md) và checkpoint để tra tiến độ. Source, migration và kết quả kiểm tra xác định tình trạng kỹ thuật thực tế. Khi có mâu thuẫn nghiệp vụ chưa giải quyết, dừng phần liên quan và báo người dùng.
+> **Cập nhật:** 09/12/2026. Bắt đầu từ [chỉ mục tài liệu](setup/analysis/README.md). Dùng SRS, Use Case, ma trận quyền và quy tắc đã chốt được liên kết ở đó để xác định nghiệp vụ. Dùng [kế hoạch theo giai đoạn](progress-report/KE_HOACH_TRIEN_KHAI_THEO_GIAI_DOAN.md) và checkpoint để tra tiến độ. Source, migration và kết quả kiểm tra xác định tình trạng kỹ thuật thực tế. Khi có mâu thuẫn nghiệp vụ chưa giải quyết, dừng phần liên quan và báo người dùng.
 
 ## 1. Định danh chính thức
 - **Tên hệ thống:** HỆ THỐNG ĐĂNG KÝ ĐỀ TÀI NGHIÊN CỨU KHOA HỌC CỦA SINH VIÊN.
@@ -22,7 +22,7 @@
 - `school_staff` hợp lệ xử lý chung tập hồ sơ hiện có, **không phân chia theo khoa**. Quản trị viên duyệt tài khoản giảng viên và cấp cán bộ nội bộ; không mặc nhiên có quyền phê duyệt nghiệp vụ. Giảng viên tra cứu đề tài được hướng dẫn, biểu mẫu tham khảo và thống kê vẫn là mục tiêu chưa có đầy đủ source.
 - BE-04C có source. Theo dõi migration, kiểm thử và điều kiện nghiệm thu tại [checklist BE-04C](progress-report/2026-12-05-be-04c-uat.md). Quy tắc BE-04C nằm trong tài liệu quyết định nghiệp vụ.
 - **Các nhóm tiếp theo:** BE-05 ghi nhận quyết định **đã ban hành** và hợp đồng **đã ký**. BE-06 theo dõi kế hoạch và tiến độ. BE-07 ghi nhận gia hạn. BE-08 hồ sơ, kết quả nghiệm thu và kết thúc. Chốt quyền, dữ liệu, trạng thái và migration theo từng nhóm trước khi code.
-- BE-05 **chỉ quản lý văn bản**: liên kết đề tài, tra cứu/tải/công bố theo quyền và lịch sử phù hợp. Hợp đồng mặc định nội bộ, không tự mở quyền tải cho sinh viên. Việc mức này đáp ứng đề cương chi tiết vẫn cần GVHD xác nhận.
+- BE-05 **chỉ quản lý văn bản**. Một quyết định có thể liên kết nhiều đề tài. Chủ nhiệm và GVHD đúng đề tài được tải quyết định và hợp đồng theo quyền công bố. Cán bộ xác nhận cho phép thực hiện sau khi có cả quyết định giao nhiệm vụ và hợp đồng đã ký. Tải văn bản lên không tự chuyển giai đoạn. Việc phạm vi này đáp ứng đề cương chi tiết vẫn cần GVHD xác nhận.
 - **Không đồng nhất**: tiếp nhận hồ sơ ≠ hội đồng xét duyệt đạt ≠ Hiệu trưởng phê duyệt giao nhiệm vụ.
 - Không tự làm API chuyển hồ sơ lên Phòng KHCN, không tự lập tài khoản hội đồng/Hiệu trưởng, không tự ban hành quyết định/ký hợp đồng, không tự ra quyết định gia hạn/nghiệm thu, không làm SSO hoặc email/SMS nghiệp vụ. **Không triển khai quản lý kinh phí, tạm ứng, giải ngân, thanh toán, quyết toán hoặc thanh lý tài chính.**
 
@@ -31,7 +31,7 @@
 - Việc cô Duyên (cán bộ Trường Kỹ thuật và Công nghệ) nhận hồ sơ từ sinh viên/giảng viên và chuyển lên Phòng KHCN là thông tin đã được người dùng xác nhận, **nhưng thời điểm chuyển chưa rõ**. Không tự mã hóa bước chuyển trạng thái hoặc thông báo hành chính này.
 - Mẫu thuyết minh chính thức **chưa được cung cấp trong đặc tả đã chốt**. Khi chưa có, chỉ dùng các trường cốt lõi ở SRS, đánh dấu giả định, giới hạn kiểm tra chỉ ở mức đủ dùng và bảo mật.
 - Biểu mẫu và quy trình sau hội đồng, quyết định/hợp đồng, tiến độ, gia hạn và nghiệm thu cần đối chiếu văn bản hiện hành. Không suy diễn thẩm quyền, điều kiện, thời hạn, số lần hoặc trạng thái từ biểu mẫu tham khảo. Không tự coi kế hoạch 10/11 đã được GVHD phê duyệt.
-- Các ERD AN-04.1 v0.1/v0.2 từng được nhắc đến chưa có căn cứ làm thiết kế bắt buộc. Mô hình V2 gồm 36 thực thể và từ điển tương ứng chưa có trong workspace đã kiểm kê. Khi được cung cấp, đối chiếu bản đã duyệt với migration và MySQL. Giữ nguyên số thực thể đã thống nhất và không suy ra đầy đủ mô hình từ schema hiện tại.
+- Bộ thiết kế V2 gồm 36 bảng nghiệp vụ nằm tại [setup/design/NCKH_DESIGN_V2](setup/design/NCKH_DESIGN_V2/README.md). Đọc [nhật ký quyết định 09/12/2026](setup/design/NCKH_DESIGN_V2/V2_CHANGELOG_AND_RULES.md) trước từ điển gốc. Các mục BS và ĐK cần phê duyệt riêng. Dùng [bảng đối chiếu V2](setup/design/DOI_CHIEU_SCHEMA_NCKH_V2_2026-12-09.md) để kiểm tra khác biệt với migration và MySQL. Các ERD AN-04.1 v0.1/v0.2 chỉ dùng để truy vết.
 - Các trạng thái đã có trong source chỉ áp dụng cho các module tương ứng; trạng thái/transition mở rộng trong SRS là **dự thảo**, không là workflow chính thức để lập trình toàn bộ một lượt. `passed` không tự tạo quyết định hoặc đổi `projects.status`.
 - Nếu có mâu thuẫn tài liệu hoặc dữ liệu nghiệp vụ còn thiếu khiến thay đổi thiết kế quan trọng, trình bày tác động và phương án an toàn trước khi sửa.
 

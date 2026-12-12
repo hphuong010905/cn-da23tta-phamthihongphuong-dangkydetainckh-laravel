@@ -1,0 +1,3784 @@
+{
+  "kind": "design_baseline_only",
+  "source_pdm": "reference/VatLy_NCKH_V2(1).pdm",
+  "source_sql": "reference/NCKH_ERD_PowerDesigner_16_7_5.sql",
+  "note": "SQL definitions are verbatim; cardinality is from corrected PDM. No live schema inspection. Read V2_CHANGELOG_AND_RULES.md before use.",
+  "checks": {
+    "column_order": 36,
+    "column_type": 398,
+    "nullability": 398,
+    "identity": 398,
+    "primary_key": 36,
+    "unique": 36,
+    "index": 36,
+    "reference": 95
+  },
+  "issues": [],
+  "tables": {
+    "users": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ho va ten'"
+        },
+        {
+          "name": "email",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Email dang nhap duy nhat'"
+        },
+        {
+          "name": "email_verified_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem xac minh email'"
+        },
+        {
+          "name": "password",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Mat khau da bam'"
+        },
+        {
+          "name": "role",
+          "sql_definition": "VARCHAR(30) NOT NULL COMMENT 'student, lecturer, school_staff, admin'"
+        },
+        {
+          "name": "approved_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem duyet giang vien'"
+        },
+        {
+          "name": "approved_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Quan tri vien phe duyet'"
+        },
+        {
+          "name": "remember_token",
+          "sql_definition": "VARCHAR(100) NULL COMMENT 'Token ghi nho dang nhap'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem tao ban ghi'"
+        },
+        {
+          "name": "updated_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cap nhat ban ghi'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_users_email": [
+          "email"
+        ]
+      },
+      "indexes": {
+        "ix_users_role": [
+          "role"
+        ],
+        "ix_users_approved_by_user_id": [
+          "approved_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_users_approved_by_user_id",
+          "columns": [
+            "approved_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "projects": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "principal_student_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Sinh vien chu nhiem'"
+        },
+        {
+          "name": "supervisor_lecturer_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Giang vien huong dan'"
+        },
+        {
+          "name": "title",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten de tai dang ky'"
+        },
+        {
+          "name": "status",
+          "sql_definition": "VARCHAR(40) NOT NULL COMMENT 'submitted, supplementation_requested, received theo hien trang'"
+        },
+        {
+          "name": "submitted_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem gui ho so'"
+        },
+        {
+          "name": "official_code",
+          "sql_definition": "VARCHAR(100) NULL COMMENT 'Ma de tai chinh thuc neu co'"
+        },
+        {
+          "name": "lifecycle_stage",
+          "sql_definition": "VARCHAR(40) NOT NULL COMMENT 'Giai doan vong doi; de xuat registration, post_review_completion, ready_for_execution, in_progress, acceptance, completed, closed'"
+        },
+        {
+          "name": "execution_started_on",
+          "sql_definition": "DATE NULL COMMENT 'Ngay bat dau nghien cuu duoc ghi nhan'"
+        },
+        {
+          "name": "original_due_on",
+          "sql_definition": "DATE NULL COMMENT 'Han thuc hien ban dau theo can cu'"
+        },
+        {
+          "name": "current_due_on",
+          "sql_definition": "DATE NULL COMMENT 'Han thuc hien sau dieu chinh'"
+        },
+        {
+          "name": "closed_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem dong de tai hop le'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem tao ban ghi'"
+        },
+        {
+          "name": "updated_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cap nhat ban ghi'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {},
+      "indexes": {
+        "ix_projects_principal_student_id_lifecycle_stage": [
+          "principal_student_id",
+          "lifecycle_stage"
+        ],
+        "ix_projects_supervisor_lecturer_id_lifecycle_stage": [
+          "supervisor_lecturer_id",
+          "lifecycle_stage"
+        ],
+        "ix_projects_status_submitted_at": [
+          "status",
+          "submitted_at"
+        ],
+        "ix_projects_official_code": [
+          "official_code"
+        ],
+        "ix_projects_current_due_on": [
+          "current_due_on"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_projects_principal_student_id",
+          "columns": [
+            "principal_student_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_projects_supervisor_lecturer_id",
+          "columns": [
+            "supervisor_lecturer_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_members": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai tham gia'"
+        },
+        {
+          "name": "user_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Tai khoan sinh vien da lien ket'"
+        },
+        {
+          "name": "name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ho ten khai bao'"
+        },
+        {
+          "name": "email",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Email khai bao'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem tao ban ghi'"
+        },
+        {
+          "name": "updated_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cap nhat ban ghi'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_members_project_id_user_id": [
+          "project_id",
+          "user_id"
+        ],
+        "uq_project_members_project_id_email": [
+          "project_id",
+          "email"
+        ]
+      },
+      "indexes": {
+        "ix_project_members_user_id": [
+          "user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_members_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_members_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_documents": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai so huu tai lieu'"
+        },
+        {
+          "name": "version_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'Thu tu phien ban theo de tai'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "uploaded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Nguoi nop tai lieu'"
+        },
+        {
+          "name": "uploaded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem nop'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_documents_project_id_version_number": [
+          "project_id",
+          "version_number"
+        ],
+        "uq_project_documents_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_project_documents_uploaded_by_user_id": [
+          "uploaded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_documents_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_documents_uploaded_by_user_id",
+          "columns": [
+            "uploaded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_document_contents": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_document_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Phien ban thuyet minh'"
+        },
+        {
+          "name": "declared_title",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Ten de tai khai bao'"
+        },
+        {
+          "name": "research_field",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Linh vuc nghien cuu'"
+        },
+        {
+          "name": "objectives",
+          "sql_definition": "TEXT NULL COMMENT 'Muc tieu nghien cuu'"
+        },
+        {
+          "name": "research_methods",
+          "sql_definition": "TEXT NULL COMMENT 'Phuong phap nghien cuu'"
+        },
+        {
+          "name": "expected_products",
+          "sql_definition": "TEXT NULL COMMENT 'San pham du kien'"
+        },
+        {
+          "name": "research_contents",
+          "sql_definition": "TEXT NULL COMMENT 'Noi dung nghien cuu chinh'"
+        },
+        {
+          "name": "planned_duration_months",
+          "sql_definition": "SMALLINT UNSIGNED NULL COMMENT 'Thoi gian thuc hien du kien theo thang'"
+        },
+        {
+          "name": "host_unit",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Don vi chu tri'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem tao ban ghi'"
+        },
+        {
+          "name": "updated_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cap nhat ban ghi'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_document_contents_project_document_id": [
+          "project_document_id"
+        ]
+      },
+      "indexes": {},
+      "references": [
+        {
+          "name": "fk_project_document_contents_project_document_id",
+          "columns": [
+            "project_document_id"
+          ],
+          "parent_table": "project_documents",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..1",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_revision_requests": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai can bo sung'"
+        },
+        {
+          "name": "requested_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo yeu cau'"
+        },
+        {
+          "name": "reason",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Noi dung yeu cau bo sung'"
+        },
+        {
+          "name": "requested_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem yeu cau'"
+        },
+        {
+          "name": "resolved_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem giai quyet'"
+        },
+        {
+          "name": "resolved_document_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Phien ban tai lieu nop lai'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {},
+      "indexes": {
+        "ix_project_revision_requests_project_id_requested_at": [
+          "project_id",
+          "requested_at"
+        ],
+        "ix_project_revision_requests_requested_by_user_id": [
+          "requested_by_user_id"
+        ],
+        "ix_project_revision_requests_resolved_document_id": [
+          "resolved_document_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_revision_requests_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_revision_requests_requested_by_user_id",
+          "columns": [
+            "requested_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_revision_requests_resolved_document_id",
+          "columns": [
+            "resolved_document_id"
+          ],
+          "parent_table": "project_documents",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_status_histories": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai lien quan'"
+        },
+        {
+          "name": "from_status",
+          "sql_definition": "VARCHAR(40) NULL COMMENT 'Trang thai truoc'"
+        },
+        {
+          "name": "to_status",
+          "sql_definition": "VARCHAR(40) NOT NULL COMMENT 'Trang thai sau'"
+        },
+        {
+          "name": "changed_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Nguoi thao tac'"
+        },
+        {
+          "name": "note",
+          "sql_definition": "TEXT NULL COMMENT 'Giai thich thay doi'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem phat sinh'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {},
+      "indexes": {
+        "ix_project_status_histories_project_id_created_at": [
+          "project_id",
+          "created_at"
+        ],
+        "ix_project_status_histories_changed_by_user_id": [
+          "changed_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_status_histories_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_status_histories_changed_by_user_id",
+          "columns": [
+            "changed_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_review_schedule_events": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai duoc tham dinh'"
+        },
+        {
+          "name": "version_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'Phien ban lich'"
+        },
+        {
+          "name": "event_type",
+          "sql_definition": "VARCHAR(30) NOT NULL COMMENT 'scheduled, rescheduled, cancelled'"
+        },
+        {
+          "name": "scheduled_at",
+          "sql_definition": "DATETIME NULL COMMENT 'Ngay gio tham dinh'"
+        },
+        {
+          "name": "location",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Dia diem tham dinh'"
+        },
+        {
+          "name": "reason",
+          "sql_definition": "TEXT NULL COMMENT 'Ly do thay doi hoac huy'"
+        },
+        {
+          "name": "recorded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo ghi nhan'"
+        },
+        {
+          "name": "recorded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem ghi nhan'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_review_schedule_events_project_id_version_number": [
+          "project_id",
+          "version_number"
+        ]
+      },
+      "indexes": {
+        "ix_project_review_schedule_events_scheduled_at": [
+          "scheduled_at"
+        ],
+        "ix_project_review_schedule_events_recorded_by_user_id": [
+          "recorded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_review_schedule_events_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_review_schedule_events_recorded_by_user_id",
+          "columns": [
+            "recorded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_review_results": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai duoc danh gia'"
+        },
+        {
+          "name": "project_document_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Phien ban thuyet minh duoc danh gia'"
+        },
+        {
+          "name": "version_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'Phien ban ket qua'"
+        },
+        {
+          "name": "result",
+          "sql_definition": "VARCHAR(20) NOT NULL COMMENT 'passed hoac failed'"
+        },
+        {
+          "name": "reviewed_on",
+          "sql_definition": "DATE NOT NULL COMMENT 'Ngay hoi dong danh gia'"
+        },
+        {
+          "name": "conclusion",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Ket luan gui sinh vien'"
+        },
+        {
+          "name": "feedback",
+          "sql_definition": "TEXT NULL COMMENT 'Nhan xet hoac de nghi'"
+        },
+        {
+          "name": "source_reference",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Tham chieu can cu ket qua'"
+        },
+        {
+          "name": "correction_reason",
+          "sql_definition": "TEXT NULL COMMENT 'Ly do hieu chinh'"
+        },
+        {
+          "name": "recorded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo nhap ket qua'"
+        },
+        {
+          "name": "recorded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem ghi nhan'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_review_results_project_id_version_number": [
+          "project_id",
+          "version_number"
+        ]
+      },
+      "indexes": {
+        "ix_project_review_results_result_reviewed_on": [
+          "result",
+          "reviewed_on"
+        ],
+        "ix_project_review_results_project_document_id": [
+          "project_document_id"
+        ],
+        "ix_project_review_results_recorded_by_user_id": [
+          "recorded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_review_results_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_review_results_project_document_id",
+          "columns": [
+            "project_document_id"
+          ],
+          "parent_table": "project_documents",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_review_results_recorded_by_user_id",
+          "columns": [
+            "recorded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_review_result_publications": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_review_result_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Phien ban ket qua cong bo'"
+        },
+        {
+          "name": "published_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo cong bo'"
+        },
+        {
+          "name": "published_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem cong bo'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_review_result_publications_project_review_result_id": [
+          "project_review_result_id"
+        ]
+      },
+      "indexes": {
+        "ix_project_review_result_publications_published_at": [
+          "published_at"
+        ],
+        "ix_project_review_result_publications_published_by_user_id": [
+          "published_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_review_result_publications_project_review_result_id",
+          "columns": [
+            "project_review_result_id"
+          ],
+          "parent_table": "project_review_results",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..1",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_review_result_publications_published_by_user_id",
+          "columns": [
+            "published_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_review_result_attachments": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_review_result_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Phien ban ket qua'"
+        },
+        {
+          "name": "uploaded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo tai len'"
+        },
+        {
+          "name": "type",
+          "sql_definition": "VARCHAR(30) NOT NULL COMMENT 'bm8, bm9 hoac other'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "upload_batch_id",
+          "sql_definition": "VARCHAR(36) NOT NULL COMMENT 'Ma luot tai nhieu tep'"
+        },
+        {
+          "name": "status",
+          "sql_definition": "VARCHAR(24) NOT NULL COMMENT 'pending_upload, active, pending_deletion'"
+        },
+        {
+          "name": "deletion_requested_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem yeu cau xoa'"
+        },
+        {
+          "name": "uploaded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem ghi nhan tep'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_review_result_attachments_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_project_review_result_attachments_project_review__3c4644fc": [
+          "project_review_result_id",
+          "type"
+        ],
+        "ix_project_review_result_attachments_upload_batch_id_id": [
+          "upload_batch_id",
+          "id"
+        ],
+        "ix_project_review_result_attachments_status_id": [
+          "status",
+          "id"
+        ],
+        "ix_project_review_result_attachments_deletion_requested_at_id": [
+          "deletion_requested_at",
+          "id"
+        ],
+        "ix_project_review_result_attachments_uploaded_by_user_id": [
+          "uploaded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_review_result_attachments_project_review_result_id",
+          "columns": [
+            "project_review_result_id"
+          ],
+          "parent_table": "project_review_results",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_review_result_attachments_uploaded_by_user_id",
+          "columns": [
+            "uploaded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_review_minutes": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "reference_code",
+          "sql_definition": "VARCHAR(100) NULL COMMENT 'So hoac ky hieu bien ban'"
+        },
+        {
+          "name": "source_reference",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Nguon van ban can cu'"
+        },
+        {
+          "name": "meeting_on",
+          "sql_definition": "DATE NULL COMMENT 'Ngay hop'"
+        },
+        {
+          "name": "meeting_location",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Dia diem hop'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "recorded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo luu bien ban'"
+        },
+        {
+          "name": "recorded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem ghi nhan'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_review_minutes_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_project_review_minutes_meeting_on": [
+          "meeting_on"
+        ],
+        "ix_project_review_minutes_reference_code": [
+          "reference_code"
+        ],
+        "ix_project_review_minutes_recorded_by_user_id": [
+          "recorded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_review_minutes_recorded_by_user_id",
+          "columns": [
+            "recorded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_review_minute_results": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_review_minute_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Bien ban xet duyet'"
+        },
+        {
+          "name": "project_review_result_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Phien ban ket qua'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem tao ban ghi'"
+        },
+        {
+          "name": "updated_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cap nhat ban ghi'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_review_minute_results_project_review_minu_4162df14": [
+          "project_review_minute_id",
+          "project_review_result_id"
+        ]
+      },
+      "indexes": {
+        "ix_project_review_minute_results_project_review_result_id": [
+          "project_review_result_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_review_minute_results_project_review_minute_id",
+          "columns": [
+            "project_review_minute_id"
+          ],
+          "parent_table": "project_review_minutes",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_review_minute_results_project_review_result_id",
+          "columns": [
+            "project_review_result_id"
+          ],
+          "parent_table": "project_review_results",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_post_review_requests": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai can hoan thien'"
+        },
+        {
+          "name": "basis_review_result_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Ket qua hoi dong lam can cu'"
+        },
+        {
+          "name": "baseline_document_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Tai lieu duoc danh gia'"
+        },
+        {
+          "name": "project_review_minute_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Bien ban lam can cu'"
+        },
+        {
+          "name": "round_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'So vong yeu cau'"
+        },
+        {
+          "name": "revision_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'Phien ban yeu cau trong cung vong'"
+        },
+        {
+          "name": "instructions",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Noi dung can hoan thien'"
+        },
+        {
+          "name": "due_at",
+          "sql_definition": "DATETIME NULL COMMENT 'Han nop'"
+        },
+        {
+          "name": "internal_note",
+          "sql_definition": "TEXT NULL COMMENT 'Ghi chu noi bo'"
+        },
+        {
+          "name": "requested_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo lap yeu cau'"
+        },
+        {
+          "name": "published_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cong bo'"
+        },
+        {
+          "name": "published_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Can bo cong bo'"
+        },
+        {
+          "name": "superseded_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem bi thay the'"
+        },
+        {
+          "name": "superseded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Can bo thay the'"
+        },
+        {
+          "name": "supersedes_request_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Phien ban yeu cau truoc do'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem tao ban ghi'"
+        },
+        {
+          "name": "updated_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cap nhat ban ghi'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_post_review_requests_project_id_round_num_6f6ac6fe": [
+          "project_id",
+          "round_number",
+          "revision_number"
+        ],
+        "uq_project_post_review_requests_supersedes_request_id": [
+          "supersedes_request_id"
+        ]
+      },
+      "indexes": {
+        "ix_project_post_review_requests_project_id_published_at": [
+          "project_id",
+          "published_at"
+        ],
+        "ix_project_post_review_requests_due_at": [
+          "due_at"
+        ],
+        "ix_project_post_review_requests_basis_review_result_id": [
+          "basis_review_result_id"
+        ],
+        "ix_project_post_review_requests_baseline_document_id": [
+          "baseline_document_id"
+        ],
+        "ix_project_post_review_requests_project_review_minute_id": [
+          "project_review_minute_id"
+        ],
+        "ix_project_post_review_requests_requested_by_user_id": [
+          "requested_by_user_id"
+        ],
+        "ix_project_post_review_requests_published_by_user_id": [
+          "published_by_user_id"
+        ],
+        "ix_project_post_review_requests_superseded_by_user_id": [
+          "superseded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_post_review_requests_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_post_review_requests_basis_review_result_id",
+          "columns": [
+            "basis_review_result_id"
+          ],
+          "parent_table": "project_review_results",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_post_review_requests_baseline_document_id",
+          "columns": [
+            "baseline_document_id"
+          ],
+          "parent_table": "project_documents",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_post_review_requests_project_review_minute_id",
+          "columns": [
+            "project_review_minute_id"
+          ],
+          "parent_table": "project_review_minutes",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_post_review_requests_requested_by_user_id",
+          "columns": [
+            "requested_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_post_review_requests_published_by_user_id",
+          "columns": [
+            "published_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_post_review_requests_superseded_by_user_id",
+          "columns": [
+            "superseded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_post_review_requests_supersedes_request_id",
+          "columns": [
+            "supersedes_request_id"
+          ],
+          "parent_table": "project_post_review_requests",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..1",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_post_review_submissions": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_post_review_request_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Yeu cau can dap ung'"
+        },
+        {
+          "name": "project_document_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Phien ban tai lieu duoc nop'"
+        },
+        {
+          "name": "attempt_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'So lan nop trong yeu cau'"
+        },
+        {
+          "name": "student_explanation",
+          "sql_definition": "TEXT NULL COMMENT 'Giai trinh; bat buoc voi ban nop moi, nullable cho lich su'"
+        },
+        {
+          "name": "submitted_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Sinh vien chu nhiem'"
+        },
+        {
+          "name": "submitted_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem nop'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_post_review_submissions_project_post_revi_1698ad25": [
+          "project_post_review_request_id",
+          "attempt_number"
+        ],
+        "uq_project_post_review_submissions_project_document_id": [
+          "project_document_id"
+        ]
+      },
+      "indexes": {
+        "ix_project_post_review_submissions_submitted_by_user_id": [
+          "submitted_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_post_review_submissions_project_post_revi_2c13fd13",
+          "columns": [
+            "project_post_review_request_id"
+          ],
+          "parent_table": "project_post_review_requests",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_post_review_submissions_project_document_id",
+          "columns": [
+            "project_document_id"
+          ],
+          "parent_table": "project_documents",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..1",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_post_review_submissions_submitted_by_user_id",
+          "columns": [
+            "submitted_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_post_review_inspections": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_post_review_submission_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Ban nop duoc kiem tra'"
+        },
+        {
+          "name": "inspected_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo kiem tra'"
+        },
+        {
+          "name": "content_matches_file",
+          "sql_definition": "BOOLEAN NOT NULL COMMENT 'Noi dung co khop voi tep khong'"
+        },
+        {
+          "name": "discrepancy_note",
+          "sql_definition": "TEXT NULL COMMENT 'Ghi chu sai khac'"
+        },
+        {
+          "name": "conclusion",
+          "sql_definition": "VARCHAR(30) NULL COMMENT 'accepted hoac rework_requested; nullable voi lich su'"
+        },
+        {
+          "name": "student_feedback",
+          "sql_definition": "TEXT NULL COMMENT 'Phan hoi danh cho sinh vien'"
+        },
+        {
+          "name": "internal_note",
+          "sql_definition": "TEXT NULL COMMENT 'Ghi chu noi bo'"
+        },
+        {
+          "name": "inspected_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem kiem tra'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_post_review_inspections_project_post_revi_9692790f": [
+          "project_post_review_submission_id"
+        ]
+      },
+      "indexes": {
+        "ix_project_post_review_inspections_inspected_by_user_id": [
+          "inspected_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_post_review_inspections_project_post_revi_c1b40181",
+          "columns": [
+            "project_post_review_submission_id"
+          ],
+          "parent_table": "project_post_review_submissions",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..1",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_post_review_inspections_inspected_by_user_id",
+          "columns": [
+            "inspected_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "notifications": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "CHAR(36) NOT NULL COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "type",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Loai thong bao'"
+        },
+        {
+          "name": "notifiable_type",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Kieu doi tuong nhan, du kien User'"
+        },
+        {
+          "name": "notifiable_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Tai khoan nhan thong bao'"
+        },
+        {
+          "name": "data",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Payload JSON gom noi dung va tham chieu ho so'"
+        },
+        {
+          "name": "read_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem da doc'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem tao ban ghi'"
+        },
+        {
+          "name": "updated_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cap nhat ban ghi'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {},
+      "indexes": {
+        "ix_notifications_notifiable_type_notifiable_id": [
+          "notifiable_type",
+          "notifiable_id"
+        ],
+        "ix_notifications_notifiable_id_read_at": [
+          "notifiable_id",
+          "read_at"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_notifications_notifiable_id",
+          "columns": [
+            "notifiable_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_decisions": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "decision_number",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'So ky hieu quyet dinh'"
+        },
+        {
+          "name": "decision_type",
+          "sql_definition": "VARCHAR(40) NOT NULL COMMENT 'Loai van ban quyet dinh'"
+        },
+        {
+          "name": "subject",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Trich yeu'"
+        },
+        {
+          "name": "issuing_authority",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Cap hoac don vi ban hanh'"
+        },
+        {
+          "name": "issued_on",
+          "sql_definition": "DATE NOT NULL COMMENT 'Ngay ban hanh'"
+        },
+        {
+          "name": "effective_on",
+          "sql_definition": "DATE NULL COMMENT 'Ngay hieu luc'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "recorded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo ghi nhan'"
+        },
+        {
+          "name": "recorded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem ghi nhan'"
+        },
+        {
+          "name": "supersedes_decision_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Van ban duoc thay the hoac dinh chinh'"
+        },
+        {
+          "name": "internal_note",
+          "sql_definition": "TEXT NULL COMMENT 'Ghi chu noi bo'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_decisions_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_project_decisions_decision_number": [
+          "decision_number"
+        ],
+        "ix_project_decisions_decision_type_issued_on": [
+          "decision_type",
+          "issued_on"
+        ],
+        "ix_project_decisions_recorded_by_user_id": [
+          "recorded_by_user_id"
+        ],
+        "ix_project_decisions_supersedes_decision_id": [
+          "supersedes_decision_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_decisions_recorded_by_user_id",
+          "columns": [
+            "recorded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_decisions_supersedes_decision_id",
+          "columns": [
+            "supersedes_decision_id"
+          ],
+          "parent_table": "project_decisions",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_decision_projects": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_decision_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Van ban quyet dinh'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai thuoc quyet dinh'"
+        },
+        {
+          "name": "approved_document_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Thuyet minh duoc phe duyet lam can cu'"
+        },
+        {
+          "name": "assigned_start_on",
+          "sql_definition": "DATE NULL COMMENT 'Ngay bat dau theo van ban'"
+        },
+        {
+          "name": "assigned_due_on",
+          "sql_definition": "DATE NULL COMMENT 'Han thuc hien theo van ban'"
+        },
+        {
+          "name": "published_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cong bo thong tin'"
+        },
+        {
+          "name": "published_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Can bo cong bo'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem tao ban ghi'"
+        },
+        {
+          "name": "updated_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cap nhat ban ghi'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_decision_projects_project_decision_id_project_id": [
+          "project_decision_id",
+          "project_id"
+        ]
+      },
+      "indexes": {
+        "ix_project_decision_projects_project_id_published_at": [
+          "project_id",
+          "published_at"
+        ],
+        "ix_project_decision_projects_approved_document_id": [
+          "approved_document_id"
+        ],
+        "ix_project_decision_projects_published_by_user_id": [
+          "published_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_decision_projects_project_decision_id",
+          "columns": [
+            "project_decision_id"
+          ],
+          "parent_table": "project_decisions",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_decision_projects_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_decision_projects_approved_document_id",
+          "columns": [
+            "approved_document_id"
+          ],
+          "parent_table": "project_documents",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_decision_projects_published_by_user_id",
+          "columns": [
+            "published_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_contracts": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai tuong ung'"
+        },
+        {
+          "name": "assignment_link_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Lien ket quyet dinh giao nhiem vu'"
+        },
+        {
+          "name": "contract_number",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'So hop dong'"
+        },
+        {
+          "name": "contract_title",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten van ban'"
+        },
+        {
+          "name": "signed_on",
+          "sql_definition": "DATE NOT NULL COMMENT 'Ngay ky'"
+        },
+        {
+          "name": "research_start_on",
+          "sql_definition": "DATE NULL COMMENT 'Ngay bat dau nghien cuu'"
+        },
+        {
+          "name": "research_due_on",
+          "sql_definition": "DATE NULL COMMENT 'Han hoan thanh nghien cuu'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "supersedes_contract_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Hop dong truoc do neu thay the'"
+        },
+        {
+          "name": "recorded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo luu ho so'"
+        },
+        {
+          "name": "recorded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem luu'"
+        },
+        {
+          "name": "internal_note",
+          "sql_definition": "TEXT NULL COMMENT 'Ghi chu noi bo'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_contracts_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_project_contracts_project_id_signed_on": [
+          "project_id",
+          "signed_on"
+        ],
+        "ix_project_contracts_contract_number": [
+          "contract_number"
+        ],
+        "ix_project_contracts_assignment_link_id": [
+          "assignment_link_id"
+        ],
+        "ix_project_contracts_supersedes_contract_id": [
+          "supersedes_contract_id"
+        ],
+        "ix_project_contracts_recorded_by_user_id": [
+          "recorded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_contracts_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_contracts_assignment_link_id",
+          "columns": [
+            "assignment_link_id"
+          ],
+          "parent_table": "project_decision_projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_contracts_supersedes_contract_id",
+          "columns": [
+            "supersedes_contract_id"
+          ],
+          "parent_table": "project_contracts",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_contracts_recorded_by_user_id",
+          "columns": [
+            "recorded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_milestones": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai'"
+        },
+        {
+          "name": "baseline_document_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Thuyet minh lam can cu lap ke hoach'"
+        },
+        {
+          "name": "sequence_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'Thu tu cong viec'"
+        },
+        {
+          "name": "title",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten moc'"
+        },
+        {
+          "name": "description",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Noi dung cong viec'"
+        },
+        {
+          "name": "expected_output",
+          "sql_definition": "TEXT NULL COMMENT 'Ket qua hoac san pham du kien'"
+        },
+        {
+          "name": "planned_start_on",
+          "sql_definition": "DATE NOT NULL COMMENT 'Ngay du kien bat dau'"
+        },
+        {
+          "name": "planned_due_on",
+          "sql_definition": "DATE NOT NULL COMMENT 'Ngay du kien hoan thanh'"
+        },
+        {
+          "name": "created_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Nguoi lap moc'"
+        },
+        {
+          "name": "supersedes_milestone_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Moc truoc bi dieu chinh'"
+        },
+        {
+          "name": "superseded_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem bi thay the'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem tao ban ghi'"
+        },
+        {
+          "name": "updated_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cap nhat ban ghi'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_milestones_supersedes_milestone_id": [
+          "supersedes_milestone_id"
+        ]
+      },
+      "indexes": {
+        "ix_project_milestones_project_id_sequence_number": [
+          "project_id",
+          "sequence_number"
+        ],
+        "ix_project_milestones_project_id_planned_due_on": [
+          "project_id",
+          "planned_due_on"
+        ],
+        "ix_project_milestones_baseline_document_id": [
+          "baseline_document_id"
+        ],
+        "ix_project_milestones_created_by_user_id": [
+          "created_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_milestones_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_milestones_baseline_document_id",
+          "columns": [
+            "baseline_document_id"
+          ],
+          "parent_table": "project_documents",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_milestones_created_by_user_id",
+          "columns": [
+            "created_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_milestones_supersedes_milestone_id",
+          "columns": [
+            "supersedes_milestone_id"
+          ],
+          "parent_table": "project_milestones",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..1",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_milestone_updates": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_milestone_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Moc cong viec'"
+        },
+        {
+          "name": "reported_status",
+          "sql_definition": "VARCHAR(30) NOT NULL COMMENT 'not_started, in_progress, completed do sinh vien bao cao'"
+        },
+        {
+          "name": "achieved_results",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Ket qua da thuc hien'"
+        },
+        {
+          "name": "difficulties",
+          "sql_definition": "TEXT NULL COMMENT 'Kho khan hoac ly do chua hoan thanh'"
+        },
+        {
+          "name": "next_actions",
+          "sql_definition": "TEXT NULL COMMENT 'Cong viec tiep theo'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "updated_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Nguoi cap nhat'"
+        },
+        {
+          "name": "reported_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem bao cao'"
+        },
+        {
+          "name": "reviewed_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Giang vien kiem tra'"
+        },
+        {
+          "name": "reviewed_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem kiem tra'"
+        },
+        {
+          "name": "review_outcome",
+          "sql_definition": "VARCHAR(30) NULL COMMENT 'Xac nhan hoac yeu cau dieu chinh'"
+        },
+        {
+          "name": "supervisor_feedback",
+          "sql_definition": "TEXT NULL COMMENT 'Nhan xet chuyen mon'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_milestone_updates_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_project_milestone_updates_project_milestone_id_reported_at": [
+          "project_milestone_id",
+          "reported_at"
+        ],
+        "ix_project_milestone_updates_updated_by_user_id": [
+          "updated_by_user_id"
+        ],
+        "ix_project_milestone_updates_reviewed_by_user_id": [
+          "reviewed_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_milestone_updates_project_milestone_id",
+          "columns": [
+            "project_milestone_id"
+          ],
+          "parent_table": "project_milestones",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_milestone_updates_updated_by_user_id",
+          "columns": [
+            "updated_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_milestone_updates_reviewed_by_user_id",
+          "columns": [
+            "reviewed_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "progress_report_periods": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai can bao cao'"
+        },
+        {
+          "name": "period_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'So ky bao cao'"
+        },
+        {
+          "name": "period_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten ky bao cao'"
+        },
+        {
+          "name": "period_start_on",
+          "sql_definition": "DATE NOT NULL COMMENT 'Ngay bat dau khoang bao cao'"
+        },
+        {
+          "name": "period_end_on",
+          "sql_definition": "DATE NOT NULL COMMENT 'Ngay ket thuc khoang bao cao'"
+        },
+        {
+          "name": "due_at",
+          "sql_definition": "DATETIME NOT NULL COMMENT 'Han nop bao cao'"
+        },
+        {
+          "name": "instructions",
+          "sql_definition": "TEXT NULL COMMENT 'Huong dan noi dung'"
+        },
+        {
+          "name": "created_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo thiet lap'"
+        },
+        {
+          "name": "published_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem mo ky'"
+        },
+        {
+          "name": "cancelled_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem huy ky'"
+        },
+        {
+          "name": "cancellation_reason",
+          "sql_definition": "TEXT NULL COMMENT 'Ly do huy'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem tao ban ghi'"
+        },
+        {
+          "name": "updated_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cap nhat ban ghi'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_progress_report_periods_project_id_period_number": [
+          "project_id",
+          "period_number"
+        ]
+      },
+      "indexes": {
+        "ix_progress_report_periods_due_at_published_at": [
+          "due_at",
+          "published_at"
+        ],
+        "ix_progress_report_periods_created_by_user_id": [
+          "created_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_progress_report_periods_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_progress_report_periods_created_by_user_id",
+          "columns": [
+            "created_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_progress_reports": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "progress_report_period_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Ky bao cao'"
+        },
+        {
+          "name": "attempt_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'Lan nop trong ky'"
+        },
+        {
+          "name": "summary",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Tom tat cong viec'"
+        },
+        {
+          "name": "uncompleted_explanation",
+          "sql_definition": "TEXT NULL COMMENT 'Giai trinh noi dung chua hoan thanh'"
+        },
+        {
+          "name": "proposals",
+          "sql_definition": "TEXT NULL COMMENT 'Kien nghi hoac de xuat'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "submitted_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Sinh vien chu nhiem'"
+        },
+        {
+          "name": "submitted_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem nop'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_progress_reports_progress_report_period_i_46bd1b0e": [
+          "progress_report_period_id",
+          "attempt_number"
+        ],
+        "uq_project_progress_reports_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_project_progress_reports_submitted_at": [
+          "submitted_at"
+        ],
+        "ix_project_progress_reports_submitted_by_user_id": [
+          "submitted_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_progress_reports_progress_report_period_id",
+          "columns": [
+            "progress_report_period_id"
+          ],
+          "parent_table": "progress_report_periods",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_progress_reports_submitted_by_user_id",
+          "columns": [
+            "submitted_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_progress_report_items": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "progress_report_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Bao cao chua noi dung'"
+        },
+        {
+          "name": "project_milestone_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Moc duoc bao cao'"
+        },
+        {
+          "name": "milestone_update_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Lan cap nhat lam can cu'"
+        },
+        {
+          "name": "planned_work_snapshot",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Noi dung theo ke hoach tai thoi diem nop'"
+        },
+        {
+          "name": "execution_status",
+          "sql_definition": "VARCHAR(30) NOT NULL COMMENT 'Tinh trang tai thoi diem nop'"
+        },
+        {
+          "name": "achieved_output",
+          "sql_definition": "TEXT NULL COMMENT 'Ket qua dat duoc'"
+        },
+        {
+          "name": "note",
+          "sql_definition": "TEXT NULL COMMENT 'Ghi chu hoac giai trinh'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_progress_report_items_progress_report_id__272ff580": [
+          "progress_report_id",
+          "project_milestone_id"
+        ]
+      },
+      "indexes": {
+        "ix_project_progress_report_items_project_milestone_id": [
+          "project_milestone_id"
+        ],
+        "ix_project_progress_report_items_milestone_update_id": [
+          "milestone_update_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_progress_report_items_progress_report_id",
+          "columns": [
+            "progress_report_id"
+          ],
+          "parent_table": "project_progress_reports",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_progress_report_items_project_milestone_id",
+          "columns": [
+            "project_milestone_id"
+          ],
+          "parent_table": "project_milestones",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_progress_report_items_milestone_update_id",
+          "columns": [
+            "milestone_update_id"
+          ],
+          "parent_table": "project_milestone_updates",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_progress_reviews": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "progress_report_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Phien ban bao cao'"
+        },
+        {
+          "name": "reviewer_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Nguoi xem xet'"
+        },
+        {
+          "name": "reviewer_role",
+          "sql_definition": "VARCHAR(30) NOT NULL COMMENT 'Vai tro tai thoi diem xem xet'"
+        },
+        {
+          "name": "outcome",
+          "sql_definition": "VARCHAR(30) NOT NULL COMMENT 'Ket luan theo tham quyen tuong ung'"
+        },
+        {
+          "name": "feedback",
+          "sql_definition": "TEXT NULL COMMENT 'Phan hoi cho sinh vien'"
+        },
+        {
+          "name": "internal_note",
+          "sql_definition": "TEXT NULL COMMENT 'Ghi chu noi bo'"
+        },
+        {
+          "name": "reviewed_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem xem xet'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {},
+      "indexes": {
+        "ix_project_progress_reviews_progress_report_id_revie_e0648f88": [
+          "progress_report_id",
+          "reviewer_role",
+          "reviewed_at"
+        ],
+        "ix_project_progress_reviews_reviewer_user_id": [
+          "reviewer_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_progress_reviews_progress_report_id",
+          "columns": [
+            "progress_report_id"
+          ],
+          "parent_table": "project_progress_reports",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_progress_reviews_reviewer_user_id",
+          "columns": [
+            "reviewer_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_extension_requests": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai xin gia han'"
+        },
+        {
+          "name": "request_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'So thu tu don'"
+        },
+        {
+          "name": "contract_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Hop dong lam can cu'"
+        },
+        {
+          "name": "previous_due_on",
+          "sql_definition": "DATE NOT NULL COMMENT 'Han truoc khi yeu cau'"
+        },
+        {
+          "name": "requested_due_on",
+          "sql_definition": "DATE NOT NULL COMMENT 'Han moi de nghi'"
+        },
+        {
+          "name": "completed_work",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Noi dung da thuc hien'"
+        },
+        {
+          "name": "remaining_work",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Noi dung can them thoi gian'"
+        },
+        {
+          "name": "reason",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Ly do xin gia han'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "submitted_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Sinh vien chu nhiem'"
+        },
+        {
+          "name": "submitted_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem nop'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_extension_requests_project_id_request_number": [
+          "project_id",
+          "request_number"
+        ],
+        "uq_project_extension_requests_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_project_extension_requests_submitted_at": [
+          "submitted_at"
+        ],
+        "ix_project_extension_requests_contract_id": [
+          "contract_id"
+        ],
+        "ix_project_extension_requests_submitted_by_user_id": [
+          "submitted_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_extension_requests_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_extension_requests_contract_id",
+          "columns": [
+            "contract_id"
+          ],
+          "parent_table": "project_contracts",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_extension_requests_submitted_by_user_id",
+          "columns": [
+            "submitted_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_extension_decisions": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_extension_request_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Don duoc xu ly'"
+        },
+        {
+          "name": "version_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'Phien ban ket qua'"
+        },
+        {
+          "name": "outcome",
+          "sql_definition": "VARCHAR(20) NOT NULL COMMENT 'approved hoac rejected'"
+        },
+        {
+          "name": "approved_due_on",
+          "sql_definition": "DATE NULL COMMENT 'Han duoc chap thuan'"
+        },
+        {
+          "name": "decided_on",
+          "sql_definition": "DATE NOT NULL COMMENT 'Ngay co ket qua'"
+        },
+        {
+          "name": "source_reference",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'So van ban hoac can cu'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "student_feedback",
+          "sql_definition": "TEXT NULL COMMENT 'Noi dung thong bao'"
+        },
+        {
+          "name": "recorded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo ghi nhan'"
+        },
+        {
+          "name": "recorded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem ghi nhan'"
+        },
+        {
+          "name": "published_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cong bo'"
+        },
+        {
+          "name": "published_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Can bo cong bo'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_extension_decisions_project_extension_req_0ef4679d": [
+          "project_extension_request_id",
+          "version_number"
+        ],
+        "uq_project_extension_decisions_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_project_extension_decisions_published_at": [
+          "published_at"
+        ],
+        "ix_project_extension_decisions_recorded_by_user_id": [
+          "recorded_by_user_id"
+        ],
+        "ix_project_extension_decisions_published_by_user_id": [
+          "published_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_extension_decisions_project_extension_request_id",
+          "columns": [
+            "project_extension_request_id"
+          ],
+          "parent_table": "project_extension_requests",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_extension_decisions_recorded_by_user_id",
+          "columns": [
+            "recorded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_extension_decisions_published_by_user_id",
+          "columns": [
+            "published_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_acceptance_requests": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai can nghiem thu'"
+        },
+        {
+          "name": "attempt_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'Lan nop ho so'"
+        },
+        {
+          "name": "contract_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Hop dong lam can cu'"
+        },
+        {
+          "name": "completion_summary",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Tom tat cac noi dung hoan thanh'"
+        },
+        {
+          "name": "products_summary",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Tom tat san pham giao nop'"
+        },
+        {
+          "name": "submitted_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Sinh vien nop ho so'"
+        },
+        {
+          "name": "submitted_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem nop'"
+        },
+        {
+          "name": "inspection_outcome",
+          "sql_definition": "VARCHAR(30) NULL COMMENT 'Ket luan kiem tra ho so'"
+        },
+        {
+          "name": "inspection_feedback",
+          "sql_definition": "TEXT NULL COMMENT 'Yeu cau bo sung neu co'"
+        },
+        {
+          "name": "inspected_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Can bo kiem tra'"
+        },
+        {
+          "name": "inspected_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem kiem tra'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_acceptance_requests_project_id_attempt_number": [
+          "project_id",
+          "attempt_number"
+        ]
+      },
+      "indexes": {
+        "ix_project_acceptance_requests_inspection_outcome_submitted_at": [
+          "inspection_outcome",
+          "submitted_at"
+        ],
+        "ix_project_acceptance_requests_contract_id": [
+          "contract_id"
+        ],
+        "ix_project_acceptance_requests_submitted_by_user_id": [
+          "submitted_by_user_id"
+        ],
+        "ix_project_acceptance_requests_inspected_by_user_id": [
+          "inspected_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_acceptance_requests_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_acceptance_requests_contract_id",
+          "columns": [
+            "contract_id"
+          ],
+          "parent_table": "project_contracts",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_acceptance_requests_submitted_by_user_id",
+          "columns": [
+            "submitted_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_acceptance_requests_inspected_by_user_id",
+          "columns": [
+            "inspected_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_acceptance_documents": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_acceptance_request_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Ho so nghiem thu'"
+        },
+        {
+          "name": "document_type",
+          "sql_definition": "VARCHAR(40) NOT NULL COMMENT 'acceptance_request, final_report, research_product, other_evidence'"
+        },
+        {
+          "name": "title",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten tai lieu hoac san pham'"
+        },
+        {
+          "name": "description",
+          "sql_definition": "TEXT NULL COMMENT 'Mo ta noi dung'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "uploaded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Nguoi tai len'"
+        },
+        {
+          "name": "uploaded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem ghi nhan'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_acceptance_documents_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_project_acceptance_documents_project_acceptance_r_663081d0": [
+          "project_acceptance_request_id",
+          "document_type"
+        ],
+        "ix_project_acceptance_documents_uploaded_by_user_id": [
+          "uploaded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_acceptance_documents_project_acceptance_request_id",
+          "columns": [
+            "project_acceptance_request_id"
+          ],
+          "parent_table": "project_acceptance_requests",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_acceptance_documents_uploaded_by_user_id",
+          "columns": [
+            "uploaded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_acceptance_schedule_events": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_acceptance_request_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Ho so du dieu kien'"
+        },
+        {
+          "name": "council_decision_link_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Lien ket quyet dinh thanh lap hoi dong'"
+        },
+        {
+          "name": "version_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'Phien ban lich'"
+        },
+        {
+          "name": "event_type",
+          "sql_definition": "VARCHAR(30) NOT NULL COMMENT 'scheduled, rescheduled, cancelled'"
+        },
+        {
+          "name": "scheduled_at",
+          "sql_definition": "DATETIME NULL COMMENT 'Ngay gio nghiem thu'"
+        },
+        {
+          "name": "location",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'Dia diem nghiem thu'"
+        },
+        {
+          "name": "reason",
+          "sql_definition": "TEXT NULL COMMENT 'Ly do dieu chinh'"
+        },
+        {
+          "name": "recorded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo ghi nhan'"
+        },
+        {
+          "name": "recorded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem ghi nhan'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_acceptance_schedule_events_project_accept_9cb2fd81": [
+          "project_acceptance_request_id",
+          "version_number"
+        ]
+      },
+      "indexes": {
+        "ix_project_acceptance_schedule_events_scheduled_at": [
+          "scheduled_at"
+        ],
+        "ix_project_acceptance_schedule_events_council_decision_link_id": [
+          "council_decision_link_id"
+        ],
+        "ix_project_acceptance_schedule_events_recorded_by_user_id": [
+          "recorded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_acceptance_schedule_events_project_accept_90c3dd43",
+          "columns": [
+            "project_acceptance_request_id"
+          ],
+          "parent_table": "project_acceptance_requests",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_acceptance_schedule_events_council_decision_link_id",
+          "columns": [
+            "council_decision_link_id"
+          ],
+          "parent_table": "project_decision_projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_acceptance_schedule_events_recorded_by_user_id",
+          "columns": [
+            "recorded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_acceptance_results": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_acceptance_request_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Ho so duoc danh gia'"
+        },
+        {
+          "name": "acceptance_schedule_event_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Su kien lich lam can cu'"
+        },
+        {
+          "name": "version_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'Phien ban ket qua'"
+        },
+        {
+          "name": "evaluated_on",
+          "sql_definition": "DATE NOT NULL COMMENT 'Ngay nghiem thu'"
+        },
+        {
+          "name": "result",
+          "sql_definition": "VARCHAR(20) NOT NULL COMMENT 'passed hoac failed'"
+        },
+        {
+          "name": "classification",
+          "sql_definition": "VARCHAR(30) NULL COMMENT 'Muc xep loai theo can cu hoi dong'"
+        },
+        {
+          "name": "average_score",
+          "sql_definition": "DECIMAL(5,2) NULL COMMENT 'Diem trung binh hoi dong xac lap'"
+        },
+        {
+          "name": "vote_count",
+          "sql_definition": "INT UNSIGNED NULL COMMENT 'So phieu trong bien ban'"
+        },
+        {
+          "name": "conclusion",
+          "sql_definition": "TEXT NOT NULL COMMENT 'Ket luan nghiem thu'"
+        },
+        {
+          "name": "feedback",
+          "sql_definition": "TEXT NULL COMMENT 'Nhan xet hoac kien nghi'"
+        },
+        {
+          "name": "source_reference",
+          "sql_definition": "VARCHAR(255) NULL COMMENT 'So bien ban hoac can cu'"
+        },
+        {
+          "name": "correction_reason",
+          "sql_definition": "TEXT NULL COMMENT 'Ly do hieu chinh'"
+        },
+        {
+          "name": "recorded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo ghi nhan'"
+        },
+        {
+          "name": "recorded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem ghi nhan'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_acceptance_results_project_acceptance_req_f194be3e": [
+          "project_acceptance_request_id",
+          "version_number"
+        ]
+      },
+      "indexes": {
+        "ix_project_acceptance_results_result_evaluated_on": [
+          "result",
+          "evaluated_on"
+        ],
+        "ix_project_acceptance_results_acceptance_schedule_event_id": [
+          "acceptance_schedule_event_id"
+        ],
+        "ix_project_acceptance_results_recorded_by_user_id": [
+          "recorded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_acceptance_results_project_acceptance_request_id",
+          "columns": [
+            "project_acceptance_request_id"
+          ],
+          "parent_table": "project_acceptance_requests",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_acceptance_results_acceptance_schedule_event_id",
+          "columns": [
+            "acceptance_schedule_event_id"
+          ],
+          "parent_table": "project_acceptance_schedule_events",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_acceptance_results_recorded_by_user_id",
+          "columns": [
+            "recorded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_acceptance_result_attachments": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_acceptance_result_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Phien ban ket qua nghiem thu'"
+        },
+        {
+          "name": "type",
+          "sql_definition": "VARCHAR(30) NOT NULL COMMENT 'bm18, bm19, bm20, other'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "uploaded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo tai len'"
+        },
+        {
+          "name": "upload_batch_id",
+          "sql_definition": "VARCHAR(36) NOT NULL COMMENT 'Ma luot tai'"
+        },
+        {
+          "name": "status",
+          "sql_definition": "VARCHAR(24) NOT NULL COMMENT 'pending_upload, active, pending_deletion'"
+        },
+        {
+          "name": "deletion_requested_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem yeu cau xoa'"
+        },
+        {
+          "name": "uploaded_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem ghi nhan tep'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_acceptance_result_attachments_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_project_acceptance_result_attachments_project_acc_900a0396": [
+          "project_acceptance_result_id",
+          "type"
+        ],
+        "ix_project_acceptance_result_attachments_upload_batch_id_id": [
+          "upload_batch_id",
+          "id"
+        ],
+        "ix_project_acceptance_result_attachments_status_id": [
+          "status",
+          "id"
+        ],
+        "ix_project_acceptance_result_attachments_deletion_re_390b9bb9": [
+          "deletion_requested_at",
+          "id"
+        ],
+        "ix_project_acceptance_result_attachments_uploaded_by_user_id": [
+          "uploaded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_acceptance_result_attachments_project_acc_e904c2f3",
+          "columns": [
+            "project_acceptance_result_id"
+          ],
+          "parent_table": "project_acceptance_results",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_acceptance_result_attachments_uploaded_by_user_id",
+          "columns": [
+            "uploaded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_acceptance_result_publications": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_acceptance_result_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Phien ban ket qua'"
+        },
+        {
+          "name": "published_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo cong bo'"
+        },
+        {
+          "name": "published_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem cong bo'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_project_acceptance_result_publications_project_ac_cec09997": [
+          "project_acceptance_result_id"
+        ]
+      },
+      "indexes": {
+        "ix_project_acceptance_result_publications_published_at": [
+          "published_at"
+        ],
+        "ix_project_acceptance_result_publications_published_by_user_id": [
+          "published_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_acceptance_result_publications_project_ac_1b646eef",
+          "columns": [
+            "project_acceptance_result_id"
+          ],
+          "parent_table": "project_acceptance_results",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..1",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_acceptance_result_publications_published_by_user_id",
+          "columns": [
+            "published_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "project_lifecycle_events": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "project_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'De tai'"
+        },
+        {
+          "name": "event_type",
+          "sql_definition": "VARCHAR(40) NOT NULL COMMENT 'Loai su kien vong doi'"
+        },
+        {
+          "name": "from_stage",
+          "sql_definition": "VARCHAR(40) NULL COMMENT 'Giai doan truoc'"
+        },
+        {
+          "name": "to_stage",
+          "sql_definition": "VARCHAR(40) NOT NULL COMMENT 'Giai doan sau'"
+        },
+        {
+          "name": "review_result_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Ket qua xet duyet lam can cu'"
+        },
+        {
+          "name": "inspection_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Ket luan kiem tra hoan thien'"
+        },
+        {
+          "name": "assignment_link_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Quyet dinh giao nhiem vu lien quan'"
+        },
+        {
+          "name": "extension_decision_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Ket qua gia han lien quan'"
+        },
+        {
+          "name": "acceptance_result_id",
+          "sql_definition": "BIGINT UNSIGNED NULL COMMENT 'Ket qua nghiem thu lien quan'"
+        },
+        {
+          "name": "changed_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Nguoi thuc hien'"
+        },
+        {
+          "name": "reason",
+          "sql_definition": "TEXT NULL COMMENT 'Ly do hoac can cu chuyen giai doan'"
+        },
+        {
+          "name": "occurred_at",
+          "sql_definition": "TIMESTAMP NOT NULL COMMENT 'Thoi diem su kien'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {},
+      "indexes": {
+        "ix_project_lifecycle_events_project_id_occurred_at": [
+          "project_id",
+          "occurred_at"
+        ],
+        "ix_project_lifecycle_events_project_id_to_stage": [
+          "project_id",
+          "to_stage"
+        ],
+        "ix_project_lifecycle_events_review_result_id": [
+          "review_result_id"
+        ],
+        "ix_project_lifecycle_events_inspection_id": [
+          "inspection_id"
+        ],
+        "ix_project_lifecycle_events_assignment_link_id": [
+          "assignment_link_id"
+        ],
+        "ix_project_lifecycle_events_extension_decision_id": [
+          "extension_decision_id"
+        ],
+        "ix_project_lifecycle_events_acceptance_result_id": [
+          "acceptance_result_id"
+        ],
+        "ix_project_lifecycle_events_changed_by_user_id": [
+          "changed_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_project_lifecycle_events_project_id",
+          "columns": [
+            "project_id"
+          ],
+          "parent_table": "projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_lifecycle_events_review_result_id",
+          "columns": [
+            "review_result_id"
+          ],
+          "parent_table": "project_review_results",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_lifecycle_events_inspection_id",
+          "columns": [
+            "inspection_id"
+          ],
+          "parent_table": "project_post_review_inspections",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_lifecycle_events_assignment_link_id",
+          "columns": [
+            "assignment_link_id"
+          ],
+          "parent_table": "project_decision_projects",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_lifecycle_events_extension_decision_id",
+          "columns": [
+            "extension_decision_id"
+          ],
+          "parent_table": "project_extension_decisions",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_lifecycle_events_acceptance_result_id",
+          "columns": [
+            "acceptance_result_id"
+          ],
+          "parent_table": "project_acceptance_results",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        },
+        {
+          "name": "fk_project_lifecycle_events_changed_by_user_id",
+          "columns": [
+            "changed_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    },
+    "reference_templates": {
+      "columns": [
+        {
+          "name": "id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ma dinh danh ban ghi'"
+        },
+        {
+          "name": "template_code",
+          "sql_definition": "VARCHAR(50) NOT NULL COMMENT 'Ma bieu mau'"
+        },
+        {
+          "name": "template_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten bieu mau'"
+        },
+        {
+          "name": "category",
+          "sql_definition": "VARCHAR(40) NOT NULL COMMENT 'Nhom nghiep vu'"
+        },
+        {
+          "name": "description",
+          "sql_definition": "TEXT NULL COMMENT 'Huong dan su dung'"
+        },
+        {
+          "name": "version_number",
+          "sql_definition": "INT UNSIGNED NOT NULL COMMENT 'Phien ban mau'"
+        },
+        {
+          "name": "original_name",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Ten tep goc'"
+        },
+        {
+          "name": "stored_path",
+          "sql_definition": "VARCHAR(255) NOT NULL COMMENT 'Duong dan tep rieng tu do server tao'"
+        },
+        {
+          "name": "mime_type",
+          "sql_definition": "VARCHAR(100) NOT NULL COMMENT 'Kieu MIME cua tep'"
+        },
+        {
+          "name": "size_bytes",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Dung luong tep tinh theo byte'"
+        },
+        {
+          "name": "uploaded_by_user_id",
+          "sql_definition": "BIGINT UNSIGNED NOT NULL COMMENT 'Can bo tai len'"
+        },
+        {
+          "name": "published_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cong bo'"
+        },
+        {
+          "name": "retired_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem ngung su dung'"
+        },
+        {
+          "name": "created_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem tao ban ghi'"
+        },
+        {
+          "name": "updated_at",
+          "sql_definition": "TIMESTAMP NULL COMMENT 'Thoi diem cap nhat ban ghi'"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": {
+        "uq_reference_templates_template_code_version_number": [
+          "template_code",
+          "version_number"
+        ],
+        "uq_reference_templates_stored_path": [
+          "stored_path"
+        ]
+      },
+      "indexes": {
+        "ix_reference_templates_category_published_at": [
+          "category",
+          "published_at"
+        ],
+        "ix_reference_templates_uploaded_by_user_id": [
+          "uploaded_by_user_id"
+        ]
+      },
+      "references": [
+        {
+          "name": "fk_reference_templates_uploaded_by_user_id",
+          "columns": [
+            "uploaded_by_user_id"
+          ],
+          "parent_table": "users",
+          "parent_columns": [
+            "id"
+          ],
+          "children_per_parent": "0..*",
+          "on_delete_sql": "RESTRICT",
+          "on_update_sql": "RESTRICT"
+        }
+      ]
+    }
+  }
+}
