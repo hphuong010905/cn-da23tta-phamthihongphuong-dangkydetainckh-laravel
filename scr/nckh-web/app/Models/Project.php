@@ -16,6 +16,7 @@ class Project extends Model
 {
     public function scopeUnfinished(Builder $query): Builder
     {
+        $query->whereNull('closed_at');
         $finishedStatuses = ProjectStatus::finishedValues();
 
         return $finishedStatuses === [] ? $query : $query->whereNotIn('status', $finishedStatuses);
@@ -28,6 +29,10 @@ class Project extends Model
             'supervisor_lecturer_id' => 'integer',
             'status' => ProjectStatus::class,
             'submitted_at' => 'datetime',
+            'execution_started_on' => 'date',
+            'original_due_on' => 'date',
+            'current_due_on' => 'date',
+            'closed_at' => 'datetime',
         ];
     }
 
@@ -89,5 +94,35 @@ class Project extends Model
     public function postReviewRequests(): HasMany
     {
         return $this->hasMany(ProjectPostReviewRequest::class);
+    }
+
+    public function assignmentLinks(): HasMany
+    {
+        return $this->hasMany(ProjectDecisionProject::class);
+    }
+
+    public function contracts(): HasMany
+    {
+        return $this->hasMany(ProjectContract::class);
+    }
+
+    public function lifecycleEvents(): HasMany
+    {
+        return $this->hasMany(ProjectLifecycleEvent::class);
+    }
+
+    public function progressPeriods(): HasMany
+    {
+        return $this->hasMany(ProgressReportPeriod::class);
+    }
+
+    public function extensionRequests(): HasMany
+    {
+        return $this->hasMany(ProjectExtensionRequest::class);
+    }
+
+    public function acceptanceRequests(): HasMany
+    {
+        return $this->hasMany(ProjectAcceptanceRequest::class);
     }
 }

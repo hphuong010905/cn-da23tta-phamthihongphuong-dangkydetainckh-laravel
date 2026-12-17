@@ -5,7 +5,7 @@
 @section('content')
     @php
         $tabs = ['overview', 'review', 'history'];
-        $reviewForms = ['schedule-create', 'schedule-reschedule', 'schedule-cancel', 'result-create', 'result-correct', 'result-publish', 'result-attachments', 'post-review'];
+        $reviewForms = ['schedule-create', 'schedule-reschedule', 'schedule-cancel', 'result-create', 'result-edit', 'result-publish', 'result-attachments', 'post-review'];
         $oldForm = old('ui_form');
         $requestedForm = request()->query('form');
         $openForm = in_array($requestedForm, [...$reviewForms, 'supplementation'], true) ? $requestedForm : null;
@@ -26,6 +26,7 @@
 
     <div class="mx-auto max-w-6xl space-y-5">
         <a href="{{ route('school-staff.projects.index') }}" class="inline-flex text-sm font-semibold text-blue-700 hover:underline">← Danh sách hồ sơ</a>
+        <a href="{{ route('execution.show', $project) }}" class="ml-4 inline-block text-sm font-semibold text-blue-700 hover:underline">Văn bản và thực hiện</a>
 
         <header class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -40,7 +41,7 @@
                 <div class="min-w-0"><dt class="text-xs font-semibold text-slate-500">Chủ nhiệm</dt><dd class="mt-1 break-words font-medium text-slate-800">{{ $project->principalStudent->name }}</dd></div>
                 <div class="min-w-0"><dt class="text-xs font-semibold text-slate-500">Giảng viên hướng dẫn</dt><dd class="mt-1 break-words font-medium text-slate-800">{{ $project->supervisorLecturer->name }}</dd></div>
                 <div class="min-w-0"><dt class="text-xs font-semibold text-slate-500">Lịch thẩm định</dt><dd class="mt-1 break-words text-slate-800">{{ $activeSchedule ? 'Đang có lịch · '.$activeSchedule->scheduled_at->format('d/m/Y H:i') : ($latestSchedule ? 'Lịch đã hủy' : 'Chưa có lịch') }}</dd></div>
-                <div class="min-w-0"><dt class="text-xs font-semibold text-slate-500">Kết quả hội đồng</dt><dd class="mt-1 break-words text-slate-800">{{ $latestResult ? ($latestResult->publication ? $latestResult->outcome->label().' · đã công bố' : ($latestPublishedResult ? 'Có hiệu chỉnh chưa công bố' : 'Chưa công bố')) : 'Chưa ghi nhận' }}</dd></div>
+                <div class="min-w-0"><dt class="text-xs font-semibold text-slate-500">Kết quả hội đồng</dt><dd class="mt-1 break-words text-slate-800">{{ $latestResult ? ($latestResult->publication ? $latestResult->outcome->label().' · đã công bố' : ($latestResult->isEditableDraft() ? 'Chưa công bố' : 'Bản lưu cũ · Chỉ xem')) : 'Chưa ghi nhận' }}</dd></div>
             </dl>
         </header>
 

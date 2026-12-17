@@ -13,7 +13,7 @@ Hệ thống phục vụ đăng ký, theo dõi và lưu vết hồ sơ NCKH sinh
 | Lưu văn bản quyết định/hợp đồng đã có, tra cứu của giảng viên, tiến độ, gia hạn và nghiệm thu | Phạm vi dự kiến. Các điều kiện còn mở được ghi ở [tài liệu quyết định nghiệp vụ](05_QUYET_DINH_DU_LIEU_CHUA_CHOT_v0.2.md). |
 | Tài chính, soạn/ký hợp đồng, tự ban hành quyết định, tự xét duyệt hội đồng, SSO, email/SMS nghiệp vụ | Ngoài phạm vi. |
 
-BE-05 chỉ lưu metadata cơ bản, tệp private, liên kết đề tài, tra cứu/tải/công bố theo quyền và lịch sử phù hợp của **văn bản đã ban hành hoặc đã ký**. Không quản lý kinh phí, tạm ứng, giải ngân, thanh toán, quyết toán hoặc thanh lý tài chính. Hợp đồng mặc định nội bộ. Một kết quả `passed` không tự tạo quyết định hoặc hợp đồng. `school_staff` hợp lệ cùng dùng tập hồ sơ, không áp dụng ranh giới khoa trong source hiện tại.
+BE-05 quản lý thông tin và tệp private của **quyết định đã ban hành, hợp đồng đã ký**, liên kết đề tài, công bố và tải theo quyền. Ngày 17/12/2026, phạm vi được chốt lại: thay thế, thu hồi và đính chính văn bản đã công bố nằm ngoài đồ án. Quản lý tài chính cũng nằm ngoài phạm vi. Một kết quả `passed` không tự tạo quyết định hoặc hợp đồng. `school_staff` hợp lệ cùng dùng tập hồ sơ, không áp dụng ranh giới khoa trong source hiện tại.
 
 ## 2. Quy tắc thiết kế và giới hạn xác nhận
 
@@ -23,7 +23,7 @@ BE-05 chỉ lưu metadata cơ bản, tệp private, liên kết đề tài, tra 
 - `[TK]` BE-03B phân biệt `submitted`, `supplementation_requested`, `received`; BE-04A lưu sự kiện lập/đổi/hủy lịch; BE-04B lưu kết quả `passed`/`failed` tách bước công bố. Đây là dữ liệu/transition source đã có, **không phải toàn bộ workflow chính thức**.
 - `[KS][TK]` BE-04C áp dụng bộ quy tắc [BR-04C-01–10](05_QUYET_DINH_DU_LIEU_CHUA_CHOT_v0.2.md#quy-tắc-be-04c-đã-chốt). Chỉ chuyển sang thực hiện khi có quyết định giao nhiệm vụ và hợp đồng đã ký. BE-04C không thực hiện chuyển trạng thái này.
 - `[CXN]` Quy chế và mẫu đang dùng, thẩm quyền ký, thời điểm chuyển hồ sơ lên Phòng KHCN, thời hạn báo cáo/gia hạn/nghiệm thu và phạm vi công bố văn bản cần xác minh. Biểu mẫu tham khảo chưa đủ căn cứ để quy định validation bắt buộc.
-- `[CXN]` Phạm vi BE-05 ở mức chỉ lưu văn bản có đáp ứng đề cương hay không cần GVHD xác nhận. Chưa có căn cứ cho cardinality quyết định–đề tài hoặc quyền sinh viên tải hợp đồng.
+- `[CXN]` Phạm vi BE-05 ở mức chỉ lưu văn bản có đáp ứng đề cương hay không cần GVHD xác nhận. Thiết kế đã chốt một quyết định có thể liên kết nhiều đề tài. Chủ nhiệm và GVHD đúng đề tài được tải hợp đồng đã công bố.
 
 ## 3. Yêu cầu chức năng
 
@@ -40,23 +40,23 @@ BE-05 chỉ lưu metadata cơ bản, tệp private, liên kết đề tài, tra 
 | FR-07 | Xem danh sách, chi tiết và tệp của hồ sơ do mình làm chủ nhiệm. | student | Có | Không xem/tải hồ sơ sinh viên khác. `[TK]` |
 | FR-08 | Cán bộ tìm kiếm, lọc, xem hồ sơ cần xử lý. | school_staff | Có ở mức giao diện/source hiện tại | Tập hồ sơ dùng chung cho staff hợp lệ; tiêu chí lọc nâng cao cần kiểm tra từng màn hình. `[TK]` |
 | FR-09 | Cán bộ tiếp nhận hoặc yêu cầu bổ sung hồ sơ trước tiếp nhận, có lý do và lịch sử. | school_staff | Có | Chỉ transition BE-03B được phép; thao tác lặp/sai trạng thái bị chặn. `[TK]` |
-| FR-10 | Cán bộ ghi nhận kết quả hội đồng có nguồn tham chiếu; **công bố là thao tác riêng**, không tự chuyển trạng thái hay tạo quyết định. | school_staff | Có (BE-04B) | `passed`/`failed`, version và quyền ghi/công bố; sinh viên chỉ thấy kết quả đã công bố. Thông báo phát khi công bố, không phải khi ghi nội bộ. `[TK]` |
+| FR-10 | Cán bộ ghi nhận kết quả chính thức có nguồn tham chiếu và chỉnh sửa trên cùng bản ghi khi chưa công bố. Công bố là thao tác riêng, có xác nhận trước khi khóa kết quả. | school_staff | Có (BE-04B) | `passed`/`failed`; chủ nhiệm nhận thông báo và xem sau công bố. Backend chặn sửa, xóa và ghi bản thay thế cho cùng lần xét duyệt đã công bố. Giữ phiên bản lịch sử và xử lý sai sót sau công bố ngoài hệ thống. `[TK]` |
 | FR-11 | Sinh viên bổ sung hồ sơ theo yêu cầu. Source hiện áp dụng cho yêu cầu BE-03B trước tiếp nhận; hoàn thiện sau hội đồng được tách ở FR-18/19. | student | Một phần | Chỉ chủ nhiệm, đúng yêu cầu còn hiệu lực, tệp mới không ghi đè. `[TK][CXN]` |
 | FR-12 | Thông báo trong ứng dụng và hiển thị thông tin đã được phép công bố, đúng tài khoản nhận. | hệ thống, người nhận | Có cho sự kiện hiện tại; sự kiện mới chưa có | Không tiết lộ ghi chú/tệp nội bộ, không gửi trùng khi thao tác thất bại; mở liên kết phải kiểm tra quyền. `[TK]` |
-| FR-13 | Cán bộ quản lý biểu mẫu tham khảo; sinh viên xem/tải. | school_staff, student | Chưa | Chỉ công bố mẫu đã được xác minh, ghi rõ nguồn/phiên bản. `[KS][CXN]` |
+| FR-13 | Cán bộ thêm, sửa thông tin, tải tệp phiên bản mới, công bố, ngừng công bố, xóa logic và tra cứu lịch sử biểu mẫu tham khảo. | school_staff quản lý, người dùng xem/tải công khai | Có (BR-XN-18) | Mỗi mã có tối đa một phiên bản đang công bố. Chỉ bản đó được xem và tải tại `/bieu-mau`. Ngừng công bố và xóa logic giữ bản ghi, tệp private và lịch sử. `[KS][TK]` |
 | FR-14 | Giảng viên tra cứu đề tài mình được phân công hướng dẫn. | lecturer | Chưa (mới có trang khu vực role) | Chỉ lecturer verified+approved; query theo `supervisor_lecturer_id`; không có quyền xét duyệt. `[TK]` |
 | FR-15 | Lưu và hiển thị lịch sử xử lý hồ sơ có người/thời điểm. | school_staff; student phần được phép | Một phần | Source có lịch sử trạng thái, lịch thẩm định, kết quả; sự kiện module mới cần audit riêng. `[TK]` |
 | FR-16 | Thống kê hồ sơ theo trạng thái và kỳ. | school_staff | Chưa | Đếm đúng phạm vi và không trùng; kỳ/định nghĩa chỉ tiêu cần chốt. `[TK][CXN]` |
 | FR-17 | Lưu metadata và tệp private của biên bản xét duyệt đã có, liên kết với kết quả và cho cán bộ tra cứu. | school_staff | Có (BE-04C) | Quyền sinh viên/giảng viên xem biên bản vẫn cần xác minh. `[TK][CXN]` |
-| FR-18 | Lập và công bố yêu cầu hoàn thiện dựa trên kết quả Đạt hiện hành và biên bản, ghi hạn nếu có. Khi kết quả được hiệu chỉnh, dừng yêu cầu cũ và giữ lịch sử. Với kết quả Đạt không cần hoàn thiện, lưu căn cứ, người và thời điểm xác nhận. | school_staff | Có (BE-04C) | Bản thay thế giữ nguyên vòng và số lượt đã dùng. Xác nhận không cần hoàn thiện thuộc phiên bản công bố. `[KS][TK]` |
+| FR-18 | Lập và công bố yêu cầu hoàn thiện dựa trên kết quả Đạt hiện hành và biên bản, ghi hạn nếu có. Đối với lịch sử có nhiều bản đã công bố, dùng căn cứ công bố hiện hành và giữ yêu cầu cũ để truy vết. Với kết quả Đạt không cần hoàn thiện, lưu căn cứ, người và thời điểm xác nhận. | school_staff | Có (BE-04C) | Bản yêu cầu thay thế hợp lệ dựa trên căn cứ công bố đã có trong lịch sử, giữ nguyên vòng và số lượt đã dùng. Xác nhận không cần hoàn thiện thuộc phiên bản công bố. `[KS][TK]` |
 | FR-19 | Chủ nhiệm nộp bản thuyết minh và bản khai theo phiên bản. Cán bộ đối chiếu bản khai với tệp, ghi kết quả và lý do khi chưa đáp ứng. | student, school_staff | Có (BE-04C, migration hoàn thiện Pending) | Tối đa ba lượt thành công trong cùng vòng. Khóa nộp khi hết hạn hoặc hết lượt. Chỉ trả để nộp lại khi còn hạn và còn lượt. Bản khai không khớp tệp không được xác nhận đạt. Giữ hồ sơ và kết quả kiểm tra để xử lý tiếp, không tự hủy đề tài. `[KS][TK]` |
-| FR-20 | Ghi nhận metadata và tệp private của **quyết định đã ban hành**, liên kết đề tài, người nhập/thời điểm. | school_staff | Chưa (BE-05) | Số/ký hiệu, ngày, loại/trích yếu; không tự ban hành, duyệt, ký hoặc suy từ `passed`. Cardinality chờ xác minh. `[CXN]` |
-| FR-21 | Ghi nhận metadata và tệp private của **hợp đồng đã ký**, liên kết đề tài. | school_staff | Chưa (BE-05) | Số/ký hiệu, ngày ký, tên/loại; không xử lý ký kết hay dữ liệu tài chính; mặc định nội bộ. `[CXN]` |
-| FR-22 | Tra cứu, tải/công bố văn bản BE-05 theo quyền, giữ lịch sử khi sửa nhập sai/thay tệp. | school_staff; student nếu được phép | Chưa (BE-05) | Tệp private, không public URL; quyền xem khác quyền ghi/công bố; hợp đồng không tự mở cho sinh viên. `[CXN]` |
+| FR-20 | Ghi nhận quyết định **đã ban hành** và lưu tệp private. Một quyết định liên kết được nhiều đề tài; cán bộ có thể chỉnh sửa thông tin nội bộ trước khi văn bản bị khóa. | school_staff | Có (BE-05) | Công bố theo đề tài sau xác nhận. Lần công bố đầu khóa nội dung chung và thông tin trên mọi liên kết. Các đề tài đã liên kết hợp lệ vẫn có thể được công bố riêng. `[KS][TK]` |
+| FR-21 | Ghi nhận và chỉnh sửa thông tin của **hợp đồng đã ký** khi văn bản còn nội bộ và chưa dùng làm căn cứ thực hiện. | school_staff | Có (BE-05) | Công bố có xác nhận và khóa văn bản. Tệp private gắn với đúng liên kết quyết định giao nhiệm vụ. `[KS][TK]` |
+| FR-22 | Tra cứu, công bố và tải quyết định, hợp đồng theo quyền. Bảo toàn lịch sử đã lưu. | school_staff; chủ nhiệm và GVHD đúng đề tài sau công bố | Có (BE-05) | Văn bản đã công bố hoặc đã dùng làm căn cứ thực hiện chỉ được xem theo quyền. Chặn sửa, xóa và tạo bản thay thế sau công bố. `[KS][TK]` |
 | FR-23 | Chủ nhiệm gửi báo cáo tiến độ theo đợt; cán bộ nhận/tra cứu và tổng hợp cơ bản. | student, school_staff | Chưa (BE-06) | Không thu thập chi phí để quản lý tài chính; đợt, hạn và mẫu cần xác minh. `[CXN]` |
 | FR-24 | Chủ nhiệm gửi đề nghị gia hạn/minh chứng; cán bộ ghi nhận kết quả xử lý và hạn mới khi có văn bản/căn cứ. | student, school_staff | Chưa (BE-07) | Không tự phê duyệt, không hard-code số lần/tháng khi ngoại lệ chưa rõ. `[CXN]` |
 | FR-25 | Chủ nhiệm nộp báo cáo tổng kết, sản phẩm và đề nghị nghiệm thu. | student | Chưa (BE-08) | Tệp private, quan hệ/phiên bản cần thiết kế riêng; mẫu và điều kiện nộp cần xác minh. `[CXN]` |
-| FR-26 | Cán bộ ghi nhận lịch, biên bản, kết quả/xếp loại nghiệm thu từ nguồn có thẩm quyền. | school_staff | Chưa (BE-08) | Không tự chấm điểm hội đồng; nghiệm thu cuối kỳ khác xét duyệt đầu kỳ. `[CXN]` |
+| FR-26 | Cán bộ ghi nhận lịch, căn cứ và kết quả nghiệm thu do Hội đồng xác lập. Cho chỉnh sửa trên bản chưa công bố và yêu cầu xác nhận trước khi công bố. | school_staff | Có (BE-08) | Khóa bản công bố, chặn bản thay thế cho cùng lượt. Kết quả Đạt đi tiếp sang hoàn thiện. Nghiệm thu lại cần căn cứ có thẩm quyền và tạo lượt mới. `[KS][TK]` |
 
 ## 4. Đối chiếu mã phụ lục và Use Case
 
@@ -68,6 +68,8 @@ BE-05 chỉ lưu metadata cơ bản, tệp private, liên kết đề tài, tra 
 | FR-ADD-08/09 | FR-23/24 | UC-16/17 | BE-06/07. |
 | FR-ADD-10/11 | FR-25/26 | UC-18 | BE-08. |
 | FR-ADD-12 | FR-12 | UC-07 và UC mới khi triển khai | Mở rộng loại thông báo, không tạo FR mới. |
+
+**Điều chỉnh phạm vi ngày 17/12/2026.** FR-10 và FR-26 áp dụng quy tắc khóa sau công bố. Mọi phiên bản kết quả đã phát sinh tiếp tục được lưu để tra cứu theo quyền.
 
 Truy vết FR cũ: FR-01→UC-01; FR-02→mọi UC có kiểm tra quyền; FR-03→UC-09; FR-04/05/06→UC-02 (FR-06 còn UC-05); FR-07→UC-03/07; FR-08→UC-04/12; FR-09→UC-04; FR-10→UC-06; FR-11→UC-05; FR-12→UC-07; FR-13→UC-08; FR-14→UC-10; FR-15→UC-04/05/06 và các UC mới có audit; FR-16→UC-11.
 

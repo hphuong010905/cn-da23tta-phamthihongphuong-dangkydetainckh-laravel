@@ -8,7 +8,7 @@
             <h2 class="font-semibold text-white">Liên kết nhanh</h2>
             <div class="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-blue-100">
                 <a href="{{ route('public.home') }}" class="hover:text-white hover:underline">Trang chủ</a>
-                <a href="{{ route('public.home').'#bieu-mau' }}" class="hover:text-white hover:underline">Biểu mẫu</a>
+                <a href="{{ route('templates.index') }}" class="hover:text-white hover:underline">Biểu mẫu</a>
                 @guest
                     <a href="{{ route('login') }}" class="hover:text-white hover:underline">Đăng nhập</a>
                     <a href="{{ route('register.student') }}" class="hover:text-white hover:underline">Đăng ký sinh viên</a>

@@ -33,12 +33,12 @@ class PublishProjectReviewResult
                     $this->reject('Chỉ có thể công bố kết quả cho hồ sơ đã tiếp nhận.');
                 }
 
-                $latest = $locked->reviewResults()->orderByDesc('version_number')->first();
+                $latest = $locked->reviewResults()->with('publication')->latest('version_number')->first();
                 if (! $latest || $expectedVersion !== $latest->version_number || $result->getKey() !== $latest->getKey()) {
                     $this->reject('Kết quả đã thay đổi sau khi bạn mở trang. Vui lòng tải lại trang.');
                 }
-                if ($latest->publication()->exists()) {
-                    $this->reject('Kết quả này đã được công bố. Vui lòng tải lại trang.');
+                if (! $latest->isEditableDraft() || $locked->reviewResults()->whereHas('publication')->exists()) {
+                    $this->reject('Kết quả đã bị khóa hoặc chỉ được lưu trong lịch sử.');
                 }
                 if (Schema::hasTable('project_review_result_attachments')
                     && ProjectReviewResultAttachment::query()

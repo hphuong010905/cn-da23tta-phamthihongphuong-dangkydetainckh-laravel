@@ -10,6 +10,7 @@ use App\Models\ProjectReviewResult;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -39,8 +40,9 @@ class RecordReviewMinute
 
                 foreach ($results as $result) {
                     $project = $projects->get($result->project_id);
-                    if (! $project || $project->status !== ProjectStatus::Received
-                        || $project->reviewResults()->orderByDesc('version_number')->value('id') !== $result->getKey()) {
+                    if (! $project || ! Gate::forUser($staff)->allows('managePostReview', $project)
+                        || $project->status !== ProjectStatus::Received
+                        || ! $project->reviewResults()->currentForMinutes()->whereKey($result->getKey())->exists()) {
                         $this->reject('Chỉ liên kết kết quả hiện hành của hồ sơ đã tiếp nhận.');
                     }
                 }

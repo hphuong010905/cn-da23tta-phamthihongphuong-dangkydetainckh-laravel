@@ -16,7 +16,7 @@ Ngày lập: 09/12/2026. Nguồn: quyết định người dùng trong trao đ�
 | 01 | Hội đồng Đạt, không cần chỉnh sửa: cán bộ xác nhận không cần hoàn thiện, lưu căn cứ và lịch sử. |
 | 02 | Quá hạn: khóa chức năng nộp bản hoàn thiện ở backend. |
 | 03 | Tối đa 3 lượt nộp thành công trong cùng một vòng hoàn thiện, không phải giới hạn tùy chọn mỗi yêu cầu. |
-| 04 | Kết quả hội đồng hiệu chỉnh sau công bố yêu cầu: dừng xử lý theo căn cứ cũ, xác lập yêu cầu phù hợp, giữ lịch sử. |
+| 04 | Cập nhật 17/12/2026. Cán bộ được chỉnh sửa kết quả xét duyệt và nghiệm thu trước công bố. Việc công bố có xác nhận và khóa kết quả. Sau công bố chỉ xem và xử lý các bước tiếp theo; giữ lịch sử, xử lý sai sót ngoài hệ thống. |
 | 05 | Bắt buộc có quyết định giao nhiệm vụ và hợp đồng đã ký trước khi cán bộ cho phép thực hiện. |
 | 06 | Chủ nhiệm và GVHD đúng đề tài được tải cả quyết định lẫn hợp đồng của đề tài theo quyền công bố; không công khai tệp private. |
 | 07 | Chủ nhiệm lập kế hoạch/mốc, GVHD xác nhận. |
@@ -30,10 +30,14 @@ Ngày lập: 09/12/2026. Nguồn: quyết định người dùng trong trao đ�
 | 15 | Nghiệm thu Không đạt: giữ chưa kết thúc; cán bộ ghi nhận hướng xử lý có thẩm quyền (nghiệm thu lại hoặc đóng). |
 | 16 | Hủy/dừng: cán bộ ghi căn cứ, lý do và đóng, giữ lịch sử. |
 | 17 | Thành viên nhóm xem thêm mốc, tiến độ và kết quả công bố; không nộp hoặc sửa hồ sơ, không mặc nhiên có quyền tải nội bộ. |
-| 18 | Cán bộ tải, công bố, thay thế và giữ phiên bản biểu mẫu. |
+| 18 | Cán bộ quản lý metadata, công bố, ngừng công bố và xóa logic biểu mẫu. Tệp cập nhật tạo phiên bản mới, giữ lịch sử. Công khai duy nhất phiên bản đang công bố. |
 | 19 | Admin khóa/mở tài khoản, giữ dữ liệu nghiệp vụ; kiểm tra cơ chế hiện có trước khi bổ sung trường. |
 
 Các nguyên tắc đã thống nhất khác: một sinh viên chỉ chủ nhiệm một đề tài chưa kết thúc tại một thời điểm; có thể tham gia nhiều đề tài với vai trò thành viên. Không ghi kết quả thẩm định lần đầu trước thời điểm lịch hiện hành; BM8/BM9/chứng cứ nội bộ private; BM11/BM15 là dữ liệu tổng hợp đầu ra. Không bỏ phiếu/chấm điểm hội đồng trực tuyến, ký số, ban hành văn bản pháp lý trên hệ thống, tài chính/giải ngân/quyết toán. Giữ lịch sử, kiểm tra cùng đề tài và quyền từng thao tác, dùng transaction khi tạo phiên bản, kiểm soát vòng lặp tự tham chiếu.
+
+### Thay đổi phạm vi ngày 17/12/2026
+
+Quyết định này thay thế BR-XN-04 trước đây và các mô tả cho phép công bố bản hiệu chỉnh trong từ điển gốc hoặc checkpoint cũ. Bảng, cột phiên bản, kết quả đã ghi và tệp lịch sử tiếp tục được bảo toàn. Bản cũ chưa công bố chỉ để tra cứu nội bộ và không làm đổi căn cứ đã công bố. Thay thế yêu cầu hoàn thiện đủ căn cứ vẫn dùng cùng vòng và giữ các lượt đã nộp. Nghiệm thu lại theo văn bản thẩm quyền là một lượt mới với kết quả riêng.
 
 ## 3. Đính chính BE-04C so với từ điển gốc
 
@@ -57,6 +61,14 @@ Các nguyên tắc đã thống nhất khác: một sinh viên chỉ chủ nhi�
 PDM V2 xác định bốn bảng trọng tâm: `project_decisions` (văn bản đã ban hành), `project_decision_projects` (liên kết N:N văn bản–đề tài, UNIQUE cặp, thuyết minh được duyệt, ngày và công bố), `project_contracts` (hợp đồng đã ký, FK đề tài và assignment_link_id), `project_lifecycle_events` (lịch sử chuyển giai đoạn); bảng `projects` cần đối chiếu trường vòng đời. Căn cứ xét duyệt/hoàn thiện lấy từ BE-04B/C hiện hành. Chi tiết cột và FK đọc JSON/DDL/từ điển, không tự dựng lại từ tên bảng.
 
 Đã chốt: cán bộ quản lý ghi nhận văn bản chính thức, không ban hành/ký online; có cả quyết định giao nhiệm vụ lẫn hợp đồng đã ký mới cho phép thực hiện; chủ nhiệm và GVHD đúng đề tài được tải cả hai; cán bộ xác nhận bắt đầu, không tự động chuyển khi upload. V2 hỗ trợ một quyết định cho nhiều đề tài. Chưa chốt: số hợp đồng hiệu lực tại một thời điểm, điều kiện công bố từng loại, hiệu lực/thay thế văn bản trong từng trường hợp, xử lý quyết định nhiều đề tài khi chỉ một đề tài thay đổi, cách truy vết đúng phiên bản thuyết minh và căn cứ miễn hoàn thiện, giá trị enum và ngày bắt đầu/hạn khi văn bản không khớp. Rà soát source + tài liệu quy chế/biểu mẫu trong repo, trình phương án và chỉ hỏi điểm chưa xác nhận thực sự ảnh hưởng thiết kế.
+
+### Điều chỉnh BE-05 ngày 17/12/2026
+
+BR-XN-05 và BR-XN-06 giữ điều kiện xác nhận thực hiện và quyền công bố. Cán bộ chỉnh sửa thông tin văn bản nội bộ trước khi công bố hoặc sử dụng làm căn cứ. Lần công bố đầu khóa toàn bộ nội dung quyết định nhiều đề tài, vẫn cho công bố riêng các đề tài đã liên kết hợp lệ. Hợp đồng khóa khi công bố. Thay thế, thu hồi và đính chính văn bản đã công bố nằm ngoài phạm vi. Các cột tự tham chiếu và bản ghi lịch sử vẫn được bảo toàn.
+
+### Điều chỉnh BR-XN-18 ngày 17/12/2026
+
+Biểu mẫu tham khảo được cập nhật sau công bố. Dùng `retired_at` và `retired_by_user_id` hiện có để ngừng công bố phiên bản hoặc lưu trữ toàn nhóm khi xóa. Cả hai thao tác giữ dữ liệu và tệp private. Cán bộ tải lại tệp thành phiên bản mới nếu cần công bố sau khi ngừng. Thay đổi này không áp dụng cho quyết định, hợp đồng hay kết quả đã khóa.
 
 ## 6. Đầu ra đối chiếu cần Codex lập
 

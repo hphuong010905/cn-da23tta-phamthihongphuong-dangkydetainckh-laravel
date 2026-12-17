@@ -8,6 +8,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -18,6 +19,21 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public function isLocked(): bool
+    {
+        return $this->is_active === false;
+    }
+
+    public function accountStatusStamp(): ?string
+    {
+        return $this->getRawOriginal('account_status_changed_at');
+    }
+
+    public function accountStatusChangedBy(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'account_status_changed_by_user_id');
+    }
 
     public function principalProjects(): HasMany
     {
@@ -39,6 +55,8 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'approved_at' => 'datetime',
+            'is_active' => 'boolean',
+            'account_status_changed_at' => 'datetime',
             'role' => UserRole::class,
             'password' => 'hashed',
         ];

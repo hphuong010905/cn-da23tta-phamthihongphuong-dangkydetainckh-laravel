@@ -10,7 +10,7 @@
                         <span class="font-medium text-slate-700">{{ $attachment->type->label() }}:</span>
                         <a href="{{ route('school-staff.projects.review-results.attachments.download', [$project, $result, $attachment]) }}" class="min-h-11 rounded text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-900">{{ $attachment->original_name }}</a>
                         <p class="mt-1 text-xs text-slate-600">{{ number_format($attachment->size_bytes / 1024, 1) }} KiB · {{ $attachment->uploadedBy->name }} · <time datetime="{{ $attachment->uploaded_at->toIso8601String() }}">{{ $attachment->uploaded_at->format('d/m/Y H:i') }}</time></p>
-                        @if ($latestResult?->getKey() === $result->getKey() && ! $result->publication)
+                        @if ($canEditResult && $latestResult?->is($result))
                             <form method="POST" action="{{ route('school-staff.projects.review-results.attachments.destroy', [$project, $result, $attachment]) }}" class="mt-1">
                                 @csrf
                                 @method('DELETE')

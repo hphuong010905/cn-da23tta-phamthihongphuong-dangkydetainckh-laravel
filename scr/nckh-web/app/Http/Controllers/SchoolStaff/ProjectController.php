@@ -64,9 +64,11 @@ class ProjectController extends Controller
         Gate::authorize('view', $record);
 
         $latestSchedule = $record->reviewScheduleEvents->last();
-        $latestResult = $record->reviewResults->last();
-        $resultScheduleBlock = $latestResult === null ? $scheduleEligibility->blockingReason($latestSchedule) : null;
         $latestPublishedResult = $record->reviewResults->filter(fn ($result) => $result->publication !== null)->last();
+        $latestResult = $latestPublishedResult ?? $record->reviewResults->last();
+        $canEditResult = $latestPublishedResult === null && $latestResult?->isEditableDraft()
+            && $record->status === ProjectStatus::Received;
+        $resultScheduleBlock = $latestResult === null ? $scheduleEligibility->blockingReason($latestSchedule) : null;
         $resultAttachmentsReady = Schema::hasTable('project_review_result_attachments');
         if ($resultAttachmentsReady) {
             $record->reviewResults->load('attachments.uploadedBy:id,name');
@@ -145,7 +147,7 @@ class ProjectController extends Controller
             'pendingAttachmentCount' => $pendingAttachmentCount,
             'activeSchedule' => $latestSchedule?->event_type !== \App\Enums\ReviewScheduleEventType::Cancelled ? $latestSchedule : null,
             'latestResult' => $latestResult,
-            'latestPublishedResult' => $latestPublishedResult,
+            'canEditResult' => $canEditResult,
             'postReviewReady' => $postReviewReady,
             'currentResultMinutes' => $currentResultMinutes,
             'publishablePostReviewRequestIds' => $publishablePostReviewRequestIds,

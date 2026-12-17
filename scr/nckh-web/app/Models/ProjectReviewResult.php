@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\ReviewOutcome;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,6 +24,24 @@ class ProjectReviewResult extends Model
             'outcome' => ReviewOutcome::class,
             'recorded_at' => 'datetime',
         ];
+    }
+
+    public function isEditableDraft(): bool
+    {
+        return $this->version_number === 1 && $this->correction_reason === null && $this->publication === null;
+    }
+
+    #[Scope]
+    protected function currentForMinutes(Builder $query): void
+    {
+        $newer = fn ($versions) => $versions->selectRaw('1')->from('project_review_results as newer')
+            ->whereColumn('newer.project_id', 'project_review_results.project_id')
+            ->whereColumn('newer.version_number', '>', 'project_review_results.version_number');
+
+        $query->where(fn ($results) => $results
+            ->where(fn ($published) => $published->whereHas('publication')->whereNotExists(fn ($versions) => $newer($versions)
+                ->join('project_review_result_publications', 'project_review_result_publications.project_review_result_id', '=', 'newer.id')))
+            ->orWhere(fn ($draft) => $draft->where('version_number', 1)->whereNull('correction_reason')->whereNotExists($newer)));
     }
 
     public function project(): BelongsTo

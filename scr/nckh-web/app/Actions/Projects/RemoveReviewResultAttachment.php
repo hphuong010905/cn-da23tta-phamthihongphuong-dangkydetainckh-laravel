@@ -23,6 +23,13 @@ class RemoveReviewResultAttachment
             abort_unless($result->project_id === $locked->getKey()
                 && $attachment->project_review_result_id === $result->getKey(), 404);
 
+            $latest = $locked->reviewResults()->with('publication')->latest('version_number')->first();
+            if (! $latest?->is($result) || ! $latest->isEditableDraft() || $locked->reviewResults()->whereHas('publication')->exists()) {
+                throw ValidationException::withMessages([
+                    'attachments' => 'Chỉ có thể xóa chứng cứ của bản kết quả hiện hành chưa công bố.',
+                ]);
+            }
+
             $current = ProjectReviewResultAttachment::query()->lockForUpdate()->findOrFail($attachment->getKey());
             if ($current->status === ReviewResultAttachmentStatus::PendingDeletion) {
                 return $current->getKey();
@@ -30,13 +37,6 @@ class RemoveReviewResultAttachment
             if ($current->status !== ReviewResultAttachmentStatus::Active) {
                 throw ValidationException::withMessages([
                     'attachments' => 'Chứng cứ chưa tải lên hoàn tất hoặc không thể xóa ở trạng thái hiện tại.',
-                ]);
-            }
-
-            $latest = $locked->reviewResults()->orderByDesc('version_number')->first();
-            if (! $latest || $latest->getKey() !== $result->getKey() || $latest->publication()->exists()) {
-                throw ValidationException::withMessages([
-                    'attachments' => 'Chỉ có thể xóa chứng cứ của bản kết quả hiện hành chưa công bố.',
                 ]);
             }
 

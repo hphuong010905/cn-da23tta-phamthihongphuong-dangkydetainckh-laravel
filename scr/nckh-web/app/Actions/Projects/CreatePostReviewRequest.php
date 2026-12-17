@@ -27,7 +27,7 @@ class CreatePostReviewRequest
                 if ($locked->status !== ProjectStatus::Received) {
                     $this->reject('Hồ sơ cần được tiếp nhận trước khi lập yêu cầu hoàn thiện.');
                 }
-                $result = $locked->reviewResults()->with('publication')->orderByDesc('version_number')->first();
+                $result = $locked->reviewResults()->whereHas('publication')->with('publication')->orderByDesc('version_number')->first();
                 if (! $result || $result->outcome !== ReviewOutcome::Passed || $result->publication === null) {
                     $this->reject('Cần kết quả Đạt hiện hành đã công bố trước khi lập yêu cầu.');
                 }

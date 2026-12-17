@@ -43,7 +43,7 @@ class ProjectReviewResultAttachmentController extends Controller
         string $attachment,
     ): StreamedResponse {
         $this->ensureSchema();
-        Gate::authorize('manageReviewResult', $project);
+        Gate::authorize('manageExecutionDocuments', $project);
         $attachment = ProjectReviewResultAttachment::query()->findOrFail($attachment);
         abort_unless($result->project_id === $project->getKey()
             && $attachment->project_review_result_id === $result->getKey(), 404);

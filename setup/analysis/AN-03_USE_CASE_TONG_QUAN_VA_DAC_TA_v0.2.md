@@ -24,17 +24,17 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 | UC-05 | Bổ sung hồ sơ theo yêu cầu trước tiếp nhận | FR-06,11,15 | BE-03B/Có cho luồng hiện tại |
 | UC-06 | Ghi nhận và công bố riêng kết quả hội đồng | FR-10,15 | BE-04B/Có |
 | UC-07 | Xem thông báo và kết quả được công bố | FR-07,12 | NT-01/BE-04B/Có cho sự kiện hiện tại |
-| UC-08 | Quản lý/tải biểu mẫu tham khảo | FR-13 | Chưa |
+| UC-08 | Quản lý/tải biểu mẫu tham khảo | FR-13 | Có (BR-XN-18) |
 | UC-09 | Quản trị tài khoản và vai trò | FR-02,03 | BE-01/BE-03A/Một phần |
 | UC-10 | Giảng viên tra cứu đề tài hướng dẫn | FR-14 | Chưa; UC-ADD-04 nhập vào đây |
 | UC-11 | Xem thống kê hồ sơ | FR-16 | Chưa |
 | UC-12 | Cán bộ tìm kiếm/lọc hồ sơ | FR-08 | Có ở mức màn hình hiện tại |
 | UC-13 | Hoàn thiện thuyết minh sau hội đồng | FR-17,18,19 | BE-04C/Có, migration hoàn thiện Pending trên MySQL thật |
-| UC-14 | Ghi nhận/tra cứu quyết định đã ban hành | FR-20,22 | BE-05/Chưa |
-| UC-15 | Ghi nhận/tra cứu hợp đồng đã ký | FR-21,22 | BE-05/Chưa |
+| UC-14 | Ghi nhận, công bố và tra cứu quyết định đã ban hành | FR-20,22 | BE-05/Có |
+| UC-15 | Ghi nhận, công bố và tra cứu hợp đồng đã ký | FR-21,22 | BE-05/Có |
 | UC-16 | Báo cáo tiến độ | FR-23 | BE-06/Chưa |
 | UC-17 | Đề nghị gia hạn và ghi nhận xử lý | FR-24 | BE-07/Chưa |
-| UC-18 | Hồ sơ và kết quả nghiệm thu | FR-25,26 | BE-08/Chưa |
+| UC-18 | Hồ sơ, ghi nhận và công bố kết quả nghiệm thu | FR-25,26 | BE-08/Có |
 
 `UC-ADD-01/02/03/05/06/07` lần lượt thành `UC-13/14/15/16/17/18`. `UC-ADD-04` trùng mục tiêu `UC-10`. `FR-ADD-07` trùng FR-14; `FR-ADD-12` mở rộng FR-12 và UC-07. UC-01 và UC-08 giữ mã ghép hai mục tiêu cũ để bảo toàn truy vết; có thể tách thành UC con sau khi duyệt danh mục tổng thể. Không dùng hình Use Case cũ có liên kết ảnh thiếu trong bản này.
 
@@ -73,8 +73,8 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 ### UC-06 — Ghi nhận và công bố kết quả hội đồng
 
 - **Tác nhân/tiền điều kiện:** school_staff hợp lệ; hồ sơ và nguồn kết quả đáp ứng điều kiện BE-04B.
-- **Luồng chính:** cán bộ ghi `passed`/`failed` kèm tham chiếu nguồn → kết quả lưu nội bộ có version → cán bộ thực hiện bước công bố riêng → student mới được xem và nhận thông báo.
-- **Ngoại lệ/hậu điều kiện:** sai quyền, hồ sơ không phù hợp, form lỗi hoặc version cũ bị từ chối; ghi kết quả không tự đổi `projects.status`, không ban hành quyết định.
+- **Luồng chính:** cán bộ ghi `passed`/`failed` kèm tham chiếu nguồn → lưu kết quả nội bộ → kiểm tra và chỉnh sửa bản đang chuẩn bị nếu cần → xác nhận công bố → chủ nhiệm được xem và nhận thông báo.
+- **Ngoại lệ/hậu điều kiện:** sai quyền hoặc hồ sơ không phù hợp thì từ chối. Sau công bố, hệ thống khóa chỉnh sửa, xóa và ghi kết quả thay thế cho cùng lần xét duyệt. Ghi nội bộ không đổi `projects.status` hay tạo quyết định.
 
 ### UC-07 — Xem thông báo và kết quả
 
@@ -84,9 +84,9 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 
 ### UC-08 — Quản lý và tải biểu mẫu tham khảo
 
-- **Tác nhân/tiền điều kiện:** dự kiến school_staff quản lý, student tra cứu.
-- **Luồng chính dự kiến:** cán bộ đăng mẫu có nguồn/phiên bản → sinh viên tải mẫu được phép.
-- **Ngoại lệ/hậu điều kiện:** chưa có chức năng source; mẫu chưa xác minh không được giới thiệu là mẫu chính thức.
+- **Tác nhân và quyền.** Cán bộ NCKH đã xác minh email quản lý biểu mẫu và tải tệp lịch sử. Người dùng xem và tải phiên bản công khai tại `/bieu-mau`.
+- **Luồng chính.** Thêm biểu mẫu → cập nhật tên, mã, danh mục hoặc mô tả khi cần → tải tệp mới thành phiên bản chờ → công bố phiên bản được phép cung cấp. Khi công bố bản mới, hệ thống ngừng công bố bản trước.
+- **Luồng ngừng công bố và xóa.** Cán bộ có thể ngừng công bố một phiên bản hoặc xác nhận xóa logic cả nhóm biểu mẫu. URL công khai của các phiên bản ngừng công bố không còn tải được. Lịch sử và tệp được giữ lại. Muốn công bố lại, cán bộ tải tệp thành phiên bản mới.
 
 ### UC-09 — Quản trị tài khoản và vai trò
 
@@ -117,23 +117,23 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 - **Tiền điều kiện:** cán bộ NCKH có kết quả Đạt hiện hành đã công bố. Khi cần yêu cầu hoàn thiện, cán bộ sử dụng tệp thuyết minh nền và biên bản đã liên kết với kết quả. Sinh viên nộp phải là chủ nhiệm.
 - **Luồng chính:** cán bộ lập và công bố yêu cầu → chủ nhiệm xem căn cứ, nội dung, hạn và số lượt còn lại → nộp tệp thuyết minh cùng bản khai → hệ thống lưu phiên bản và tính một lượt khi giao dịch thành công → cán bộ đối chiếu tệp và bản khai, ghi kết quả kiểm tra. Nếu đáp ứng và nội dung khớp, cán bộ có thể xác nhận hoàn thiện.
 - **Trả và nộp lại:** cán bộ nêu lý do khi hồ sơ chưa đáp ứng. Hệ thống cho nộp lại khi còn hạn và còn lượt, tối đa ba lượt thành công trong cùng vòng. Hết hạn hoặc hết lượt thì khóa nộp và lưu lý do, bản nộp cùng kết quả kiểm tra để cán bộ xem xét. Hồ sơ lỗi hoặc giao dịch thất bại không mất lượt.
-- **Hiệu chỉnh kết quả:** hệ thống dừng xử lý yêu cầu cũ và giữ toàn bộ lịch sử. Cán bộ có thể công bố bản thay thế khi có kết quả Đạt hiện hành mới đủ điều kiện. Bản thay thế không đặt lại số lượt của vòng.
+- **Yêu cầu thay thế:** với hồ sơ lịch sử có căn cứ Đạt đã công bố mới hơn và hợp lệ, cán bộ có thể lập yêu cầu thay thế trong cùng vòng. Lưu toàn bộ bản trước và giữ số lượt đã sử dụng. Một bản kết quả cũ chưa công bố không đổi căn cứ đang áp dụng.
 - **Không cần hoàn thiện:** với kết quả Đạt không yêu cầu chỉnh sửa, cán bộ xác nhận và lưu căn cứ, người xác nhận, thời điểm trên bản công bố.
 - **Hậu điều kiện:** hồ sơ hoàn thiện hoặc xác nhận không cần hoàn thiện là căn cứ cho bước sau. Chỉ chuyển sang thực hiện khi có cả quyết định giao nhiệm vụ và hợp đồng đã ký. Quy tắc chi tiết ở [BR-04C-01–10](05_QUYET_DINH_DU_LIEU_CHUA_CHOT_v0.2.md#quy-tắc-be-04c-đã-chốt).
 
-## Đặc tả tóm tắt các luồng dự kiến, chưa triển khai
+## Đặc tả tóm tắt các luồng từ quyết định giao nhiệm vụ đến nghiệm thu
 
 ### UC-14 — Ghi nhận và tra cứu quyết định đã ban hành (BE-05)
 
-- **Tác nhân/tiền điều kiện dự kiến:** school_staff có văn bản chính thức đã ban hành; student chỉ khi được công bố cho họ.
-- **Luồng chính dự kiến:** nhập số/ký hiệu, ngày, loại/trích yếu, liên kết đề tài và tệp private → kiểm tra → lưu → tra cứu/tải/công bố theo quyền.
-- **Ngoại lệ/hậu điều kiện:** không có văn bản, sai quyền hoặc dữ liệu/tệp lỗi thì không lưu; không tạo quyết định từ `passed`. Một quyết định áp dụng bao nhiêu đề tài và ai công bố `[CXN]`.
+- **Tác nhân và tiền điều kiện:** cán bộ NCKH có quyết định đã ban hành và kết quả xét duyệt, hoàn thiện hợp lệ cho các đề tài được liên kết.
+- **Luồng chính:** nhập thông tin, chọn một hoặc nhiều đề tài và lưu tệp private → kiểm tra và chỉnh sửa thông tin nội bộ nếu cần → xác nhận công bố cho từng đề tài. Chủ nhiệm và GVHD chỉ xem, tải các văn bản đã công bố đúng đề tài.
+- **Hậu điều kiện:** lần công bố đầu tiên khóa văn bản chung và ngày trên mọi liên kết. Cán bộ có thể tiếp tục công bố cho những đề tài đã liên kết hợp lệ. Sau khi khóa, việc áp dụng sang đề tài mới, sửa, thay thế và xóa nằm ngoài luồng.
 
 ### UC-15 — Lưu và tra cứu hợp đồng đã ký (BE-05)
 
-- **Tác nhân/tiền điều kiện dự kiến:** school_staff có hợp đồng đã ký.
-- **Luồng chính dự kiến:** lưu metadata, tệp private và liên kết đề tài → cán bộ tra cứu/tải, sửa nhập sai có lịch sử.
-- **Ngoại lệ/hậu điều kiện:** mặc định nội bộ, student không tự có quyền tải; không soạn/ký hợp đồng hoặc xử lý kinh phí. Quyền công bố bản nguyên gốc `[CXN]`.
+- **Tác nhân và tiền điều kiện:** cán bộ NCKH có hợp đồng đã ký và quyết định hợp lệ của đề tài.
+- **Luồng chính:** lưu thông tin, tệp private và liên kết quyết định → chỉnh sửa thông tin nội bộ nếu cần → xác nhận công bố. Chủ nhiệm và GVHD đúng đề tài được xem và tải.
+- **Hậu điều kiện:** hợp đồng đã công bố bị khóa. Văn bản đã dùng làm căn cứ xác nhận thực hiện cũng bị khóa nội dung. Thay thế, thu hồi và đính chính văn bản đã công bố nằm ngoài phạm vi từ 17/12/2026.
 
 ### UC-16 — Báo cáo tiến độ (BE-06)
 
@@ -149,8 +149,46 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 
 ### UC-18 — Hồ sơ và kết quả nghiệm thu (BE-08)
 
-- **Tác nhân/tiền điều kiện dự kiến:** student chủ nhiệm; school_staff có nguồn kết quả có thẩm quyền.
-- **Luồng chính dự kiến:** sinh viên nộp báo cáo tổng kết/sản phẩm/đề nghị → cán bộ ghi nhận lịch, biên bản, kết quả/xếp loại khi có căn cứ.
-- **Ngoại lệ/hậu điều kiện:** hồ sơ không đủ hoặc nguồn kết quả thiếu thì từ chối; không tự chấm điểm. Điều kiện, mẫu và các trạng thái `[CXN]`.
+- **Tác nhân và tiền điều kiện:** chủ nhiệm nộp báo cáo và sản phẩm, GVHD xác nhận chuyên môn, cán bộ tiếp nhận hồ sơ và có nguồn kết quả Hội đồng.
+- **Luồng chính:** ghi nhận căn cứ Hội đồng và lịch → ghi kết luận chính thức vào bản nội bộ → kiểm tra và chỉnh sửa trước công bố nếu cần → xác nhận công bố và khóa kết quả của lượt.
+- **Hậu điều kiện:** Đạt chuyển sang tiếp nhận hoàn thiện sau nghiệm thu. Không đạt cần văn bản thẩm quyền để mở lượt nghiệm thu lại hoặc đóng. Lượt nghiệm thu lại có kết quả riêng và giữ nguyên kết quả công bố của lượt cũ. Sai sót sau công bố được xử lý ngoài hệ thống.
+
+## Lược đồ Use Case cán bộ quản lý NCKH phần 1
+
+Phạm vi xử lý hồ sơ, xét duyệt và hoàn thiện kể từ ngày 17/12/2026. Việc chỉnh sửa trước công bố nằm trong luồng ghi nhận của UC-06.
+
+```mermaid
+flowchart LR
+    Staff["Cán bộ quản lý NCKH"]
+    subgraph P1["Hồ sơ, xét duyệt và hoàn thiện"]
+        Find(["Tìm và lọc hồ sơ"])
+        Receive(["Tiếp nhận hoặc yêu cầu bổ sung"])
+        Schedule(["Quản lý lịch thẩm định"])
+        Result(["Ghi nhận kết quả xét duyệt"])
+        Publish(["Xác nhận và công bố kết quả xét duyệt"])
+        Minutes(["Ghi nhận biên bản xét duyệt"])
+        Complete(["Quản lý yêu cầu và hồ sơ hoàn thiện"])
+    end
+    Staff --- Find & Receive & Schedule & Result & Publish & Minutes & Complete
+```
+
+## Lược đồ Use Case cán bộ quản lý NCKH phần 2
+
+Phạm vi từ giao nhiệm vụ đến kết thúc đề tài. Việc chỉnh sửa trước công bố nằm trong luồng ghi nhận của UC-18.
+
+```mermaid
+flowchart LR
+    Staff["Cán bộ quản lý NCKH"]
+    subgraph P2["Thực hiện, nghiệm thu và kết thúc"]
+        Assign(["Quản lý quyết định và hợp đồng"])
+        Progress(["Theo dõi tiến độ"])
+        Extend(["Ghi nhận xử lý đề nghị gia hạn"])
+        Intake(["Tiếp nhận hồ sơ và lập lịch nghiệm thu"])
+        Result(["Ghi nhận kết quả nghiệm thu"])
+        Publish(["Xác nhận và công bố kết quả nghiệm thu"])
+        Complete(["Xử lý hoàn thiện, nghiệm thu lại hoặc đóng đề tài"])
+    end
+    Staff --- Assign & Progress & Extend & Intake & Result & Publish & Complete
+```
 
 Xem [SRS v0.3](AN-02_DAC_TA_YEU_CAU_HE_THONG_SRS_v0.3.md) để đối chiếu từng FR. Mọi UC mới cần thiết kế và duyệt module riêng trước khi triển khai.

@@ -28,13 +28,15 @@ class FinalizePendingReviewResultAttachment
                     return false;
                 }
 
-                Project::query()->lockForUpdate()->findOrFail($projectId);
+                $project = Project::query()->lockForUpdate()->findOrFail($projectId);
                 $current = ProjectReviewResultAttachment::query()->lockForUpdate()->find($attachmentId);
                 if ($current === null || $current->status !== $expected) {
                     return true;
                 }
-                if ($current->result?->publication()->exists()) {
-                    Log::critical('Chứng cứ chờ dọn thuộc kết quả đã công bố; cần kiểm tra thủ công.', ['attachment_id' => $attachmentId]);
+                $result = $current->result;
+                if (! $result?->isEditableDraft() || $project->reviewResults()->whereHas('publication')->exists()
+                    || $project->reviewResults()->latest('version_number')->value('id') !== $result->getKey()) {
+                    Log::critical('Chứng cứ chờ dọn thuộc kết quả đã khóa hoặc hồ sơ lịch sử; cần kiểm tra thủ công.', ['attachment_id' => $attachmentId]);
 
                     return false;
                 }

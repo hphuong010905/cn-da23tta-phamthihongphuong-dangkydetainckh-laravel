@@ -5,7 +5,6 @@ namespace App\Http\Controllers\SchoolStaff;
 use App\Actions\Projects\PublishProjectReviewResult;
 use App\Actions\Projects\RecordProjectReviewResult;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\SchoolStaff\CorrectReviewResultRequest;
 use App\Http\Requests\SchoolStaff\PublishReviewResultRequest;
 use App\Http\Requests\SchoolStaff\StoreReviewResultRequest;
 use App\Models\Project;
@@ -16,16 +15,16 @@ class ProjectReviewResultController extends Controller
 {
     public function store(StoreReviewResultRequest $request, Project $project, RecordProjectReviewResult $record): RedirectResponse
     {
-        $record->handle($request->user(), $project, $request->validated(), false);
+        $record->handle($request->user(), $project, $request->validated());
 
         return $this->backToProject($project, 'Đã ghi nhận kết quả hội đồng. Kết quả chưa được công bố cho sinh viên.');
     }
 
-    public function correct(CorrectReviewResultRequest $request, Project $project, RecordProjectReviewResult $record): RedirectResponse
+    public function update(StoreReviewResultRequest $request, Project $project, ProjectReviewResult $result, RecordProjectReviewResult $record): RedirectResponse
     {
-        $record->handle($request->user(), $project, $request->validated(), true);
+        $record->handle($request->user(), $project, $request->validated(), $result);
 
-        return $this->backToProject($project, 'Đã lưu bản hiệu chỉnh. Bản này chưa được công bố cho sinh viên.');
+        return $this->backToProject($project, 'Đã lưu chỉnh sửa. Kết quả chưa được công bố cho sinh viên.');
     }
 
     public function publish(PublishReviewResultRequest $request, Project $project, ProjectReviewResult $result, PublishProjectReviewResult $publish): RedirectResponse

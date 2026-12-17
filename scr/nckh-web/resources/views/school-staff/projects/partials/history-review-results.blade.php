@@ -3,8 +3,8 @@
                     @foreach ($project->reviewResults as $result)
                         <li class="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
                             <div class="flex flex-wrap items-start justify-between gap-2">
-                                <p class="font-semibold text-slate-900">{{ $result->version_number === 1 ? 'Ghi nhận ban đầu' : 'Hiệu chỉnh kết quả' }} · {{ $result->outcome->label() }}</p>
-                                <span class="rounded-full px-2 py-1 text-xs font-semibold {{ $result->publication ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900' }}">{{ $result->publication ? 'Đã công bố' : 'Chưa công bố' }}</span>
+                                <p class="font-semibold text-slate-900">{{ $result->version_number === 1 ? 'Ghi nhận ban đầu' : 'Phiên bản lịch sử '.$result->version_number }} · {{ $result->outcome->label() }}</p>
+                                <span class="rounded-full px-2 py-1 text-xs font-semibold {{ $result->publication ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900' }}">{{ $result->publication ? 'Đã công bố' : ($result->isEditableDraft() ? 'Chưa công bố' : 'Bản lưu cũ · Chỉ xem') }}</span>
                             </div>
                             <p class="mt-2">Ngày đánh giá: {{ $result->reviewed_on->format('d/m/Y') }}</p>
                             <p class="mt-1 whitespace-pre-wrap break-words">Kết luận: {{ $result->conclusion }}</p>

@@ -16,7 +16,7 @@ class StoreReviewResultRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        foreach (['conclusion', 'recommendation_note', 'source_reference', 'correction_reason'] as $field) {
+        foreach (['conclusion', 'recommendation_note', 'source_reference'] as $field) {
             if (is_string($this->input($field))) {
                 $this->merge([$field => trim($this->input($field))]);
             }
@@ -26,7 +26,7 @@ class StoreReviewResultRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'expected_version' => ['required', 'integer', 'min:0', 'max:0'],
+            'expected_version' => ['required', 'integer', Rule::in([$this->route('result') ? 1 : 0])],
             'reviewed_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'outcome' => ['required', Rule::in(array_column(ReviewOutcome::cases(), 'value'))],
             'conclusion' => ['required', 'string', 'max:10000'],

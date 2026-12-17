@@ -179,7 +179,8 @@ class ProjectDetailInterfaceTest extends TestCase
 
         $response = $this->get($this->showUrl($project))->assertOk()
             ->assertSee('Công bố cho sinh viên')
-            ->assertSee('Hiệu chỉnh kết quả')
+            ->assertSee('Chỉnh sửa kết quả chưa công bố')
+            ->assertSee('Sau khi công bố, kết quả sẽ bị khóa')
             ->assertSee('name="expected_version" value="1"', false);
         $this->assertStringNotContainsString('hidden', $this->byId($response, 'tab-review')->getAttribute('class'));
     }

@@ -107,8 +107,8 @@ class AddReviewResultAttachments
 
     private function ensureCurrentUnpublishedResult(Project $project, ProjectReviewResult $result): void
     {
-        $latest = $project->reviewResults()->orderByDesc('version_number')->first();
-        if (! $latest || $latest->getKey() !== $result->getKey() || $latest->publication()->exists()) {
+        $latest = $project->reviewResults()->with('publication')->latest('version_number')->first();
+        if (! $latest?->is($result) || ! $latest->isEditableDraft() || $project->reviewResults()->whereHas('publication')->exists()) {
             throw ValidationException::withMessages([
                 'attachments' => 'Chỉ có thể bổ sung chứng cứ cho bản kết quả hiện hành chưa công bố.',
             ]);

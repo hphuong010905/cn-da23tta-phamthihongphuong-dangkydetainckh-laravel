@@ -108,7 +108,7 @@ class Be04cCompletionTest extends TestCase
         $this->assertDatabaseCount('project_post_review_submissions', 0);
     }
 
-    public function test_unpublished_expired_and_stale_requests_cannot_accept_submissions_or_inspections(): void
+    public function test_pending_history_does_not_block_a_published_request_and_a_newer_published_basis_does(): void
     {
         [$project, $request, $staff] = $this->fixture(published: false);
         $this->actingAs($project->principalStudent)->post($this->submitUrl($project, $request), $this->proposal())
@@ -120,7 +120,11 @@ class Be04cCompletionTest extends TestCase
         $this->post($this->submitUrl($project, $request), $this->proposal())->assertRedirect();
         $submission = $request->submissions()->sole();
         $this->reviewResult($project, $staff, version: 2, publish: false);
-        $this->get(route('student.projects.show', $project))->assertOk()->assertSee('đã tạm dừng')
+        $this->get(route('student.projects.show', $project))->assertOk()->assertSee('Hồ sơ đang chờ cán bộ kiểm tra.');
+        $this->actingAs($staff)->get(route('school-staff.projects.index', ['awaiting_inspection' => 1]))
+            ->assertOk()->assertSee($project->title);
+        $this->reviewResult($project, $staff, version: 3, publish: true);
+        $this->actingAs($project->principalStudent)->get(route('student.projects.show', $project))->assertOk()->assertSee('căn cứ công bố của yêu cầu không còn hiện hành')
             ->assertDontSee('Gửi lượt nộp 2');
         $this->post($this->submitUrl($project, $request), $this->proposal(2))->assertSessionHasErrors('post_review_submission');
         $this->actingAs($staff)->post($this->inspectUrl($project, $request, $submission), $this->inspection())

@@ -33,7 +33,7 @@ class PublishPostReviewRequest
                 || $requests->whereNull('superseded_at')->first()->getKey() !== $item->getKey()) {
                 $this->reject('Yêu cầu đã bị thay thế hoặc không còn là bản hiện hành.');
             }
-            $latest = $locked->reviewResults()->with('publication')->orderByDesc('version_number')->first();
+            $latest = $locked->reviewResults()->whereHas('publication')->with('publication')->orderByDesc('version_number')->first();
             if ($locked->status !== ProjectStatus::Received || ! $latest
                 || $latest->getKey() !== $item->basis_review_result_id
                 || $latest->outcome !== ReviewOutcome::Passed || $latest->publication === null

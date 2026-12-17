@@ -38,7 +38,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-semibold text-slate-900">Vòng {{ $item->round_number }} · Phiên bản yêu cầu {{ $item->revision_number }} ·
                         @if ($item->superseded_at) Đã bị thay thế
-                        @elseif ($item->published_at && $latestResult?->getKey() !== $item->basis_review_result_id) Tạm dừng do kết quả hội đồng đã thay đổi
+                        @elseif ($item->published_at && $latestResult?->getKey() !== $item->basis_review_result_id) Tạm dừng vì căn cứ công bố của yêu cầu không còn hiện hành
                         @elseif ($item->published_at) Đã công bố
                         @elseif ($publishablePostReviewRequestIds->contains($item->id)) Yêu cầu nội bộ đang hợp lệ
                         @else Không còn đủ căn cứ công bố @endif

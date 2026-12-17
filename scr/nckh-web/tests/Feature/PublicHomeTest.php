@@ -20,7 +20,8 @@ class PublicHomeTest extends TestCase
             ->assertSee('Đăng nhập')
             ->assertSee('images/logo-tvu.png')
             ->assertSee('Quy trình đăng ký trên Cổng')
-            ->assertSee('Đang cập nhật')
+            ->assertSee('Xem biểu mẫu')
+            ->assertSee(route('templates.index'))
             ->assertSee(route('login'))
             ->assertSee(route('register.student'))
             ->assertSee(route('register.lecturer'));

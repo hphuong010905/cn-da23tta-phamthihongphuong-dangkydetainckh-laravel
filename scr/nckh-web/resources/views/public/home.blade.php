@@ -67,15 +67,8 @@
         <section id="bieu-mau" class="scroll-mt-8">
             <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Tài liệu</p>
             <h2 class="mt-2 text-2xl font-bold text-slate-900">Biểu mẫu và tài liệu liên quan</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-600">Tệp biểu mẫu chính thức chưa được công bố trên Cổng. Danh sách dưới đây cho biết các mục sẽ được cập nhật.</p>
-            <div class="mt-5 grid gap-4 md:grid-cols-3">
-                @foreach (['Mẫu thuyết minh đề tài', 'Hướng dẫn chuẩn bị hồ sơ', 'Các biểu mẫu liên quan'] as $documentTitle)
-                    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                        <h3 class="font-semibold text-slate-900">{{ $documentTitle }}</h3>
-                        <p class="mt-3 text-sm text-slate-500">Đang cập nhật</p>
-                    </article>
-                @endforeach
-            </div>
+            <p class="mt-2 text-sm leading-6 text-slate-600">Tra cứu và tải biểu mẫu đang được công bố trên Cổng.</p>
+            <a href="{{ route('templates.index') }}" class="mt-4 inline-flex min-h-11 items-center rounded-lg border border-blue-200 bg-white px-4 text-sm font-semibold text-blue-700 hover:bg-blue-50">Xem biểu mẫu</a>
         </section>
 
         <section aria-labelledby="luu-y-title" class="rounded-2xl border border-blue-200 bg-blue-50 p-6 sm:p-7">

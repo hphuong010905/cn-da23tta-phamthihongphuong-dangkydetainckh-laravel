@@ -22,11 +22,7 @@ class ReviewMinuteController extends Controller
         $results = ProjectReviewResult::query()
             ->with('project:id,title,status')
             ->whereHas('project', fn ($query) => $query->where('status', ProjectStatus::Received->value))
-            ->where('version_number', function ($query) {
-                $query->selectRaw('MAX(latest.version_number)')
-                    ->from('project_review_results as latest')
-                    ->whereColumn('latest.project_id', 'project_review_results.project_id');
-            })
+            ->currentForMinutes()
             ->orderByDesc('id')->get();
 
         return view('school-staff.review-minutes.create', compact('results'));

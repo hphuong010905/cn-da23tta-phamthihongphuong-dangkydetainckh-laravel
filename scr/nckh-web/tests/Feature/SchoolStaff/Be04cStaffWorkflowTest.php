@@ -289,17 +289,19 @@ class Be04cStaffWorkflowTest extends TestCase
         $this->assertDatabaseCount('project_post_review_requests', 0);
     }
 
-    public function test_newer_unpublished_correction_does_not_fall_back_to_previous_published_pass(): void
+    public function test_newer_unpublished_history_cannot_replace_the_existing_published_basis(): void
     {
         $staff = $this->user(UserRole::SchoolStaff);
         $project = $this->project();
-        $this->reviewResult($project);
-        $correction = $this->reviewResult($project, published: false, version: 2);
-        $minute = $this->minute($staff, [$correction]);
+        $published = $this->reviewResult($project);
+        $legacy = $this->reviewResult($project, published: false, version: 2);
+        $this->actingAs($staff)->post(route('school-staff.review-minutes.store'), $this->minuteData([$legacy]))
+            ->assertSessionHasErrors('review_minute');
 
-        $this->post(route('school-staff.projects.post-review-requests.store', $project), $this->requestData($minute))
-            ->assertSessionHasErrors('post_review_request');
-        $this->assertDatabaseCount('project_post_review_requests', 0);
+        $url = route('school-staff.projects.post-review-requests.store', $project);
+        $minute = $this->minute($staff, [$published]);
+        $this->post($url, $this->requestData($minute))->assertSessionHasNoErrors();
+        $this->assertSame($published->id, ProjectPostReviewRequest::sole()->basis_review_result_id);
     }
 
     public function test_newer_failed_correction_blocks_post_review_request(): void

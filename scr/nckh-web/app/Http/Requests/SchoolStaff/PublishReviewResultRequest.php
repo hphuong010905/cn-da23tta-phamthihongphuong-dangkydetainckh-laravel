@@ -15,6 +15,7 @@ class PublishReviewResultRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'confirm_publication' => ['accepted'],
             'expected_version' => ['required', 'integer', 'min:1'],
             'project_id' => ['prohibited'],
             'project_review_result_id' => ['prohibited'],

@@ -43,7 +43,7 @@ class ProjectReviewResultTest extends TestCase
         $this->assertSame(ProjectStatus::Received, $project->fresh()->status);
         $this->assertDatabaseCount('project_review_result_publications', 0);
         $this->assertDatabaseCount('notifications', 0);
-        $this->get(route('school-staff.projects.show', $project))->assertOk()->assertSee('Kết quả nội bộ hiện hành');
+        $this->get(route('school-staff.projects.show', $project))->assertOk()->assertSee('Kết quả nội bộ');
         $this->actingAs($project->principalStudent)->get(route('student.projects.show', $project))
             ->assertOk()->assertSee('Chưa có kết quả thẩm định được công bố')
             ->assertDontSee('Kết luận riêng tư')->assertDontSee('Căn cứ nội bộ');
@@ -152,7 +152,7 @@ class ProjectReviewResultTest extends TestCase
         $this->assertDatabaseCount('project_review_results', 0);
         $this->post($this->storeUrl($project), $this->data())->assertRedirect();
         $result = ProjectReviewResult::sole();
-        $this->post($this->publishUrl($project, $result), ['expected_version' => 1])->assertRedirect();
+        $this->post($this->publishUrl($project, $result), ['expected_version' => 1, 'confirm_publication' => 1])->assertRedirect();
         $project->reviewScheduleEvents()->create([
             'version_number' => 2,
             'event_type' => ReviewScheduleEventType::Cancelled,
@@ -164,41 +164,6 @@ class ProjectReviewResultTest extends TestCase
         $this->assertDatabaseCount('project_review_result_publications', 1);
         $this->actingAs($project->principalStudent)->get(route('student.projects.show', $project))
             ->assertOk()->assertSee('Kết luận riêng tư');
-    }
-
-    public function test_correction_preserves_history_after_schedule_changes_but_cannot_create_first_or_future_result(): void
-    {
-        $this->actingAs($this->user(UserRole::SchoolStaff));
-        $withoutResult = $this->project();
-        $this->post($this->correctUrl($withoutResult), $this->data([
-            'expected_version' => 1,
-            'correction_reason' => 'Không có bản gốc',
-        ]))->assertSessionHasErrors('review_result');
-
-        $project = $this->project();
-        $this->post($this->storeUrl($project), $this->data())->assertRedirect();
-        $first = ProjectReviewResult::sole();
-        $project->reviewScheduleEvents()->create([
-            'version_number' => 2,
-            'event_type' => ReviewScheduleEventType::Cancelled,
-            'note' => 'Lịch thay đổi về sau',
-            'recorded_by_user_id' => auth()->id(),
-            'created_at' => now(),
-        ]);
-        $this->post($this->correctUrl($project), $this->data([
-            'expected_version' => 1,
-            'reviewed_on' => '2026-11-03',
-            'correction_reason' => 'Ngày họp tương lai',
-        ]))->assertSessionHasErrors('reviewed_on');
-        $this->post($this->correctUrl($project), $this->data([
-            'expected_version' => 1,
-            'correction_reason' => 'Sửa nội dung bản ghi cũ',
-            'conclusion' => 'Nội dung đã sửa',
-        ]))->assertRedirect();
-
-        $this->assertDatabaseCount('project_review_results', 2);
-        $this->assertSame('Kết luận riêng tư', $first->fresh()->conclusion);
-        $this->assertSame('Nội dung đã sửa', $project->reviewResults()->orderByDesc('version_number')->first()->conclusion);
     }
 
     public function test_unreceived_project_and_duplicate_first_record_are_rejected(): void
@@ -250,45 +215,44 @@ class ProjectReviewResultTest extends TestCase
         $this->assertSame($ownDocument->id, ProjectReviewResult::sole()->reviewed_document_id);
     }
 
-    public function test_correction_appends_a_version_and_preserves_the_first_record(): void
+    public function test_staff_edits_the_unpublished_record_in_place_and_cannot_edit_after_publication(): void
     {
-        $this->actingAs($this->user(UserRole::SchoolStaff));
         $project = $this->project();
-        $this->post($this->storeUrl($project), $this->data())->assertRedirect();
-        $first = ProjectReviewResult::sole();
+        $this->actingAs($this->user(UserRole::SchoolStaff))->post($this->storeUrl($project), $this->data())->assertRedirect();
+        $result = ProjectReviewResult::sole();
+        $update = $this->updateUrl($project, $result);
+        $data = $this->data(['expected_version' => 1, 'conclusion' => 'Nội dung nhập đã được kiểm tra']);
+        $this->get(route('school-staff.projects.show', $project))->assertOk()->assertSee($update)
+            ->assertSee('Sau khi công bố, kết quả sẽ bị khóa');
+        $this->patch($update, $data)->assertSessionHasNoErrors();
+        $this->assertSame($result->id, ProjectReviewResult::sole()->id);
+        $this->assertSame(1, $result->refresh()->version_number);
+        $this->assertSame($data['conclusion'], $result->conclusion);
+        $this->assertNull($result->correction_reason);
+        $this->assertDatabaseCount('project_review_result_publications', 0);
 
-        $this->post($this->correctUrl($project), $this->data([
-            'expected_version' => 1,
-            'outcome' => ReviewOutcome::Failed->value,
-            'conclusion' => 'Kết luận đã hiệu chỉnh',
-            'correction_reason' => 'Nhập nhầm kết quả',
-        ]))->assertRedirect();
-
-        $this->assertDatabaseCount('project_review_results', 2);
-        $this->assertSame(ReviewOutcome::Passed, $first->fresh()->outcome);
-        $this->assertSame('Kết luận riêng tư', $first->fresh()->conclusion);
-        $latest = $project->reviewResults()->orderByDesc('version_number')->firstOrFail();
-        $this->assertSame(2, $latest->version_number);
-        $this->assertSame(ReviewOutcome::Failed, $latest->outcome);
-        $this->assertSame('Nhập nhầm kết quả', $latest->correction_reason);
-        $this->assertDatabaseCount('notifications', 0);
+        $this->post($this->publishUrl($project, $result), ['expected_version' => 1, 'confirm_publication' => 1])
+            ->assertSessionHasNoErrors();
+        $this->patch($update, array_replace($data, ['conclusion' => 'Không được sửa']))->assertSessionHasErrors('review_result');
+        $this->post($this->storeUrl($project), $this->data())->assertSessionHasErrors('review_result');
+        $this->post($this->storeUrl($project).'/corrections', $data)->assertNotFound();
+        $this->delete($update)->assertStatus(405);
+        $this->get(route('school-staff.projects.show', $project))->assertOk()->assertDontSee('action="'.$update.'"', false)
+            ->assertDontSee('Chỉnh sửa kết quả chưa công bố');
+        $this->assertSame($data['conclusion'], ProjectReviewResult::sole()->conclusion);
     }
 
-    public function test_correction_requires_a_reason_and_rejects_an_old_version(): void
+    public function test_update_rejects_foreign_results_and_client_supplied_correction_data(): void
     {
-        $this->actingAs($this->user(UserRole::SchoolStaff));
         $project = $this->project();
-        $this->post($this->storeUrl($project), $this->data())->assertRedirect();
-
-        $this->post($this->correctUrl($project), $this->data(['expected_version' => 1, 'correction_reason' => '']))
-            ->assertSessionHasErrors('correction_reason');
-        $this->post($this->correctUrl($project), $this->data(['expected_version' => 0, 'correction_reason' => 'Sửa lỗi']))
+        $this->actingAs($this->user(UserRole::SchoolStaff))->post($this->storeUrl($project), $this->data())->assertRedirect();
+        $result = ProjectReviewResult::sole();
+        $this->patch($this->updateUrl($this->project(), $result), $this->data(['expected_version' => 1]))->assertNotFound();
+        $this->patch($this->updateUrl($project, $result), $this->data(['expected_version' => 0]))
             ->assertSessionHasErrors('expected_version');
-        $this->post($this->correctUrl($project), $this->data(['expected_version' => 1, 'correction_reason' => 'Sửa lỗi']))
-            ->assertRedirect();
-        $this->post($this->correctUrl($project), $this->data(['expected_version' => 1, 'correction_reason' => 'Request cũ']))
-            ->assertSessionHasErrors('review_result');
-        $this->assertDatabaseCount('project_review_results', 2);
+        $this->patch($this->updateUrl($project, $result), $this->data([
+            'expected_version' => 1, 'correction_reason' => 'Không tiếp nhận dữ liệu này',
+        ]))->assertSessionHasErrors('correction_reason');
     }
 
     public function test_publish_exposes_only_the_published_version_and_notifies_only_the_principal(): void
@@ -301,7 +265,7 @@ class ProjectReviewResultTest extends TestCase
         ]))->assertRedirect();
         $result = ProjectReviewResult::sole();
 
-        $this->post($this->publishUrl($project, $result), ['expected_version' => 1])->assertRedirect();
+        $this->post($this->publishUrl($project, $result), ['expected_version' => 1, 'confirm_publication' => 1])->assertRedirect();
         $publication = ProjectReviewResultPublication::sole();
         $this->assertSame($result->id, $publication->project_review_result_id);
         $this->assertSame($staff->id, $publication->published_by_user_id);
@@ -321,57 +285,44 @@ class ProjectReviewResultTest extends TestCase
         $this->actingAs($otherStudent)->get(route('student.projects.show', $project))->assertNotFound();
     }
 
-    public function test_stale_publish_duplicate_publish_and_foreign_project_result_are_blocked(): void
+    public function test_publish_requires_confirmation_and_rejects_duplicate_and_foreign_results(): void
     {
         $this->actingAs($this->user(UserRole::SchoolStaff));
         $project = $this->project();
         $this->post($this->storeUrl($project), $this->data())->assertRedirect();
-        $first = ProjectReviewResult::sole();
-        $other = $this->project();
-        $this->post($this->publishUrl($other, $first), ['expected_version' => 1])->assertNotFound();
+        $result = ProjectReviewResult::sole();
 
-        $this->post($this->correctUrl($project), $this->data([
-            'expected_version' => 1, 'correction_reason' => 'Sửa kết luận', 'conclusion' => 'Bản mới',
-        ]))->assertRedirect();
-        $second = $project->reviewResults()->orderByDesc('version_number')->firstOrFail();
-        $this->post($this->publishUrl($project, $first), ['expected_version' => 1])->assertSessionHasErrors('review_result');
-        $this->post($this->publishUrl($project, $first), ['expected_version' => 2])->assertSessionHasErrors('review_result');
-        $this->post($this->publishUrl($project, $second), ['expected_version' => 2])->assertRedirect();
-        $this->post($this->publishUrl($project, $second), ['expected_version' => 2])->assertSessionHasErrors('review_result');
+        $this->post($this->publishUrl($project, $result), ['expected_version' => 1])->assertSessionHasErrors('confirm_publication');
+        $confirmed = ['expected_version' => 1, 'confirm_publication' => 1];
+        $this->post($this->publishUrl($this->project(), $result), $confirmed)->assertNotFound();
+        $this->post($this->publishUrl($project, $result), ['expected_version' => 2] + $confirmed)->assertSessionHasErrors('review_result');
+        $this->post($this->publishUrl($project, $result), $confirmed)->assertSessionHasNoErrors();
+        $this->post($this->publishUrl($project, $result), $confirmed)->assertSessionHasErrors('review_result');
         $this->assertDatabaseCount('project_review_result_publications', 1);
         $this->assertSame(1, $project->principalStudent->notifications()->count());
     }
 
-    public function test_new_correction_stays_internal_until_its_own_publication(): void
+    public function test_legacy_unpublished_correction_is_read_only_and_does_not_replace_the_published_result(): void
     {
         $this->actingAs($this->user(UserRole::SchoolStaff));
         $project = $this->project();
         $this->post($this->storeUrl($project), $this->data())->assertRedirect();
         $first = ProjectReviewResult::sole();
-        $this->post($this->publishUrl($project, $first), ['expected_version' => 1])->assertRedirect();
-        $this->post($this->correctUrl($project), $this->data([
-            'expected_version' => 1,
-            'conclusion' => 'Kết luận mới chỉ nội bộ',
-            'correction_reason' => 'Lý do hiệu chỉnh nội bộ',
-            'source_reference' => 'Căn cứ mới nội bộ',
-        ]))->assertRedirect();
-        $second = $project->reviewResults()->orderByDesc('version_number')->firstOrFail();
+        $this->post($this->publishUrl($project, $first), ['expected_version' => 1, 'confirm_publication' => 1])
+            ->assertSessionHasNoErrors();
+        $legacy = $project->reviewResults()->create(array_replace($first->replicate()->getAttributes(), [
+            'version_number' => 2, 'conclusion' => 'Kết luận lưu theo quy tắc cũ', 'correction_reason' => 'Lịch sử nội bộ',
+        ]));
 
-        $this->get(route('school-staff.projects.show', $project))
-            ->assertOk()->assertSee('Có bản hiệu chỉnh chưa công bố')
-            ->assertSee('Lý do hiệu chỉnh nội bộ');
+        $this->get(route('school-staff.projects.show', $project))->assertOk()->assertSee('Lịch sử nội bộ')
+            ->assertDontSee($this->updateUrl($project, $legacy));
+        $this->post($this->publishUrl($project, $legacy), ['expected_version' => 2, 'confirm_publication' => 1])
+            ->assertSessionHasErrors('review_result');
         $this->actingAs($project->principalStudent)->get(route('student.projects.show', $project))
-            ->assertOk()->assertSee('Kết luận riêng tư')
-            ->assertDontSee('Kết luận mới chỉ nội bộ')->assertDontSee('Lý do hiệu chỉnh nội bộ')
-            ->assertDontSee('Căn cứ mới nội bộ');
+            ->assertOk()->assertSee('Kết luận riêng tư')->assertDontSee('Kết luận lưu theo quy tắc cũ');
+        $this->assertDatabaseCount('project_review_results', 2);
+        $this->assertDatabaseCount('project_review_result_publications', 1);
         $this->assertSame(1, $project->principalStudent->notifications()->count());
-
-        $this->actingAs($this->user(UserRole::SchoolStaff))
-            ->post($this->publishUrl($project, $second), ['expected_version' => 2])->assertRedirect();
-        $this->assertSame(2, $project->principalStudent->notifications()->count());
-        $this->actingAs($project->principalStudent)->get(route('student.projects.show', $project))
-            ->assertOk()->assertSee('Kết luận mới chỉ nội bộ')->assertDontSee('Kết luận riêng tư')
-            ->assertDontSee('Lý do hiệu chỉnh nội bộ')->assertDontSee('Căn cứ mới nội bộ');
     }
 
     public function test_student_lecturer_admin_and_unverified_staff_cannot_modify_results(): void
@@ -387,7 +338,7 @@ class ProjectReviewResultTest extends TestCase
         $this->assertDatabaseCount('project_review_results', 0);
     }
 
-    public function test_non_staff_cannot_correct_or_publish_even_when_a_result_exists(): void
+    public function test_non_staff_cannot_update_or_publish_even_when_a_result_exists(): void
     {
         $project = $this->project();
         $this->actingAs($this->user(UserRole::SchoolStaff))
@@ -396,10 +347,8 @@ class ProjectReviewResultTest extends TestCase
 
         foreach ([UserRole::Student, UserRole::Lecturer, UserRole::Admin] as $role) {
             $this->actingAs($this->user($role))
-                ->post($this->correctUrl($project), $this->data([
-                    'expected_version' => 1, 'correction_reason' => 'Không được phép',
-                ]))->assertForbidden();
-            $this->post($this->publishUrl($project, $result), ['expected_version' => 1])->assertForbidden();
+                ->patch($this->updateUrl($project, $result), $this->data(['expected_version' => 1]))->assertForbidden();
+            $this->post($this->publishUrl($project, $result), ['expected_version' => 1, 'confirm_publication' => 1])->assertForbidden();
         }
 
         $this->assertDatabaseCount('project_review_results', 1);
@@ -414,7 +363,7 @@ class ProjectReviewResultTest extends TestCase
                 'conclusion' => "Dòng đầu\n<script>alert('x')</script>",
                 'recommendation_note' => '<b>Gợi ý</b>',
             ]))->assertRedirect();
-        $this->post($this->publishUrl($project, ProjectReviewResult::sole()), ['expected_version' => 1])
+        $this->post($this->publishUrl($project, ProjectReviewResult::sole()), ['expected_version' => 1, 'confirm_publication' => 1])
             ->assertRedirect();
 
         $this->actingAs($project->principalStudent)
@@ -435,7 +384,7 @@ class ProjectReviewResultTest extends TestCase
         DatabaseNotification::creating(fn () => throw new RuntimeException('Simulated notification failure'));
 
         try {
-            $this->withoutExceptionHandling()->post($this->publishUrl($project, $result), ['expected_version' => 1]);
+            $this->withoutExceptionHandling()->post($this->publishUrl($project, $result), ['expected_version' => 1, 'confirm_publication' => 1]);
             $this->fail('Expected notification failure.');
         } catch (RuntimeException $exception) {
             $this->assertSame('Simulated notification failure', $exception->getMessage());
@@ -510,9 +459,9 @@ class ProjectReviewResultTest extends TestCase
         return route('school-staff.projects.review-results.store', $project);
     }
 
-    private function correctUrl(Project $project): string
+    private function updateUrl(Project $project, ProjectReviewResult $result): string
     {
-        return route('school-staff.projects.review-results.correct', $project);
+        return route('school-staff.projects.review-results.update', [$project, $result]);
     }
 
     private function publishUrl(Project $project, ProjectReviewResult $result): string

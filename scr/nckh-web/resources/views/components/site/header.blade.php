@@ -3,7 +3,7 @@
         ['label' => 'Trang chủ', 'href' => route('public.home')],
         ['label' => 'Giới thiệu', 'href' => route('public.home').'#gioi-thieu'],
         ['label' => 'Quy trình', 'href' => route('public.home').'#quy-trinh'],
-        ['label' => 'Biểu mẫu', 'href' => route('public.home').'#bieu-mau'],
+        ['label' => 'Biểu mẫu', 'href' => route('templates.index')],
         ['label' => 'Liên hệ', 'href' => route('public.home').'#lien-he'],
     ];
 
@@ -20,11 +20,13 @@
         \App\Enums\UserRole::SchoolStaff => [
             ['label' => 'Trang chủ', 'route' => 'app.school-staff', 'active' => ['app.school-staff']],
             ['label' => 'Hồ sơ đề tài', 'route' => 'school-staff.projects.index', 'active' => ['school-staff.projects.*']],
+            ['label' => 'Quản lý biểu mẫu', 'route' => 'staff.templates.index', 'active' => ['staff.templates.*']],
         ],
         \App\Enums\UserRole::Admin => [
             ['label' => 'Trang chủ', 'route' => 'app.admin', 'active' => ['app.admin']],
             ['label' => 'Giảng viên chờ xác nhận', 'route' => 'admin.lecturers.pending', 'active' => ['admin.lecturers.pending']],
             ['label' => 'Cán bộ NCKH', 'route' => 'admin.staff.index', 'active' => ['admin.staff.*']],
+            ['label' => 'Trạng thái tài khoản', 'route' => 'admin.accounts.index', 'active' => ['admin.accounts.*']],
         ],
         default => [],
     } : [];

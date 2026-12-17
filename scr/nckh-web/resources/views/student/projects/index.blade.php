@@ -41,6 +41,9 @@
                         @if ($project->principal_student_id === $studentId)
                             <a href="{{ route('student.projects.show', $project) }}" class="text-sm font-semibold text-blue-700 hover:underline">Xem chi tiết</a>
                         @endif
+                        @if ($project->execution_started_on)
+                            <a href="{{ route('progress.show', $project) }}" class="text-sm font-semibold text-blue-700 hover:underline">Kế hoạch và tiến độ</a>
+                        @endif
                     </div>
                 </div>
             </article>

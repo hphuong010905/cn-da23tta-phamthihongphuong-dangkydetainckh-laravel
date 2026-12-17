@@ -1,11 +1,12 @@
 @php
-    $correcting = $latestResult !== null;
-    $formId = $correcting ? 'correct-review-result' : 'store-review-result';
+    $editing = $latestResult !== null;
+    $formId = $editing ? 'edit-review-result' : 'store-review-result';
 @endphp
-<form method="POST" action="{{ $correcting ? route('school-staff.projects.review-results.correct', $project) : route('school-staff.projects.review-results.store', $project) }}" class="mt-4 grid gap-4">
+<form method="POST" action="{{ $editing ? route('school-staff.projects.review-results.update', [$project, $latestResult]) : route('school-staff.projects.review-results.store', $project) }}" class="mt-4 grid gap-4">
     @csrf
-    <input type="hidden" name="ui_form" value="{{ $correcting ? 'result-correct' : 'result-create' }}">
-    <input type="hidden" name="expected_version" value="{{ $openForm === ($correcting ? 'result-correct' : 'result-create') ? old('expected_version', $latestResult?->version_number ?? 0) : ($latestResult?->version_number ?? 0) }}">
+    @if ($editing) @method('PATCH') @endif
+    <input type="hidden" name="ui_form" value="{{ $editing ? 'result-edit' : 'result-create' }}">
+    <input type="hidden" name="expected_version" value="{{ $openForm === ($editing ? 'result-edit' : 'result-create') ? old('expected_version', $latestResult?->version_number ?? 0) : ($latestResult?->version_number ?? 0) }}">
     <div class="grid gap-4 sm:grid-cols-2">
         <div>
             <label for="{{ $formId }}-reviewed-on" class="block text-sm font-semibold text-slate-700">Ngày đánh giá</label>
@@ -50,13 +51,6 @@
         </select>
         @error('reviewed_document_id') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
     </div>
-    @if ($correcting)
-        <div>
-            <label for="{{ $formId }}-reason" class="block text-sm font-semibold text-slate-700">Lý do hiệu chỉnh (nội bộ)</label>
-            <textarea id="{{ $formId }}-reason" name="correction_reason" rows="3" maxlength="5000" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base focus:outline-2 focus:outline-blue-600">{{ old('correction_reason') }}</textarea>
-            @error('correction_reason') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
-        </div>
-    @endif
     <div>
         <label class="flex items-start gap-3 text-sm font-medium text-slate-800">
             <input type="checkbox" name="meeting_completed_confirmation" value="1" @checked(old('meeting_completed_confirmation')) required class="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-600">
@@ -65,6 +59,6 @@
         @error('meeting_completed_confirmation') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
     </div>
     <div>
-        <button type="submit" class="min-h-11 w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto">{{ $correcting ? 'Lưu hiệu chỉnh nội bộ' : 'Ghi kết quả nội bộ' }}</button>
+        <button type="submit" class="min-h-11 w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto">{{ $editing ? 'Lưu chỉnh sửa' : 'Ghi kết quả nội bộ' }}</button>
     </div>
 </form>

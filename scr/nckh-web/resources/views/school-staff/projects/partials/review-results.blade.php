@@ -7,16 +7,15 @@
             </div>
             <p class="mt-2 text-sm text-slate-600">Cán bộ ghi nhận kết quả đã có từ hội đồng. Kết quả Đạt không phải quyết định phê duyệt hoặc giao nhiệm vụ chính thức.</p>
             @error('review_result') <p class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{{ $message }}</p> @enderror
-            @if (in_array($openForm, ['result-create', 'result-correct', 'result-publish'], true))
+            @if (in_array($openForm, ['result-create', 'result-edit', 'result-publish'], true))
                 @error('expected_version') <p class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{{ $message }}</p> @enderror
+
+                @error('confirm_publication') <p class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{{ $message }}</p> @enderror
             @endif
 
             @if ($latestResult)
-                @if (! $latestResult->publication && $latestPublishedResult)
-                    <p class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-900">Có bản hiệu chỉnh chưa công bố. Sinh viên vẫn đang xem kết quả đã công bố trước đó.</p>
-                @endif
                 <div class="mt-4 min-w-0 rounded-xl bg-slate-50 p-4 text-sm text-slate-800">
-                    <h3 class="font-semibold text-slate-900">Kết quả nội bộ hiện hành: {{ $latestResult->outcome->label() }}</h3>
+                    <h3 class="font-semibold text-slate-900">Kết quả {{ $latestResult->publication ? 'đã công bố' : 'nội bộ' }}: {{ $latestResult->outcome->label() }}</h3>
                     <p class="mt-2">Ngày đánh giá: {{ $latestResult->reviewed_on->format('d/m/Y') }}</p>
                     <p class="mt-2 whitespace-pre-wrap break-words">Kết luận: {{ $latestResult->conclusion }}</p>
                     @if ($latestResult->recommendation_note)<p class="mt-2 whitespace-pre-wrap break-words">Nhận xét/đề nghị gửi sinh viên: {{ $latestResult->recommendation_note }}</p>@endif
@@ -30,7 +29,7 @@
                 @if ($pendingAttachmentCount > 0)
                     <p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">{{ $pendingAttachmentCount }} tệp đang chờ hoàn tất hoặc dọn sau gián đoạn. Không thể công bố bản kết quả này cho đến khi xử lý xong.</p>
                 @endif
-                @if ($resultAttachmentsReady && ! $latestResult->publication && $project->status === \App\Enums\ProjectStatus::Received)
+                @if ($resultAttachmentsReady && $canEditResult)
                     <details id="result-attachments-form" class="mt-4 rounded-xl border border-slate-200 p-3" @if ($openForm === 'result-attachments') open @endif>
                         <summary class="min-h-11 cursor-pointer rounded-lg px-2 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Bổ sung phiếu đánh giá/nhận xét cho bản chưa công bố</summary>
                         <form data-review-attachment-upload data-result-id="{{ $latestResult->id }}" method="POST" enctype="multipart/form-data" action="{{ route('school-staff.projects.review-results.attachments.store', [$project, $latestResult]) }}" onsubmit="return false" class="mt-3 space-y-3 border-t border-slate-200 pt-3">
@@ -63,22 +62,22 @@
                 @elseif (! $resultAttachmentsReady)
                     <p class="mt-3 text-sm text-amber-800">Chức năng lưu chứng cứ chưa sẵn sàng trên cơ sở dữ liệu này.</p>
                 @endif
-                @if (! $latestResult->publication && $project->status === \App\Enums\ProjectStatus::Received && $pendingAttachmentCount === 0)
+                @if ($canEditResult && $pendingAttachmentCount === 0)
                     <details id="result-publish-form" class="mt-4 rounded-xl border border-emerald-200 p-3" @if ($openForm === 'result-publish') open @endif>
                         <summary class="min-h-11 cursor-pointer rounded-lg px-2 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Công bố cho sinh viên</summary>
                     <form method="POST" action="{{ route('school-staff.projects.review-results.publish', [$project, $latestResult]) }}" class="mt-3 border-t border-emerald-200 pt-3">
                         @csrf
                         <input type="hidden" name="ui_form" value="result-publish">
                         <input type="hidden" name="expected_version" value="{{ $openForm === 'result-publish' ? old('expected_version', $latestResult->version_number) : $latestResult->version_number }}">
-                        <p class="mb-3 text-sm text-slate-700">Sinh viên chủ nhiệm sẽ xem kết quả hiện hành và nhận thông báo.</p>
+                        <p class="mb-3 text-sm text-slate-700">Sinh viên chủ nhiệm sẽ xem kết quả và nhận thông báo. Sau khi công bố, kết quả sẽ bị khóa và chỉ được xem.</p>
+                        <label class="mb-3 flex items-start gap-2 text-sm text-slate-800"><input type="checkbox" name="confirm_publication" value="1" required class="mt-1"> Tôi đã kiểm tra và xác nhận công bố kết quả chính thức.</label>
                         <button type="submit" class="min-h-11 w-full rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 sm:w-auto">Xác nhận công bố cho sinh viên</button>
                     </form>
                     </details>
                 @endif
-                @if ($project->status === \App\Enums\ProjectStatus::Received)
-                    <details id="result-correct-form" class="mt-4 rounded-xl border border-slate-200 p-3" @if ($openForm === 'result-correct') open @endif>
-                        <summary class="min-h-11 cursor-pointer rounded-lg px-2 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Hiệu chỉnh kết quả</summary>
-                        <p class="mt-3 border-t border-slate-200 pt-3 text-sm text-slate-600">Bản cũ được giữ trong lịch sử. Bản hiệu chỉnh phải được công bố riêng để sinh viên xem.</p>
+                @if ($canEditResult)
+                    <details id="result-edit-form" class="mt-4 rounded-xl border border-slate-200 p-3" @if ($openForm === 'result-edit') open @endif>
+                        <summary class="min-h-11 cursor-pointer rounded-lg px-2 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Chỉnh sửa kết quả chưa công bố</summary>
                         @include('school-staff.projects.partials.review-result-form')
                     </details>
                 @endif

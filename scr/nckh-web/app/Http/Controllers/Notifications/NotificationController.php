@@ -72,6 +72,26 @@ class NotificationController extends Controller
         }
 
         $project = Project::find($projectId);
+        if ($type->action() === 'project_acceptance') {
+            return $project && Gate::forUser($request->user())->allows('viewProgress', $project)
+                ? route('acceptance.show', $project)
+                : null;
+        }
+        if ($type->action() === 'project_extensions') {
+            return $project && Gate::forUser($request->user())->allows('viewExecutionDocuments', $project)
+                ? route('extensions.show', $project)
+                : null;
+        }
+        if ($type->action() === 'project_progress') {
+            return $project && Gate::forUser($request->user())->allows('viewProgress', $project)
+                ? route('progress.show', $project)
+                : null;
+        }
+        if ($type->action() === 'execution_documents') {
+            return $project && Gate::forUser($request->user())->allows('viewExecutionDocuments', $project)
+                ? route('execution.show', $project)
+                : null;
+        }
         if (! $project || ! Gate::forUser($request->user())->allows('view', $project)) {
             return null;
         }

@@ -25,7 +25,7 @@ class PostReviewWorkflow
 
     public function latestResult(Project $project): ?ProjectReviewResult
     {
-        return $project->reviewResults()->with('publication')->orderByDesc('version_number')->first();
+        return $project->reviewResults()->whereHas('publication')->with('publication')->orderByDesc('version_number')->first();
     }
 
     public function isPublishedPass(Project $project, ?ProjectReviewResult $result): bool
@@ -69,6 +69,7 @@ class PostReviewWorkflow
                     ->whereHas('publication', fn (Builder $publication) => $publication->whereNull('completion_not_required_at'))
                     ->whereNotExists(fn ($newer) => $newer->selectRaw('1')->from('project_review_results as newer')
                         ->whereColumn('newer.project_id', 'project_review_results.project_id')
+                        ->join('project_review_result_publications as newer_publication', 'newer_publication.project_review_result_id', '=', 'newer.id')
                         ->whereColumn('newer.version_number', '>', 'project_review_results.version_number'))));
     }
 
@@ -84,7 +85,7 @@ class PostReviewWorkflow
         ?ProjectPostReviewSubmission $latest,
     ): ?string {
         if (! $current) {
-            return 'Yêu cầu chưa có hiệu lực hoặc đã tạm dừng do thay đổi kết quả hội đồng.';
+            return 'Yêu cầu chưa có hiệu lực hoặc căn cứ công bố của yêu cầu không còn hiện hành.';
         }
         if ($latest?->project_post_review_request_id === $request->getKey()) {
             if ($latest->inspection === null) {

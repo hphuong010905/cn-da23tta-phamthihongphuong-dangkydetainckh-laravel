@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Middleware\EnsureAccountIsActive;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +31,7 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attemptWhen($credentials, fn (User $user) => ! $user->isLocked(), $request->boolean('remember'))) {
             RateLimiter::hit($key, 60);
 
             throw ValidationException::withMessages([
@@ -49,6 +51,8 @@ class AuthenticatedSessionController extends Controller
                 'email' => 'Tài khoản chưa được cấp vai trò truy cập.',
             ]);
         }
+
+        $request->session()->put(EnsureAccountIsActive::SESSION_KEY, $request->user()->accountStatusStamp());
 
         return redirect()->intended(route('home'));
     }

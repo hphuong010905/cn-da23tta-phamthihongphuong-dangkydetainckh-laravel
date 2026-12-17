@@ -387,12 +387,17 @@ class ProjectReviewResultAttachmentTest extends TestCase
         ])->assertSessionHasErrors('attachments');
         $this->post($this->uploadUrl($project, $second), [
             'attachments' => [['type' => 'other', 'file' => $this->pdf('new.pdf')]],
-        ])->assertRedirect();
+        ])->assertSessionHasErrors('attachments');
 
+        $legacy = $this->pendingUpload($staff, $second);
+        Storage::disk('local')->put($legacy->stored_path, 'legacy evidence');
+        $this->artisan('review-results:cleanup-pending-attachments')->assertExitCode(1);
+        Storage::disk('local')->assertExists($legacy->stored_path);
+        $this->assertSame(ReviewResultAttachmentStatus::PendingUpload, $legacy->refresh()->status);
         $this->assertSame($first->id, $original->fresh()->project_review_result_id);
         Storage::disk('local')->assertExists($original->stored_path);
         $this->assertSame(1, $first->attachments()->count());
-        $this->assertSame(1, $second->attachments()->count());
+        $this->assertSame(0, $second->attachments()->count());
         $this->get(route('school-staff.projects.show', ['project' => $project, 'tab' => 'history']))
             ->assertOk()->assertSee('Chứng cứ phiên bản 1')->assertSee('Chứng cứ phiên bản 2');
     }
@@ -611,6 +616,7 @@ class ProjectReviewResultAttachmentTest extends TestCase
         $attachment->save();
         $this->post(route('school-staff.projects.review-results.publish', [$project, $result]), [
             'expected_version' => 1,
+            'confirm_publication' => 1,
         ])->assertSessionHasErrors('review_result');
         $this->assertDatabaseCount('project_review_result_publications', 0);
 
@@ -636,6 +642,7 @@ class ProjectReviewResultAttachmentTest extends TestCase
             ->assertOk()->assertDontSee($afterWrite->original_name)->assertSee('2 tệp đang chờ');
         $this->post(route('school-staff.projects.review-results.publish', [$project, $result]), [
             'expected_version' => 1,
+            'confirm_publication' => 1,
         ])->assertSessionHasErrors('review_result');
         $this->delete($this->deleteUrl($project, $result, $afterWrite))
             ->assertSessionHasErrors('attachments');

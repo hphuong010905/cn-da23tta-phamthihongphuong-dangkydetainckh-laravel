@@ -5,6 +5,7 @@
 @section('content')
     <div class="mx-auto max-w-6xl">
     <a href="{{ route('student.projects.index') }}" class="text-sm font-semibold text-blue-700 hover:underline">← Hồ sơ của tôi</a>
+    <a href="{{ route('execution.show', $project) }}" class="ml-4 inline-block text-sm font-semibold text-blue-700 hover:underline">Văn bản và thực hiện</a>
     <div class="mt-5 flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Hồ sơ #{{ $project->id }}</p>
