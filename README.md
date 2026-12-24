@@ -19,7 +19,7 @@ Xây dựng ứng dụng đăng ký đề tài nghiên cứu khoa học của si
 - thesis/: Tài liệu và báo cáo đồ án
 
 ## Cài đặt
-Xem hướng dẫn trong thư mục setup/.
+[Hướng dẫn cài đặt và khởi tạo CSDL](setup/database/README.md).
 
 ## Thông tin tác giả
 - Họ tên: Phạm Thị Hồng Phương
