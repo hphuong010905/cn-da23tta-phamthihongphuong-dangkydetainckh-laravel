@@ -3,16 +3,14 @@
 @section('title', 'Thông báo')
 
 @section('content')
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <p class="text-xs font-bold uppercase tracking-widest text-blue-700">Tài khoản của tôi</p>
             <h1 class="mt-1 text-2xl font-bold text-site-footer sm:text-3xl">Thông báo</h1>
-            <p class="mt-2 text-sm text-slate-600">Các cập nhật được ghi nhận trong ứng dụng dành cho tài khoản của bạn.</p>
         </div>
         @if ($unreadCount > 0)
             <form method="POST" action="{{ route('notifications.read-all') }}">
                 @csrf
-                <button type="submit" class="min-h-11 rounded-lg border border-blue-300 bg-white px-4 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50">Đánh dấu tất cả đã đọc</button>
+                <button type="submit" class="portal-button-secondary">Đánh dấu tất cả đã đọc</button>
             </form>
         @endif
     </div>
@@ -33,8 +31,8 @@
                     </p>
                     <time class="text-xs text-slate-600" datetime="{{ $notification->created_at?->toIso8601String() }}">{{ $notification->created_at?->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</time>
                 </div>
-                <h2 class="mt-2 break-words text-base font-bold text-slate-900">{{ $notification->data['title'] ?? 'Thông báo' }}</h2>
-                <p class="mt-1 break-words text-sm leading-6 text-slate-700">{{ $notification->data['message'] ?? '' }}</p>
+                <h2 class="portal-card-title mt-2">{{ $notification->data['title'] ?? 'Thông báo' }}</h2>
+                <p class="mt-1 max-w-prose text-slate-700">{{ $notification->data['message'] ?? '' }}</p>
                 <div class="mt-3 flex flex-wrap gap-2">
                     <form method="POST" action="{{ route('notifications.open', $notification->id) }}">
                         @csrf
@@ -49,9 +47,8 @@
                 </div>
             </article>
         @empty
-            <div class="rounded-xl border border-slate-200 bg-white px-5 py-12 text-center shadow-sm">
+            <div class="portal-empty">
                 <p class="font-semibold text-site-footer">Chưa có thông báo</p>
-                <p class="mt-2 text-sm text-slate-600">Các cập nhật liên quan sẽ xuất hiện tại đây sau khi được ghi nhận.</p>
             </div>
         @endforelse
     </div>

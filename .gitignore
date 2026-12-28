@@ -17,6 +17,8 @@
 # Local databases
 **/*.sqlite
 **/*.sqlite-journal
+**/*.sqlite-wal
+**/*.sqlite-shm
 
 # IDE / OS
 .vscode/
@@ -27,10 +29,21 @@ Thumbs.db
 # Sensitive keys
 *.pem
 *.key
+**/auth.json
 
-# Local Codex instructions and prompts
-/AGENTS.md
+# Local AI prompts and internal reference files
 /PROMPTS_CODEX_NCKH.md
+/README_CODEX_CAP_NHAT_2026-11-10.md
+/.nckh-internal/
+/setup/references/
+
+# Database backups kept outside the repository
+/NCKH_Backups/
+/backups/
+*.sql.bak
+*.sql.gz
+*.sql.zip
+*.dump
 
 # Tai lieu phan tich nghiep vu noi bo
 /setup/analysis/*.md

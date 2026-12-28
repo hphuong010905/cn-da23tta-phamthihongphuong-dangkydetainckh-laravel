@@ -11,9 +11,9 @@
     <a href="#noi-dung" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3">Đến nội dung chính</a>
     <x-site.header />
 
-    <main id="noi-dung" class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8" tabindex="-1">
+    <main id="noi-dung" class="portal-container flex-1 py-6 sm:py-8" tabindex="-1">
         @if (session('status'))
-            <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">{{ session('status') }}</div>
+            <div class="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-900" role="status">{{ session('status') }}</div>
         @endif
         @yield('content')
     </main>

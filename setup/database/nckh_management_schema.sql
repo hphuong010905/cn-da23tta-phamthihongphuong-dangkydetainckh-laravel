@@ -1,3 +1,6 @@
+-- NCKH MySQL 8.0.30 schema, 2026-12-28. Baseline: 51 Laravel migrations.
+-- Structure only. Import into a new, empty database.
+
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -416,6 +419,7 @@ CREATE TABLE `project_documents` (
   `version_number` int unsigned NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `product_classifications` json DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `project_documents_project_id_version_number_unique` (`project_id`,`version_number`),
   UNIQUE KEY `project_documents_stored_path_unique` (`stored_path`),
@@ -1015,8 +1019,12 @@ CREATE TABLE `users` (
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
   `account_status_changed_at` timestamp(6) NULL DEFAULT NULL,
   `account_status_changed_by_user_id` bigint unsigned DEFAULT NULL,
+  `student_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `class_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `password_version` bigint unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `users_email_unique` (`email`),
+  UNIQUE KEY `users_student_code_unique` (`student_code`),
   KEY `users_approved_by_user_id_foreign` (`approved_by_user_id`),
   KEY `users_account_status_actor_fk` (`account_status_changed_by_user_id`),
   CONSTRAINT `users_account_status_actor_fk` FOREIGN KEY (`account_status_changed_by_user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,

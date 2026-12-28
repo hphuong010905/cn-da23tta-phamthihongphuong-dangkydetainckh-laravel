@@ -3,16 +3,24 @@
 @section('title', 'Hồ sơ đề tài #' . $project->id)
 
 @section('content')
-    <div class="mx-auto max-w-6xl">
-    <a href="{{ route('student.projects.index') }}" class="text-sm font-semibold text-blue-700 hover:underline">← Hồ sơ của tôi</a>
-    <a href="{{ route('execution.show', $project) }}" class="ml-4 inline-block text-sm font-semibold text-blue-700 hover:underline">Văn bản và thực hiện</a>
-    <div class="mt-5 flex flex-wrap items-start justify-between gap-3">
+    <div>
+    <nav class="flex flex-wrap gap-x-5 gap-y-1" aria-label="Liên kết hồ sơ">
+        <a href="{{ route('student.projects.index') }}" class="portal-action-link">← Hồ sơ của tôi</a>
+        <a href="{{ route('execution.show', $project) }}" class="portal-action-link">Văn bản và thực hiện</a>
+    </nav>
+    <div class="portal-panel mt-2 grid gap-3">
         <div class="min-w-0">
-            <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Hồ sơ #{{ $project->id }}</p>
-            <h1 class="mt-2 break-words text-2xl font-bold text-slate-900 sm:text-3xl">{{ $project->title }}</h1>
-            <p class="mt-2 text-sm text-slate-600">Gửi lúc {{ $project->submitted_at->format('d/m/Y H:i') }}</p>
+            <p class="portal-meta font-medium">Hồ sơ #{{ $project->id }}</p>
+            <h1 class="mt-1 font-bold text-site-footer">{{ $project->title }}</h1>
+            <x-site.project-products :products="$productLabels" class="mt-2" />
+            <p class="portal-meta mt-2">Gửi lúc {{ $project->submitted_at->format('d/m/Y H:i') }}
+                @if ($project->current_due_on) · Hạn thực hiện {{ $project->current_due_on->format('d/m/Y') }} @endif
+            </p>
         </div>
-        <x-site.project-status :status="$project->status" class="py-2 text-sm" />
+        <div role="group" class="flex flex-wrap items-center gap-2" aria-label="Trạng thái hồ sơ và giai đoạn đề tài">
+            <x-site.project-status :status="$project->status" />
+            <x-site.project-stage :stage="$project->lifecycle_stage" />
+        </div>
     </div>
 
     @if ($project->status === \App\Enums\ProjectStatus::SupplementationRequested && $project->openRevisionRequest)
@@ -24,6 +32,7 @@
             <form method="POST" action="{{ route('student.projects.revisions.store', $project) }}" enctype="multipart/form-data" class="mt-5 space-y-3 border-t border-amber-200 pt-5">
                 @csrf
                 <div>
+                    <x-site.product-form :enabled="$productsReady" :classifications="$project->documents->sortByDesc('version_number')->first()?->product_classifications ?? []" />
                     <label for="proposal_file" class="block text-sm font-medium text-amber-900">Tệp thuyết minh mới (PDF hoặc DOCX, tối đa 10 MiB)</label>
                     <input id="proposal_file" name="proposal_file" type="file" accept=".pdf,.docx" required class="mt-2 block w-full min-w-0 rounded-xl border border-amber-300 bg-white p-2.5 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-semibold file:text-blue-700 focus:outline-2 focus:outline-blue-600">
                     @error('proposal_file') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
@@ -115,7 +124,7 @@
 
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h2 class="text-xl font-semibold text-slate-900">Người tham gia</h2>
+            <h2 class="portal-section-title">Người tham gia</h2>
             <dl class="mt-4 space-y-3 text-sm">
                 <div><dt class="font-semibold text-slate-700">Chủ nhiệm</dt><dd class="mt-1 break-words text-slate-600">{{ $project->principalStudent->name }} ({{ $project->principalStudent->email }})</dd></div>
                 <div><dt class="font-semibold text-slate-700">Giảng viên hướng dẫn</dt><dd class="mt-1 break-words text-slate-600">{{ $project->supervisorLecturer->name }} ({{ $project->supervisorLecturer->email }})</dd></div>
@@ -131,7 +140,7 @@
         </section>
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h2 class="text-xl font-semibold text-slate-900">Tệp thuyết minh</h2>
+            <h2 class="portal-section-title">Tệp thuyết minh</h2>
             @if ($currentDocument)
                 <p class="mt-4 break-all text-sm font-medium text-slate-800">{{ $currentDocument->original_name }}</p>
                 <p class="mt-1 text-xs text-slate-600">Phiên bản {{ $currentDocument->version_number }} · {{ number_format($currentDocument->size_bytes / 1024, 1) }} KiB</p>

@@ -4,7 +4,11 @@ Chọn **một** trong hai cách khởi tạo trên MySQL 8. Cách A phù hợp 
 
 ## Bản SQL bàn giao
 
-[nckh_management_schema.sql](nckh_management_schema.sql) được xuất bằng `mysqldump` từ MySQL 8.0.30 ngày 17/12/2026. Bản xuất có 36 bảng nghiệp vụ và 8 bảng kỹ thuật, tổng cộng 468 cột, 44 khóa chính, 113 khóa ngoại, 42 ràng buộc UNIQUE ngoài khóa chính và 127 index không duy nhất. Các bảng dùng InnoDB, charset `utf8mb4` và collation `utf8mb4_unicode_ci`.
+[nckh_management_schema.sql](nckh_management_schema.sql) được xuất trực tiếp bằng `mysqldump` từ MySQL 8.0.30 sau nâng cấp ngày 28/12/2026. Bản xuất có 36 bảng nghiệp vụ và 8 bảng kỹ thuật, tổng cộng 472 cột, 44 khóa chính, 113 khóa ngoại, 43 ràng buộc UNIQUE ngoài khóa chính và 127 index không duy nhất. Các bảng dùng InnoDB, charset `utf8mb4` và collation `utf8mb4_unicode_ci`.
+
+**Mốc bàn giao ngày 28/12/2026.** SQL cấu trúc, mã nguồn và MySQL vận hành đã đồng bộ tại **51 migration Ran, 0 Pending**. Bản xuất bao gồm hồ sơ cá nhân, chỉ mục duy nhất cho mã số sinh viên và trường JSON phân loại sản phẩm.
+
+SHA-256 của bản SQL mốc 51 là `ffd156848f2cbc0ba3cfb3f08a8ac927f63d3bbac917c7a4f1a06b14a8680295`.
 
 File chỉ chứa cấu trúc. Bảng `migrations` và các bảng ứng dụng đều rỗng sau khi nhập. Bộ đếm AUTO_INCREMENT ở thời điểm sao lưu đã được bỏ khỏi bản bàn giao. Các cột AUTO_INCREMENT vẫn giữ nguyên.
 
@@ -39,7 +43,7 @@ php artisan migrate --database=mysql
 php artisan migrate:status --database=mysql
 ```
 
-Ở phiên bản bàn giao, kết quả là **48 Ran, 0 Pending**. Schema dựng theo cách này đã được đối chiếu với bản SQL xuất từ MySQL.
+Với mã nguồn hiện tại, kết quả trên MySQL cài mới là **51 Ran, 0 Pending** và **44 bảng**. Laravel tạo đầy đủ schema từ các migration. Dùng Cách A ngay từ database rỗng.
 
 ## Cách B — Nhập SQL và ghi nhận lịch sử migration
 
@@ -64,7 +68,7 @@ php artisan migrate:status --database=mysql
    SOURCE setup/database/nckh_management_schema.sql
    ```
 
-4. Khi nhập thành công, chạy `SELECT COUNT(*) FROM migrations;` và xác nhận kết quả bằng 0. Chạy khối SQL sau trong một phiên cài đặt duy nhất để ghi nhận đúng 48 migration đã có trong schema. Các dòng lịch sử dùng batch 1 và lệnh trả về `migrations_registered = 48`. Chạy lại trên lịch sử vừa ghi sẽ trả về 0.
+4. Khi nhập thành công, chạy `SELECT COUNT(*) FROM migrations;` và xác nhận kết quả bằng 0. Chạy khối SQL sau trong một phiên cài đặt duy nhất để ghi nhận đúng 51 migration đã có trong schema. Các dòng lịch sử dùng batch 1 và lệnh trả về `migrations_registered = 51`. Chạy lại trên lịch sử vừa ghi sẽ trả về 0.
 
 ```sql
 INSERT INTO migrations (migration, batch)
@@ -165,6 +169,12 @@ FROM (
     SELECT '2026_12_16_000025_add_reference_template_publication_actors'
     UNION ALL
     SELECT '2026_12_16_000026_add_account_status_to_users'
+    UNION ALL
+    SELECT '2026_12_21_000001_add_profile_and_password_version_to_users_table'
+    UNION ALL
+    SELECT '2026_12_24_000001_add_product_classifications_to_project_documents_table'
+    UNION ALL
+    SELECT '2026_12_28_000001_add_unique_student_code_to_users_table'
 ) AS baseline
 WHERE (SELECT COUNT(*) FROM migrations) = 0
   AND (
@@ -176,7 +186,22 @@ WHERE (SELECT COUNT(*) FROM migrations) = 0
     SELECT COUNT(*)
     FROM information_schema.columns
     WHERE table_schema = DATABASE()
-  ) = 468;
+  ) = 472
+  AND (
+    SELECT COUNT(*) FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'users'
+      AND column_name IN ('student_code', 'class_name', 'password_version')
+  ) = 3
+  AND EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'project_documents'
+      AND column_name = 'product_classifications' AND data_type = 'json' AND is_nullable = 'YES'
+  )
+  AND EXISTS (
+    SELECT 1 FROM information_schema.statistics
+    WHERE table_schema = DATABASE() AND table_name = 'users'
+      AND index_name = 'users_student_code_unique' AND column_name = 'student_code' AND non_unique = 0
+  );
 SELECT ROW_COUNT() AS migrations_registered;
 ```
 
@@ -186,7 +211,11 @@ SELECT ROW_COUNT() AS migrations_registered;
    php artisan migrate:status --database=mysql
    ```
 
-   Ở phiên bản bàn giao, kết quả phải là **48 Ran, 0 Pending**. Khi nâng cấp mã nguồn về sau, kiểm tra các migration mới ở trạng thái Pending trước khi áp dụng. 48 dòng batch 1 là mốc khởi tạo bằng SQL. Tránh dùng rollback cho batch này vì rollback sẽ gọi `down()` của các migration tạo schema.
+   Kết quả phải là **51 Ran, 0 Pending**, **44 bảng**, **472 cột**. Schema đã hiện diện sau khi nhập SQL và ghi nhận đủ lịch sử, nên hoàn tất cài đặt tại đây. 51 dòng batch 1 là mốc khởi tạo từ SQL. Rollback batch này sẽ gọi `down()` của các migration tạo schema. Chỉ dùng bản sao lưu hoặc cơ sở dữ liệu thử khi kiểm tra khôi phục.
+
+## Nâng cấp cơ sở dữ liệu đang vận hành
+
+Các bước trên dành cho cơ sở dữ liệu cài mới. Với môi trường đã có dữ liệu, dùng `php artisan migrate:status --database=mysql` để xem mốc thực tế. Trước khi áp dụng migration đã duyệt, sao lưu SQL ra ngoài Git và kiểm tra SQL dự kiến bằng `migrate --pretend` cho đúng phạm vi. Chuyển sang bản SQL bàn giao mới sau khi các migration cần thiết đã áp dụng và schema thực tế đã được xác minh.
 
 ## Bản sao đầy đủ
 

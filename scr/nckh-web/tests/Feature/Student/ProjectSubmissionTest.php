@@ -440,6 +440,7 @@ class ProjectSubmissionTest extends TestCase
             'title' => 'Đề tài kiểm thử',
             'supervisor_lecturer_id' => $lecturer->id,
             'proposal_file' => UploadedFile::fake()->create('proposal.pdf', 100, 'application/pdf'),
+            'product_classifications' => [['type' => 'software']],
         ], $overrides);
     }
 }

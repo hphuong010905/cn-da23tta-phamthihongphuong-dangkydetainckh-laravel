@@ -11,6 +11,8 @@ class EnsureAccountIsActive
 {
     public const SESSION_KEY = 'account_status_stamp';
 
+    public const PASSWORD_VERSION_KEY = 'account_password_version';
+
     public function handle(Request $request, Closure $next): Response
     {
         $guard = Auth::guard('web');
@@ -22,10 +24,16 @@ class EnsureAccountIsActive
 
         $stamp = $user->accountStatusStamp();
         $sessionStamp = $request->session()->get(self::SESSION_KEY);
+        $passwordVersion = $user->passwordVersion() ?? 0;
+        $sessionMatches = $stamp === $sessionStamp
+            && $passwordVersion === $request->session()->get(self::PASSWORD_VERSION_KEY, 0);
 
-        // A valid remember cookie starts a new session. A lock or unlock rotates its token.
-        if (! $user->isLocked() && ($stamp === $sessionStamp || ($sessionStamp === null && $guard->viaRemember()))) {
-            $request->session()->put(self::SESSION_KEY, $stamp);
+        // A valid remember cookie can start a new session. Account locks and password changes rotate its token.
+        if (! $user->isLocked() && ($sessionMatches || ($sessionStamp === null && $guard->viaRemember()))) {
+            $request->session()->put([
+                self::SESSION_KEY => $stamp,
+                self::PASSWORD_VERSION_KEY => $passwordVersion,
+            ]);
 
             return $next($request);
         }

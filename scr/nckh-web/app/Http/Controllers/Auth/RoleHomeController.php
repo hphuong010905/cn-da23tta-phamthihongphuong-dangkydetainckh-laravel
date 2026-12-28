@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Services\Projects\StudentResearchOverview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,9 +28,9 @@ class RoleHomeController extends Controller
         };
     }
 
-    public function student(): View
+    public function student(Request $request, StudentResearchOverview $overview): View
     {
-        return $this->show(UserRole::Student);
+        return view('auth.role-home', ['role' => UserRole::Student, 'overview' => $overview->forStudent($request->user())]);
     }
 
     public function lecturer(): View

@@ -3,6 +3,7 @@
 use App\Enums\UserRole;
 use App\Http\Controllers\Accounts\AccountStatusController;
 use App\Http\Controllers\Accounts\LecturerApprovalController;
+use App\Http\Controllers\Accounts\ProfileController;
 use App\Http\Controllers\Accounts\SchoolStaffController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Projects\ExecutionDocumentController;
 use App\Http\Controllers\Projects\AcceptanceController;
 use App\Http\Controllers\Projects\ExtensionController;
 use App\Http\Controllers\Projects\ProgressController;
+use App\Http\Controllers\Projects\ResearchStatisticsController;
 use App\Http\Controllers\Projects\ReferenceTemplateController;
 use App\Http\Controllers\Projects\PostReviewCompletionController;
 use App\Http\Controllers\SchoolStaff\ProjectController as SchoolStaffProjectController;
@@ -56,6 +58,12 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')->name('verification.send');
 
     Route::get('/app', [RoleHomeController::class, 'index'])->name('home');
+
+    Route::middleware(EnsureUserHasAnyRole::class)->group(function () {
+        Route::get('/app/profile', [ProfileController::class, 'show'])->name('account.profile');
+        Route::patch('/app/profile/password', [ProfileController::class, 'updatePassword'])
+            ->middleware('throttle:5,1,profile-password:')->name('account.password.update');
+    });
 
     Route::prefix('/app/acceptance/{project}')->name('acceptance.')
         ->where(array_fill_keys(['project', 'application', 'result', 'submission', 'document', 'attachment', 'link'], '[0-9]+'))
@@ -176,6 +184,19 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::SchoolStaff->value])
         ->get('/app/school-staff', [RoleHomeController::class, 'schoolStaff'])->name('app.school-staff');
 
+    Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::Lecturer->value, EnsureAccountIsApproved::class])
+        ->prefix('/app/lecturer/statistics')->name('lecturer.statistics.')->group(function () {
+            Route::get('/', [ResearchStatisticsController::class, 'index'])->name('index');
+            Route::get('/export', [ResearchStatisticsController::class, 'export'])->name('export');
+        });
+
+    Route::middleware(['verified', EnsureUserHasRole::class.':'.UserRole::SchoolStaff->value])
+        ->prefix('/app/school-staff/statistics')->name('staff.statistics.')->group(function () {
+            Route::get('/', [ResearchStatisticsController::class, 'index'])->name('index');
+            Route::get('/export/{report}', [ResearchStatisticsController::class, 'export'])
+                ->whereIn('report', array_keys(ResearchStatisticsController::REPORTS))->name('export');
+        });
+
     Route::prefix('/app/school-staff/bieu-mau')->name('staff.templates.')
         ->middleware(['verified', EnsureUserHasRole::class.':'.UserRole::SchoolStaff->value])
         ->group(function () {
@@ -252,6 +273,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/app/admin/lecturers/{lecturer}/approve', [LecturerApprovalController::class, 'approve'])
                 ->name('admin.lecturers.approve');
             Route::get('/app/admin/accounts', [AccountStatusController::class, 'index'])->name('admin.accounts.index');
+            Route::get('/app/admin/accounts/export', [AccountStatusController::class, 'export'])->name('admin.accounts.export');
             Route::post('/app/admin/accounts/{account}/lock', [AccountStatusController::class, 'lock'])->name('admin.accounts.lock');
             Route::post('/app/admin/accounts/{account}/unlock', [AccountStatusController::class, 'unlock'])->name('admin.accounts.unlock');
             Route::get('/app/admin/staff', [SchoolStaffController::class, 'index'])->name('admin.staff.index');

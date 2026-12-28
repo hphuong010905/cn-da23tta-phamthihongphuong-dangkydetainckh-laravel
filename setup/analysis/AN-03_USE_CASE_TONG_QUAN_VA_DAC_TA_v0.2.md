@@ -17,7 +17,7 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 
 | UC | Mục tiêu | FR | Module/mức source |
 |---|---|---|---|
-| UC-01 | Đăng nhập/đăng xuất | FR-01,02 | BE-01/Có |
+| UC-01 | Đăng ký, xác minh, đăng nhập, đăng xuất và quản lý mật khẩu cá nhân | FR-01,02 | Có |
 | UC-02 | Đăng ký và gửi hồ sơ trực tiếp | FR-04,05,06 | BE-02/Có |
 | UC-03 | Tra cứu hồ sơ của mình | FR-07 | BE-02/Có |
 | UC-04 | Tiếp nhận/yêu cầu bổ sung trước tiếp nhận | FR-08,09,15 | BE-03B/Có |
@@ -25,9 +25,9 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 | UC-06 | Ghi nhận và công bố riêng kết quả hội đồng | FR-10,15 | BE-04B/Có |
 | UC-07 | Xem thông báo và kết quả được công bố | FR-07,12 | NT-01/BE-04B/Có cho sự kiện hiện tại |
 | UC-08 | Quản lý/tải biểu mẫu tham khảo | FR-13 | Có (BR-XN-18) |
-| UC-09 | Quản trị tài khoản và vai trò | FR-02,03 | BE-01/BE-03A/Một phần |
+| UC-09 | Quản trị tài khoản và trạng thái | FR-02,03 | Có |
 | UC-10 | Giảng viên tra cứu đề tài hướng dẫn | FR-14 | Chưa; UC-ADD-04 nhập vào đây |
-| UC-11 | Xem thống kê hồ sơ | FR-16 | Chưa |
+| UC-11 | Xem tổng quan, thống kê và kết xuất XLSX theo phạm vi | FR-16 | Có trong source |
 | UC-12 | Cán bộ tìm kiếm/lọc hồ sơ | FR-08 | Có ở mức màn hình hiện tại |
 | UC-13 | Hoàn thiện thuyết minh sau hội đồng | FR-17,18,19 | BE-04C/Có, migration hoàn thiện Pending trên MySQL thật |
 | UC-14 | Ghi nhận, công bố và tra cứu quyết định đã ban hành | FR-20,22 | BE-05/Có |
@@ -40,16 +40,17 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 
 ## Đặc tả tóm tắt các luồng hiện có
 
-### UC-01 — Đăng nhập/đăng xuất
+### UC-01 — Xác thực và quản lý mật khẩu cá nhân
 
 - **Tác nhân/tiền điều kiện:** người có tài khoản hợp lệ; đăng xuất cần phiên đăng nhập.
 - **Luồng chính:** nhập email/mật khẩu → server xác thực và tạo phiên → điều hướng khu vực theo role; khi đăng xuất, server hủy phiên.
-- **Ngoại lệ/hậu điều kiện:** sai thông tin hoặc tài khoản chưa đủ điều kiện thì từ chối khu vực nghiệp vụ; logout xong route bảo vệ yêu cầu xác thực lại. BE-01 còn có đăng ký Web student/lecturer và xác minh email; trường role được gán phía server, lecturer cần admin duyệt.
+- **Ngoại lệ/hậu điều kiện:** sai thông tin hoặc tài khoản chưa đủ điều kiện thì từ chối khu vực nghiệp vụ; logout xong route bảo vệ yêu cầu xác thực lại. Đăng ký Web cho sinh viên và giảng viên gán vai trò ở máy chủ. Sinh viên mới khai bắt buộc mã số sinh viên duy nhất và lớp. Giảng viên cần được quản trị viên xác nhận sau xác minh email.
+- **Hồ sơ và mật khẩu.** Người dùng xem thông tin của mình và đổi mật khẩu bằng mật khẩu hiện tại. Sinh viên xem mã số và lớp dưới dạng chỉ đọc. Sau đổi mật khẩu, hệ thống vô hiệu phiên cũ và yêu cầu đăng nhập lại.
 
 ### UC-02 — Đăng ký và gửi hồ sơ trực tiếp
 
 - **Tác nhân/tiền điều kiện:** student đã đăng nhập, xác minh email; có lecturer đã xác minh và được duyệt.
-- **Luồng chính:** nhập đề tài, nhóm, chọn giảng viên, chọn đúng một tệp → server kiểm tra → tạo project/member/document trong transaction → chuyển đến chi tiết hồ sơ.
+- **Luồng chính:** nhập đề tài và nhóm, chọn giảng viên, chọn loại sản phẩm dự kiến, nhập số lượng nếu có và chọn đúng một tệp → server kiểm tra → tạo project/member/document trong transaction → chuyển đến chi tiết hồ sơ.
 - **Ngoại lệ/hậu điều kiện:** sai dữ liệu, file hoặc lecturer thì không lưu; lỗi DB sau khi ghi file phải dọn file. Không có bản nháp; chủ nhiệm lấy từ session. Không có idempotency token bền vững ở BE-02.
 
 ### UC-03 — Tra cứu hồ sơ của mình
@@ -67,7 +68,7 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 ### UC-05 — Sinh viên bổ sung theo yêu cầu
 
 - **Tác nhân/tiền điều kiện:** student là chủ nhiệm; yêu cầu BE-03B còn hiệu lực.
-- **Luồng chính:** xem yêu cầu → gửi tệp thuyết minh phiên bản mới → server lưu lịch sử, cập nhật dữ liệu theo transition đã chốt và thông báo cán bộ.
+- **Luồng chính:** xem yêu cầu → gửi tệp thuyết minh phiên bản mới và cập nhật loại sản phẩm nếu cần → server lưu lịch sử, cập nhật dữ liệu theo transition đã chốt và thông báo cán bộ.
 - **Ngoại lệ/hậu điều kiện:** không có yêu cầu, sai chủ nhiệm hoặc file lỗi thì từ chối. Bản cũ vẫn còn. Hoàn thiện sau hội đồng thuộc UC-13.
 
 ### UC-06 — Ghi nhận và công bố kết quả hội đồng
@@ -91,20 +92,23 @@ Hội đồng, Hiệu trưởng và Phòng KHCN không có tài khoản/Use Case
 ### UC-09 — Quản trị tài khoản và vai trò
 
 - **Tác nhân/tiền điều kiện:** admin đã xác minh email.
-- **Luồng chính hiện có:** xem lecturer đã xác minh đang chờ → xác nhận, lưu người/thời điểm duyệt; cấp `school_staff` bằng luồng nội bộ đã có.
-- **Ngoại lệ/hậu điều kiện:** user không phải lecturer hoặc request cố gửi role/approval bị từ chối; màn hình quản trị tổng quát mọi role chưa có.
+- **Luồng chính.** Quản trị viên xem giảng viên đã xác minh đang chờ, xác nhận và ghi nhận người xử lý. Quản trị viên cấp `school_staff` nội bộ, lọc danh sách và khóa hoặc mở khóa tài khoản theo điều kiện hiện hành.
+- **Ngoại lệ và hậu điều kiện.** Yêu cầu duyệt sai đối tượng, tự cấp vai trò hoặc tự khóa tài khoản bị từ chối. Hệ thống bảo vệ tài khoản quản trị viên cuối còn hoạt động. Khóa tài khoản vô hiệu phiên cũ.
 
 ### UC-10 — Giảng viên tra cứu đề tài hướng dẫn
 
 - **Tác nhân/tiền điều kiện dự kiến:** lecturer đã xác minh và được admin duyệt, có quan hệ hướng dẫn.
 - **Luồng chính dự kiến:** xem danh sách → mở hồ sơ được phân công với các thông tin cho phép.
-- **Ngoại lệ/hậu điều kiện:** hồ sơ không thuộc `supervisor_lecturer_id` bị chặn; không suy ra quyền duyệt hội đồng. Hiện source mới có trang khu vực role, chưa có luồng tra cứu.
+- **Ngoại lệ và hậu điều kiện.** Hồ sơ ngoài phạm vi `supervisor_lecturer_id` bị chặn. Danh sách đề tài hướng dẫn có bộ lọc loại sản phẩm. Quyền thống kê và kết xuất thuộc UC-11.
 
-### UC-11 — Xem thống kê hồ sơ
+### UC-11 — Xem tổng quan, thống kê và kết xuất theo phạm vi
 
-- **Tác nhân/tiền điều kiện dự kiến:** school_staff hợp lệ; kỳ/chỉ tiêu đã được chốt.
-- **Luồng chính dự kiến:** chọn phạm vi → hệ thống tổng hợp số liệu cơ bản.
-- **Ngoại lệ/hậu điều kiện:** chưa có source nghiệp vụ; không tự đặt định nghĩa trạng thái hoặc kỳ thống kê.
+- **Tác nhân và tiền điều kiện.** Sinh viên, GVHD đã được duyệt, cán bộ NCKH hoặc quản trị viên đăng nhập hợp lệ và đã xác minh email.
+- **Luồng sinh viên.** Mở trang chủ để xem chỉ số chủ nhiệm và thành viên, hồ sơ chờ xử lý, công việc tiếp theo và kỳ sắp đến hạn. Chỉ chủ nhiệm nhận gợi ý thao tác nộp.
+- **Luồng GVHD.** Mở Thống kê, chọn thời gian, giai đoạn, sản phẩm hoặc chủ nhiệm, xem danh sách thuộc phạm vi hướng dẫn và xuất XLSX.
+- **Luồng cán bộ.** Chọn một trong bốn nhóm thống kê, lọc dữ liệu và mở hồ sơ chi tiết hoặc tải một trong năm tệp XLSX. Đề tài có thể xuất hiện ở nhiều nhóm sản phẩm hoặc kỳ, tổng đề tài vẫn đếm duy nhất.
+- **Luồng quản trị viên.** Mở Trạng thái tài khoản, lọc theo tên, email, vai trò, trạng thái, xác minh và xác nhận giảng viên, rồi xuất XLSX từ cùng bộ lọc.
+- **Ngoại lệ và hậu điều kiện.** Khi dữ liệu rỗng, hiển thị danh sách rỗng và số liệu bằng 0. Từ chối URL khác vai trò. Chỉ xuất trường được phép và kết quả đã công bố. Tệp tải về bao phủ toàn bộ kết quả lọc.
 
 ### UC-12 — Tìm kiếm và lọc hồ sơ quản lý
 

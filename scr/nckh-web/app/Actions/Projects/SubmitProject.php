@@ -6,6 +6,7 @@ use App\Enums\ProjectStatus;
 use App\Enums\InAppNotificationType;
 use App\Enums\UserRole;
 use App\Models\Project;
+use App\Models\ProjectDocument;
 use App\Models\ProjectMember;
 use App\Models\User;
 use App\Services\Notifications\InAppNotificationPublisher;
@@ -98,7 +99,7 @@ class SubmitProject
                     'mime_type' => $file->getMimeType(),
                     'size_bytes' => $file->getSize(),
                     'version_number' => 1,
-                ]);
+                ] + ProjectDocument::productAttributes($data['product_classifications'] ?? null));
 
                 $project->statusHistories()->create([
                     'from_status' => null,

@@ -24,18 +24,23 @@
         }
     @endphp
 
-    <div class="mx-auto max-w-6xl space-y-5">
-        <a href="{{ route('school-staff.projects.index') }}" class="inline-flex text-sm font-semibold text-blue-700 hover:underline">← Danh sách hồ sơ</a>
-        <a href="{{ route('execution.show', $project) }}" class="ml-4 inline-block text-sm font-semibold text-blue-700 hover:underline">Văn bản và thực hiện</a>
+    <div class="space-y-4">
+        <div class="flex flex-wrap gap-x-5 gap-y-1">
+            <a href="{{ route('school-staff.projects.index') }}" class="portal-action-link">← Danh sách hồ sơ</a>
+            <a href="{{ route('execution.show', $project) }}" class="portal-action-link">Văn bản và thực hiện</a>
+        </div>
 
-        <header class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <header class="portal-panel">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0 flex-1">
-                    <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Hồ sơ #{{ $project->id }}</p>
-                    <h1 class="mt-1 break-words text-xl font-bold text-slate-900 sm:text-2xl">{{ $project->title }}</h1>
+                    <p class="portal-meta font-medium">Hồ sơ #{{ $project->id }}</p>
+                    <h1 class="mt-1 font-bold text-site-footer">{{ $project->title }}</h1>
                     <p class="mt-2 text-xs text-slate-600">Gửi lần đầu: {{ $project->submitted_at->format('d/m/Y H:i') }}</p>
                 </div>
-                <x-site.project-status :status="$project->status" />
+                <div role="group" class="flex flex-wrap items-center gap-2" aria-label="Trạng thái hồ sơ và giai đoạn đề tài">
+                    <x-site.project-status :status="$project->status" />
+                    <x-site.project-stage :stage="$project->lifecycle_stage" />
+                </div>
             </div>
             <dl class="mt-4 grid min-w-0 gap-2 border-t border-slate-200 pt-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div class="min-w-0"><dt class="text-xs font-semibold text-slate-500">Chủ nhiệm</dt><dd class="mt-1 break-words font-medium text-slate-800">{{ $project->principalStudent->name }}</dd></div>
@@ -45,15 +50,11 @@
             </dl>
         </header>
 
-        <nav class="flex min-w-0 gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1 shadow-sm" aria-label="Nội dung hồ sơ">
+        <nav class="grid min-w-0 grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white p-1 text-slate-700" aria-label="Nội dung hồ sơ">
             @foreach (['overview' => 'Tổng quan', 'review' => 'Thẩm định', 'history' => 'Lịch sử'] as $tabId => $tabLabel)
                 <a href="{{ route('school-staff.projects.show', ['project' => $project, 'tab' => $tabId]) }}"
                     @if ($activeTab === $tabId) aria-current="page" @endif
-                    @class([
-                        'min-h-11 min-w-24 flex-1 rounded-xl px-3 py-2.5 text-center text-sm font-semibold transition-colors',
-                        'bg-blue-600 text-white' => $activeTab === $tabId,
-                        'text-slate-700 hover:bg-blue-50 hover:text-blue-800' => $activeTab !== $tabId,
-                    ])>{{ $tabLabel }}</a>
+                    class="portal-nav-link flex min-h-11 min-w-0 items-center justify-center px-2 py-2 text-center text-[0.9375rem] font-semibold">{{ $tabLabel }}</a>
             @endforeach
         </nav>
 

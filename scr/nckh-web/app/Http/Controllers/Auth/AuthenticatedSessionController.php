@@ -52,7 +52,10 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
-        $request->session()->put(EnsureAccountIsActive::SESSION_KEY, $request->user()->accountStatusStamp());
+        $request->session()->put([
+            EnsureAccountIsActive::SESSION_KEY => $request->user()->accountStatusStamp(),
+            EnsureAccountIsActive::PASSWORD_VERSION_KEY => $request->user()->passwordVersion() ?? 0,
+        ]);
 
         return redirect()->intended(route('home'));
     }

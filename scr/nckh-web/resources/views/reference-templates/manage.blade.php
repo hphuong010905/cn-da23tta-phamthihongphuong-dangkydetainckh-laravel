@@ -3,7 +3,7 @@
 @section('title', 'Quản lý biểu mẫu')
 
 @section('content')
-    <h1 class="text-2xl font-bold text-site-footer sm:text-3xl">Quản lý biểu mẫu</h1>
+    <h1 class="font-bold text-site-footer">Quản lý biểu mẫu</h1>
 
     @if ($errors->any())
         <ul class="mt-4 list-inside list-disc rounded-xl bg-red-50 p-4 text-red-800" role="alert">
@@ -13,7 +13,7 @@
         </ul>
     @endif
 
-    <details class="my-5 rounded-xl border border-blue-200 bg-white p-4" @if (old('_template_form') === 'create') open @endif>
+    <details class="portal-panel my-5" @if (old('_template_form') === 'create') open @endif>
         <summary class="min-h-11 cursor-pointer py-2 font-semibold text-blue-700">Thêm biểu mẫu</summary>
         <form method="POST" action="{{ route('staff.templates.store') }}" enctype="multipart/form-data"
               class="mt-3 grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2">
@@ -38,13 +38,13 @@
                 $editKey = 'edit-'.$head->id;
             @endphp
 
-            <article class="min-w-0 rounded-xl border border-slate-200 bg-white p-4 [overflow-wrap:anywhere] sm:p-5">
+            <article class="portal-panel">
                 <header class="flex flex-wrap items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <h2 class="text-lg font-bold text-slate-900">{{ $head->template_name }}</h2>
+                        <h2 class="portal-card-title">{{ $head->template_name }}</h2>
                         <p class="mt-1 text-sm text-slate-600">{{ $head->template_code }} · {{ $head->category }}</p>
                     </div>
-                    <span @class(['rounded-lg px-2 py-1 text-xs font-semibold',
+                    <span @class(['portal-pill',
                         'bg-emerald-50 text-emerald-800' => $published, 'bg-amber-50 text-amber-800' => ! $published])>
                         @if ($published)
                             Đang công bố · v{{ $published->version_number }}
@@ -80,7 +80,7 @@
                             onsubmit="return window.confirm('Xóa biểu mẫu khỏi danh sách công khai? Các phiên bản và tệp vẫn được lưu trong lịch sử.')">
                             @csrf
                             @method('DELETE')
-                            <button class="inline-flex min-h-11 items-center rounded-lg border border-red-200 px-3 text-sm font-semibold text-red-700 hover:bg-red-50">Xóa</button>
+                            <button class="portal-button-danger">Xóa</button>
                         </form>
                     @endif
                 </div>
@@ -124,7 +124,7 @@
                 </details>
             </article>
         @empty
-            <p class="text-slate-600">Chưa tải lên biểu mẫu.</p>
+            <p class="portal-empty">Chưa tải lên biểu mẫu.</p>
         @endforelse
     </div>
 

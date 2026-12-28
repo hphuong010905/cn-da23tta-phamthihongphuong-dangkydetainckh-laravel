@@ -14,7 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'password_version'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -28,6 +28,13 @@ class User extends Authenticatable implements MustVerifyEmail
     public function accountStatusStamp(): ?string
     {
         return $this->getRawOriginal('account_status_changed_at');
+    }
+
+    public function passwordVersion(): ?int
+    {
+        $version = $this->getRawOriginal('password_version');
+
+        return $version === null ? null : (int) $version;
     }
 
     public function accountStatusChangedBy(): BelongsTo

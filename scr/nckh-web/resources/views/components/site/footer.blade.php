@@ -1,27 +1,33 @@
-<footer class="border-t border-blue-950/20 bg-site-footer text-white">
-    <div class="mx-auto grid w-full max-w-7xl gap-7 px-4 py-7 text-sm sm:grid-cols-2 sm:px-6 lg:grid-cols-3 lg:px-8">
+<footer id="lien-he" class="border-t border-blue-950/20 bg-site-footer text-white">
+    <div class="portal-container grid gap-6 py-6 md:grid-cols-3">
         <div>
             <x-site.brand compact inverse />
-            <p class="mt-2 text-blue-100">Đại học Trà Vinh</p>
+            <p class="mt-2 text-sm text-blue-100">Đại học Trà Vinh</p>
         </div>
         <nav aria-label="Liên kết nhanh">
             <h2 class="font-semibold text-white">Liên kết nhanh</h2>
-            <div class="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-blue-100">
-                <a href="{{ route('public.home') }}" class="hover:text-white hover:underline">Trang chủ</a>
-                <a href="{{ route('templates.index') }}" class="hover:text-white hover:underline">Biểu mẫu</a>
+            <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm text-blue-100">
+                <li><a href="{{ route('public.home') }}" @if (request()->routeIs('public.home')) aria-current="page" @endif class="portal-nav-link -mx-1 px-1">Trang chủ</a></li>
+                <li><a href="{{ route('public.home') }}#quy-trinh" class="portal-nav-link -mx-1 px-1">Quy trình</a></li>
+                <li><a href="{{ route('templates.index') }}" @if (request()->routeIs('templates.index')) aria-current="page" @endif class="portal-nav-link -mx-1 px-1">Biểu mẫu</a></li>
                 @guest
-                    <a href="{{ route('login') }}" class="hover:text-white hover:underline">Đăng nhập</a>
-                    <a href="{{ route('register.student') }}" class="hover:text-white hover:underline">Đăng ký sinh viên</a>
-                    <a href="{{ route('register.lecturer') }}" class="hover:text-white hover:underline">Đăng ký giảng viên</a>
+                    <li><a href="{{ route('login') }}" @if (request()->routeIs('login')) aria-current="page" @endif class="portal-nav-link -mx-1 px-1">Đăng nhập</a></li>
+                    <li><a href="{{ route('register.student') }}" @if (request()->routeIs('register.student')) aria-current="page" @endif class="portal-nav-link -mx-1 px-1">Đăng ký sinh viên</a></li>
+                    <li><a href="{{ route('register.lecturer') }}" @if (request()->routeIs('register.lecturer')) aria-current="page" @endif class="portal-nav-link -mx-1 px-1">Đăng ký giảng viên</a></li>
                 @else
-                    <a href="{{ route('home') }}" class="hover:text-white hover:underline">Khu vực của tôi</a>
+                    <li><a href="{{ route('home') }}" class="portal-nav-link -mx-1 px-1">Khu vực của tôi</a></li>
                 @endguest
-            </div>
+            </ul>
         </nav>
         <div>
-            <h2 class="font-semibold text-white">Hỗ trợ</h2>
-            <p class="mt-2 leading-6 text-blue-100">Thông tin liên hệ hỗ trợ sẽ được cập nhật theo đơn vị phụ trách.</p>
+            <h2 class="font-semibold text-white">Hỗ trợ và liên hệ</h2>
+            <address class="mt-2 space-y-1 text-sm leading-6 not-italic text-blue-100">
+                <p class="font-semibold text-white">Ban Khoa học và Công nghệ</p>
+                <p>Số 126, Nguyễn Thiện Thành, Phường Hòa Thuận, Tỉnh Vĩnh Long</p>
+                <p>Email: <a href="mailto:khcn@tvu.edu.vn" class="hover:text-white hover:underline">khcn@tvu.edu.vn</a></p>
+                <p>Điện thoại: <a href="tel:+842943855246" class="hover:text-white hover:underline">(+84).294.3855.246</a></p>
+            </address>
         </div>
     </div>
-    <div class="border-t border-white/15 px-4 py-3 text-center text-xs text-blue-100">© {{ now()->year }} Cổng đăng ký NCKH sinh viên.</div>
+    <div class="border-t border-white/15 px-4 py-3 text-center text-sm text-blue-100">© {{ now()->year }} Cổng Đăng ký NCKH Sinh viên</div>
 </footer>

@@ -42,6 +42,7 @@ class NotificationDispatchTest extends TestCase
             'title' => 'Đề tài kiểm thử',
             'supervisor_lecturer_id' => $lecturer->id,
             'members' => [['name' => $member->name, 'email' => $member->email]],
+            'product_classifications' => [['type' => 'software']],
             'proposal_file' => $this->file(),
         ])->assertRedirect();
 
@@ -76,6 +77,7 @@ class NotificationDispatchTest extends TestCase
 
         $this->post(route('student.projects.store'), [
             'title' => 'Đề tài hợp lệ', 'supervisor_lecturer_id' => $lecturer->id, 'proposal_file' => $this->file(),
+            'product_classifications' => [['type' => 'software']],
         ])->assertRedirect();
         $this->assertDatabaseCount('projects', 1);
         $this->assertDatabaseCount('notifications', 0);
@@ -207,6 +209,7 @@ class NotificationDispatchTest extends TestCase
         try {
             $this->withoutExceptionHandling()->actingAs($student)->post(route('student.projects.store'), [
                 'title' => 'Đề tài thất bại', 'supervisor_lecturer_id' => $lecturer->id, 'proposal_file' => $this->file(),
+                'product_classifications' => [['type' => 'software']],
             ]);
             $this->fail('Expected a notification write failure.');
         } catch (RuntimeException $exception) {

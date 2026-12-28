@@ -60,7 +60,8 @@ class SubmitPostReviewProposal
                     'mime_type' => $file->getMimeType(),
                     'size_bytes' => $file->getSize(),
                     'version_number' => (int) $locked->documents()->max('version_number') + 1,
-                ]);
+                ] + ProjectDocument::productAttributes($data['product_classifications'] ?? $locked->documents()
+                    ->find($round->first()?->project_document_id ?? $request->baseline_document_id)?->product_classifications));
                 $document->content()->create(Arr::only($data, [
                     'declared_title', 'research_field', 'objectives', 'research_methods', 'expected_products',
                 ]) + [

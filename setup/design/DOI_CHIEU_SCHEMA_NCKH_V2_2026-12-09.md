@@ -136,6 +136,8 @@ Migration [`0001_01_01_000000_create_users_table`](../../scr/nckh-web/database/m
 | FK | `fk_users_approved_by_user_id` (approved_by_user_id) → `users(id)`, D RESTRICT, U RESTRICT | `users_approved_by_user_id_foreign` (approved_by_user_id) → `users(id)`, D SET NULL, U RESTRICT | = migration | = migration |
 | Index thường | `ix_users_role(role)`<br>`ix_users_approved_by_user_id(approved_by_user_id)` | — | Index tường minh như migration. Index hỗ trợ FK<br>`users_approved_by_user_id_foreign(approved_by_user_id)` | = migration |
 
+**Bổ sung đối chiếu ngày 28/12/2026.** Bảng `users` có `student_code` chuỗi 50 ký tự nullable, `class_name` chuỗi 255 ký tự nullable và `password_version` số nguyên lớn không dấu, mặc định 0. Migration ngày 21/12 đã áp dụng ở batch 17. Migration ngày 28/12 đã áp dụng ở batch 18, bổ sung chỉ mục `UNIQUE users_student_code_unique (student_code)`. Giá trị NULL vẫn được chấp nhận cho tài khoản cũ. Bảng và mô hình V2 gốc được giữ tại mốc đối chiếu thiết kế.
+
 ### projects
 
 Migration [`2026_10_24_000001_create_projects_table`](../../scr/nckh-web/database/migrations/2026_10_24_000001_create_projects_table.php).
@@ -210,6 +212,8 @@ Migration [`2026_10_24_000003_create_project_documents_table`](../../scr/nckh-we
 | UNIQUE | `uq_project_documents_project_id_version_number(project_id, version_number)`<br>`uq_project_documents_stored_path(stored_path)` | `project_documents_project_id_version_number_unique(project_id, version_number)`<br>`project_documents_stored_path_unique(stored_path)` | = migration | = migration |
 | FK | `fk_project_documents_project_id` (project_id) → `projects(id)`, D RESTRICT, U RESTRICT<br>`fk_project_documents_uploaded_by_user_id` (uploaded_by_user_id) → `users(id)`, D RESTRICT, U RESTRICT | `project_documents_project_id_foreign` (project_id) → `projects(id)`, D RESTRICT, U RESTRICT<br>`project_documents_uploaded_by_user_id_foreign` (uploaded_by_user_id) → `users(id)`, D RESTRICT, U RESTRICT | = migration | = migration |
 | Index thường | `ix_project_documents_uploaded_by_user_id(uploaded_by_user_id)` | — | Index tường minh như migration. Index hỗ trợ FK<br>`project_documents_uploaded_by_user_id_foreign(uploaded_by_user_id)` | = migration |
+
+**Bổ sung từ điển dữ liệu ngày 24/12/2026.** Migration `2026_12_24_000001_add_product_classifications_to_project_documents_table.php` thêm `project_documents.product_classifications` kiểu JSON, NULL mặc định, không đổi PK, FK, UNIQUE hoặc index. Mảng có phần tử `type` theo enum `ResearchProductType` và `quantity` là số nguyên dương hoặc NULL. Dữ liệu gắn với phiên bản thuyết minh, trường NULL biểu thị chưa phân loại. Bảng số liệu baseline ở trên giữ nguyên mốc đối chiếu gốc. Migration đã áp dụng ở batch 19 trên MySQL vận hành. SQL bàn giao xuất lại sau kiểm tra 51 migration. Mô hình PowerDesigner và JSON V2 vẫn là bản thiết kế gốc; thay đổi triển khai được ghi trong phần đối chiếu này.
 
 ### project_document_contents
 

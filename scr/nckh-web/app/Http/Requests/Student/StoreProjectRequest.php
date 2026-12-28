@@ -10,6 +10,8 @@ use Illuminate\Validation\Rules\File;
 
 class StoreProjectRequest extends FormRequest
 {
+    use ValidatesProductClassifications;
+
     public function authorize(): bool
     {
         return $this->user()?->role === UserRole::Student && $this->user()->hasVerifiedEmail();
@@ -17,6 +19,7 @@ class StoreProjectRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $this->prepareProductClassifications();
         if (is_string($this->input('title'))) {
             $this->merge(['title' => trim($this->input('title'))]);
         }
@@ -58,7 +61,7 @@ class StoreProjectRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        return $this->productClassificationRules(required: true) + [
             'title' => ['required', 'string', 'max:255'],
             'supervisor_lecturer_id' => [
                 'required', 'integer',
@@ -93,7 +96,7 @@ class StoreProjectRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return $this->productClassificationMessages() + [
             'title.required' => 'Vui lòng nhập tên đề tài.',
             'title.string' => 'Tên đề tài phải là văn bản.',
             'title.max' => 'Tên đề tài không được vượt quá 255 ký tự.',

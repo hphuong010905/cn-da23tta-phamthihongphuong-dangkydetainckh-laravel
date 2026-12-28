@@ -8,7 +8,6 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
-    --color-site-header: #EAF2FF;
     --color-site-footer: #17345F;
     --color-site-content: #F8FAFC;
 }
@@ -59,4 +58,104 @@
 @keyframes prototype-page-fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
+}
+
+@layer components {
+    .portal-container {
+        @apply mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-8;
+    }
+
+    .portal-section-title {
+        @apply text-[1.375rem] leading-snug sm:text-2xl;
+        font-weight: 700;
+        color: var(--color-site-footer);
+    }
+
+    .portal-card-title {
+        @apply text-[1.125rem] leading-snug font-semibold text-slate-900;
+    }
+
+    .portal-panel {
+        @apply min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5;
+    }
+
+    .portal-empty {
+        @apply rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-slate-700;
+    }
+
+    .portal-field {
+        @apply block min-w-0 text-sm font-medium text-slate-800;
+    }
+
+    .portal-field :is(input, select, textarea) {
+        @apply mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2;
+    }
+
+    .portal-button, .portal-button-secondary, .portal-button-danger {
+        @apply inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-[0.9375rem] leading-snug font-semibold transition-colors;
+    }
+
+    .portal-button {
+        @apply bg-blue-700 text-white hover:bg-blue-800;
+    }
+
+    .portal-button-secondary {
+        @apply border border-slate-300 bg-white text-site-footer hover:border-blue-300 hover:bg-blue-50;
+    }
+
+    .portal-button-danger {
+        @apply border border-red-200 bg-white text-red-800 hover:bg-red-50;
+    }
+
+    .portal-action-link {
+        @apply inline-flex min-h-11 items-center gap-1 rounded-md py-2 text-[0.9375rem] font-semibold text-blue-700 underline-offset-4 hover:underline;
+    }
+
+    .portal-nav-link {
+        @apply rounded-md no-underline transition-colors hover:bg-blue-50 hover:text-blue-900;
+    }
+
+    .portal-nav-link[aria-current="page"] {
+        @apply bg-blue-100 text-blue-900;
+    }
+
+    .portal-meta {
+        @apply text-[0.875rem] leading-5 text-slate-600;
+    }
+
+    .portal-pill {
+        @apply inline-flex items-center rounded-full px-3 py-1 text-[0.8125rem] leading-5 font-semibold;
+    }
+}
+
+@layer utilities {
+    .portal-ui :where([data-portal-header], #lien-he) :where(a, button, summary):focus-visible {
+        outline-color: #3b82f6;
+    }
+
+    .portal-ui main {
+        overflow-wrap: anywhere;
+    }
+
+    .portal-ui main h1 {
+        @apply text-[1.75rem] leading-tight sm:text-[2rem];
+    }
+
+    .portal-ui main .portal-hero h1 {
+        @apply text-4xl leading-tight lg:text-[2.75rem];
+    }
+
+    .portal-ui main :is(input:not([type=hidden], [type=checkbox], [type=radio]), select, textarea) {
+        max-inline-size: 100%;
+        min-inline-size: 0;
+        font-size: 1rem;
+    }
+
+    .portal-ui main :is(input:not([type=hidden], [type=checkbox], [type=radio]), select, button, summary) {
+        min-block-size: 2.75rem;
+    }
+
+    .portal-ui main :is(button, summary) {
+        font-size: 0.9375rem;
+    }
 }

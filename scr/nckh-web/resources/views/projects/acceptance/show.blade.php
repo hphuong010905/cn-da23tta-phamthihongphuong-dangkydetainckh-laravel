@@ -1,17 +1,12 @@
 @extends('layouts.portal')
 @section('title', 'Nghiệm thu đề tài')
 @section('content')
-<div class="mx-auto max-w-5xl space-y-5">
+<div class="space-y-5">
     <header class="space-y-2">
-        <a class="text-sm font-semibold text-blue-700 hover:underline" href="{{ route('progress.show', $project) }}">← Kế hoạch và tiến độ</a>
-        <h1 class="text-2xl font-bold">Nghiệm thu đề tài</h1>
+        <a class="portal-action-link" href="{{ route('progress.show', $project) }}">← Kế hoạch và tiến độ</a>
+        <h1 class="font-bold text-site-footer">Nghiệm thu đề tài</h1>
         <p class="break-words text-slate-700">{{ $project->title }}</p>
-        <p class="font-semibold text-blue-800">{{ match($project->lifecycle_stage) {
-            'acceptance' => 'Đang nghiệm thu', 'awaiting_finalization' => 'Chờ hoàn thiện sau nghiệm thu',
-            'acceptance_failed' => 'Không đạt · Chờ xử lý có thẩm quyền', 'completed' => 'Đã hoàn thành',
-            'closed_unsuccessful' => 'Đã đóng do không đạt', 'project_cancelled' => 'Đã hủy', 'project_stopped' => 'Đã dừng',
-            'in_progress' => 'Đang thực hiện', default => 'Chưa sẵn sàng nghiệm thu',
-        } }}</p>
+        <x-site.project-stage :stage="$project->lifecycle_stage" fallback="Chưa sẵn sàng nghiệm thu" />
         @if ($project->closed_at)<p class="text-sm text-slate-600">Kết thúc {{ $project->closed_at->format('d/m/Y H:i') }}</p>@endif
         @if ($closure?->reason)<p class="whitespace-pre-wrap break-words text-sm">{{ $closure->reason }}</p>@endif
         @if ($closure?->decision_link_id)<a class="text-sm font-semibold text-blue-700" href="{{ route('acceptance.download-authority', [$project, $closure->decision_link_id]) }}">Tải văn bản đóng đề tài</a>@endif

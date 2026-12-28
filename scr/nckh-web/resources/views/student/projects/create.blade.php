@@ -4,11 +4,10 @@
 
 @section('content')
     <div class="mx-auto max-w-5xl">
-    <div class="mb-6">
-        <a href="{{ route('student.projects.index') }}" class="text-sm font-semibold text-blue-700 hover:underline">← Hồ sơ của tôi</a>
-        <p class="mt-5 text-xs font-semibold uppercase tracking-widest text-blue-700">Khu vực sinh viên</p>
+    <div class="mb-5">
+        <a href="{{ route('student.projects.index') }}" class="portal-action-link">← Hồ sơ của tôi</a>
         <h1 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">Đăng ký đề tài</h1>
-        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Biểu mẫu tối thiểu trong lúc chờ mẫu chính thức. Chỉ tạo hồ sơ sau khi bạn nhấn “Gửi đăng ký” và hệ thống lưu thành công; không có chức năng lưu nháp.</p>
+        <p class="mt-2 max-w-prose text-slate-700">Chuẩn bị thông tin đề tài, giảng viên hướng dẫn và tệp thuyết minh trước khi gửi. Hệ thống tạo hồ sơ khi gửi thành công và không lưu bản nháp.</p>
     </div>
 
     @if ($errors->any())
@@ -18,7 +17,7 @@
     <form method="POST" action="{{ route('student.projects.store') }}" enctype="multipart/form-data" class="space-y-6">
         @csrf
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h2 class="text-xl font-semibold text-slate-900">Thông tin đề tài</h2>
+            <h2 class="portal-section-title">Thông tin đề tài</h2>
             <div class="mt-5">
                 <label for="title" class="block text-sm font-semibold">Tên đề tài <span class="text-red-700">*</span></label>
                 <input id="title" name="title" type="text" value="{{ old('title') }}" maxlength="255" required class="mt-2 w-full min-w-0 rounded-xl border border-slate-300 px-4 py-3 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
@@ -71,6 +70,7 @@
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <h2 class="text-xl font-semibold text-slate-900">Tệp thuyết minh</h2>
             <p class="mt-2 text-sm text-slate-600">Tạm chấp nhận một tệp PDF hoặc DOCX, tối đa 10 MiB. Tệp được lưu riêng tư khi gửi thành công.</p>
+            <x-site.product-form :enabled="$productsReady" />
             <label for="proposal_file" class="mt-5 block text-sm font-semibold">Chọn tệp <span class="text-red-700">*</span></label>
             <input id="proposal_file" name="proposal_file" type="file" accept=".pdf,.docx" required class="mt-2 block w-full min-w-0 rounded-xl border border-slate-300 bg-white text-sm file:mr-4 file:border-0 file:bg-blue-50 file:px-4 file:py-3 file:font-semibold file:text-blue-700 hover:file:bg-blue-100">
             @error('proposal_file') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror

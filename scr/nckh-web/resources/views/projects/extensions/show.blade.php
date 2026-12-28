@@ -1,10 +1,10 @@
 @extends('layouts.portal')
 @section('title', 'Gia hạn đề tài')
 @section('content')
-    <div class="mx-auto max-w-5xl space-y-5">
+    <div class="space-y-5">
         <header class="space-y-2">
-            <a class="text-sm font-semibold text-blue-700 hover:underline" href="{{ route('execution.show', $project) }}">← Văn bản và thực hiện</a>
-            <h1 class="text-2xl font-bold">Gia hạn đề tài</h1>
+            <a class="portal-action-link" href="{{ route('execution.show', $project) }}">← Văn bản và thực hiện</a>
+            <h1 class="font-bold text-site-footer">Gia hạn đề tài</h1>
             <p class="break-words text-slate-700">{{ $project->title }}</p>
             <dl class="grid gap-2 rounded-xl border border-slate-200 bg-white p-4 text-sm sm:grid-cols-3">
                 <div><dt class="text-slate-600">Hạn gốc</dt><dd class="font-semibold">{{ $project->original_due_on?->format('d/m/Y') ?? '—' }}</dd></div>
@@ -40,11 +40,11 @@
         @endif
 
         <section class="space-y-3">
-            <h2 class="text-lg font-semibold">Lịch sử đề nghị gia hạn</h2>
+            <h2 class="portal-section-title">Lịch sử đề nghị gia hạn</h2>
             @forelse ($applications as $application)
                 @include('projects.extensions.application')
             @empty
-                <p class="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">Chưa có đơn đề nghị gia hạn.</p>
+                <p class="portal-empty">Chưa có đơn đề nghị gia hạn.</p>
             @endforelse
         </section>
     </div>

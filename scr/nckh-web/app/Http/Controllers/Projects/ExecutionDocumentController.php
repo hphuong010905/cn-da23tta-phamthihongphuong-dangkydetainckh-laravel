@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Projects;
 
 use App\Enums\ProjectStatus;
+use App\Enums\ResearchProductType;
+use App\Services\Projects\ProposalClassifications;
+use Illuminate\Validation\Rule;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SchoolStaff\ExecutionDocumentRequest;
@@ -23,15 +26,19 @@ class ExecutionDocumentController extends Controller
 {
     public function __construct(private ExecutionDocuments $documents) {}
 
-    public function supervised(Request $request): View
+    public function supervised(Request $request, ProposalClassifications $classifications): View
     {
-        $projects = Project::query()->where('supervisor_lecturer_id', $request->user()->id)
-            ->latest('id')->paginate(15);
+        $filters = $request->validate(['product' => ['nullable', Rule::in([
+            ...array_column(ResearchProductType::cases(), 'value'), ProposalClassifications::UNCLASSIFIED,
+        ])]]);
+        $product = $filters['product'] ?? null;
+        $query = Project::query()->where('supervisor_lecturer_id', $request->user()->id)->latest('id');
+        [$projects, $products] = $classifications->paginate($query, UserRole::Lecturer, $product, 15);
 
-        return view('projects.execution.supervised', compact('projects'));
+        return view('projects.execution.supervised', compact('projects', 'product', 'products'));
     }
 
-    public function show(Request $request, Project $project): View
+    public function show(Request $request, Project $project, ProposalClassifications $classifications): View
     {
         Gate::authorize('viewExecutionDocuments', $project);
         $staff = Gate::allows('manageExecutionDocuments', $project);
@@ -56,8 +63,11 @@ class ExecutionDocumentController extends Controller
             default => route('school-staff.projects.show', $project),
         };
 
+        $classified = $classifications->forProjects($project->newCollection([$project]), $request->user()->role);
+        $productLabels = ProposalClassifications::labels(array_key_exists($project->id, $classified) ? $classified[$project->id] : []);
+
         return view('projects.execution.show', compact(
-            'project', 'staff', 'links', 'contracts', 'assignment', 'currentContract',
+            'project', 'productLabels', 'staff', 'links', 'contracts', 'assignment', 'currentContract',
             'basis', 'validAssignment', 'canStart', 'execution', 'back', 'lockedDecisions', 'hasContract', 'canEditContract',
         ));
     }

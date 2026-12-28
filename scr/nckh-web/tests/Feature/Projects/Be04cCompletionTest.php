@@ -94,6 +94,26 @@ class Be04cCompletionTest extends TestCase
             ->assertSee('Bổ sung mục tiêu theo biên bản')->assertDontSee('Chỉ cán bộ được đọc');
     }
 
+    public function test_statistics_uses_accepted_proposal_classifications_without_exposing_internal_versions(): void
+    {
+        [$project, $request, $staff] = $this->fixture();
+        $baseline = $project->documents()->findOrFail($request->baseline_document_id);
+        $baseline->update(['product_classifications' => [['type' => 'domestic_article', 'quantity' => 1]]]);
+        $this->actingAs($project->principalStudent)->post($this->submitUrl($project, $request), $this->proposal() + [
+            'product_classifications' => [['type' => 'prototype', 'quantity' => 2]],
+        ])->assertSessionHasNoErrors();
+        $submission = $request->submissions()->sole();
+        $this->assertSame('prototype', $submission->document->product_classifications[0]['type']);
+        $this->assertSame('domestic_article', $baseline->fresh()->product_classifications[0]['type']);
+        $resolver = app(\App\Services\Projects\ProposalClassifications::class);
+        $projects = $project->newCollection([$project]);
+        $this->assertSame('domestic_article', $resolver->forProjects($projects, UserRole::SchoolStaff)[$project->id][0]['type']);
+        $this->actingAs($staff)->post($this->inspectUrl($project, $request, $submission), $this->inspection())
+            ->assertSessionHasNoErrors();
+        $this->assertSame('prototype', $resolver->forProjects($projects, UserRole::SchoolStaff)[$project->id][0]['type']);
+        $this->assertNull($resolver->forProjects($projects, UserRole::Lecturer)[$project->id]);
+    }
+
     public function test_member_outsider_and_lecturer_keep_existing_access_boundaries(): void
     {
         [$project, $request] = $this->fixture();

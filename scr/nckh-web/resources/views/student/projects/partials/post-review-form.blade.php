@@ -17,6 +17,7 @@
         </label>
         @error($field) <p class="text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
     @endforeach
+    <x-site.product-form :enabled="$productsReady" :classifications="$progress['lastSubmission']?->document?->product_classifications ?? $project->documents->find($item->baseline_document_id)?->product_classifications ?? []" />
     <label class="block font-medium text-slate-700">Tệp thuyết minh PDF hoặc DOCX, tối đa 10 MiB
         <input name="proposal_file" type="file" accept=".pdf,.docx" required class="mt-1 block w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2">
     </label>

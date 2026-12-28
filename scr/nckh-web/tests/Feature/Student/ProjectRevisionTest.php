@@ -246,6 +246,7 @@ class ProjectRevisionTest extends TestCase
             'title' => 'Đề tài mới',
             'supervisor_lecturer_id' => $lecturer->id,
             'proposal_file' => UploadedFile::fake()->create('new.pdf', 100, 'application/pdf'),
+            'product_classifications' => [['type' => 'software']],
         ])->assertRedirect();
 
         $new = Project::where('title', 'Đề tài mới')->firstOrFail();
@@ -271,6 +272,7 @@ class ProjectRevisionTest extends TestCase
                 'title' => 'Đề tài mới',
                 'supervisor_lecturer_id' => $lecturer->id,
                 'proposal_file' => UploadedFile::fake()->create('new.pdf', 100, 'application/pdf'),
+                'product_classifications' => [['type' => 'software']],
             ]);
             $this->fail('Expected a simulated history failure.');
         } catch (RuntimeException $exception) {

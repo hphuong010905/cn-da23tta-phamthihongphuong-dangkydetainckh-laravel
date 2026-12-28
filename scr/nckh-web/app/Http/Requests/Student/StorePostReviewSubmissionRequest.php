@@ -7,6 +7,13 @@ use Illuminate\Validation\Rules\File;
 
 class StorePostReviewSubmissionRequest extends FormRequest
 {
+    use ValidatesProductClassifications;
+
+    protected function prepareForValidation(): void
+    {
+        $this->prepareProductClassifications();
+    }
+
     public function authorize(): bool
     {
         return $this->user()?->can('submitRevision', $this->route('project')) ?? false;
@@ -14,7 +21,7 @@ class StorePostReviewSubmissionRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        return $this->productClassificationRules() + [
             'expected_attempt' => ['required', 'integer', 'min:1', 'max:3'],
             'declared_title' => ['required', 'string', 'max:255'],
             'research_field' => ['required', 'string', 'max:255'],
@@ -27,7 +34,7 @@ class StorePostReviewSubmissionRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return $this->productClassificationMessages() + [
             'expected_attempt.*' => 'Thông tin lượt nộp không hợp lệ. Vui lòng mở lại hồ sơ.',
             'proposal_file.*' => 'Vui lòng chọn tệp thuyết minh PDF hoặc DOCX hợp lệ, tối đa 10 MiB.',
             'required' => 'Vui lòng nhập :attribute.',

@@ -1,12 +1,12 @@
         <section class="rounded-2xl border border-blue-100 bg-blue-50 p-4 sm:p-5" aria-label="Tình trạng xử lý hiện tại">
             <h2 class="font-semibold text-blue-900">Tình trạng xử lý hiện tại</h2>
+            <x-site.project-products :products="$productLabels" class="mt-2" />
             @if ($project->status === \App\Enums\ProjectStatus::Submitted)
                 <p class="mt-1 text-sm text-slate-700">Hồ sơ đã gửi. Cán bộ có thể tiếp nhận hoặc yêu cầu bổ sung.</p>
             @elseif ($project->status === \App\Enums\ProjectStatus::SupplementationRequested)
                 <p class="mt-1 text-sm text-slate-700">Đang chờ sinh viên bổ sung hồ sơ theo yêu cầu.</p>
             @else
                 <p class="mt-1 text-sm text-slate-700">Hồ sơ đã tiếp nhận. Lịch thẩm định và kết quả hội đồng được theo dõi riêng.</p>
-                <a href="{{ route('school-staff.projects.show', ['project' => $project, 'tab' => 'review']) }}" class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 hover:underline">Đến phần Thẩm định →</a>
             @endif
         </section>
 

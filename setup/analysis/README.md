@@ -1,6 +1,6 @@
 # Chỉ mục tài liệu phân tích NCKH sinh viên
 
-**Cập nhật:** 09/12/2026. Bộ tài liệu v0.2/v0.3 ghi yêu cầu, quyết định của chủ dự án và các phần còn phải xác minh với nhà trường hoặc giảng viên hướng dẫn.
+**Cập nhật ngày 28/12/2026.** Bộ tài liệu v0.2/v0.3 ghi yêu cầu, quyết định của chủ dự án và các phần còn phải xác minh với nhà trường hoặc giảng viên hướng dẫn. Đối chiếu chức năng đã triển khai ở [mô tả chức năng và kiểm thử](../../progress-report/TINH_NANG_HE_THONG_NCKH_PHUC_VU_VIET_BAO_CAO.md).
 
 ## Thứ tự đọc
 
@@ -39,7 +39,7 @@ Các tên file ghi bằng mã ở bảng trên không phải liên kết tới t
 | BE-02/BE-03 cũ | BE-02 | Sinh viên gửi đề tài và tệp; BE-03A/03B thực tế là cấp cán bộ và tiếp nhận/bổ sung. |
 | BE-04 cũ | BE-03B/BE-04A | Tiếp nhận, bổ sung và lịch thẩm định. |
 | BE-05 cũ | BE-04B | Ghi nhận/công bố kết quả hội đồng. BE-05 **mới** là lưu văn bản quyết định/hợp đồng đã có. |
-| BE-06 cũ | NT-01, các phần chưa triển khai | Thông báo theo tài khoản đã có; biểu mẫu, tra cứu của giảng viên và thống kê cần kiểm tra riêng. BE-06 **mới** là báo cáo tiến độ. |
+| BE-06 cũ | NT-01, BR-XN-18, UC-10 và FR-16 | Thông báo, biểu mẫu, tra cứu đề tài hướng dẫn và thống kê theo vai trò đã có mã nguồn. Migration phân loại sản phẩm trong FR-16 đã áp dụng trên MySQL vận hành ở batch 19. BE-06 **mới** là báo cáo tiến độ. |
 | BE-07 cũ | QA/UI theo kế hoạch | BE-07 **mới** là yêu cầu gia hạn; BE-08 mới là nghiệm thu. |
 
 FR-01–FR-16 và UC-01–UC-12 giữ mã và mục tiêu từ bản cũ. Mã `FR-ADD-*`/`UC-ADD-*` được đối chiếu trong SRS/Use Case mới; các mục trùng được nhập vào FR/UC cũ, không tạo hai yêu cầu cho cùng mục tiêu.

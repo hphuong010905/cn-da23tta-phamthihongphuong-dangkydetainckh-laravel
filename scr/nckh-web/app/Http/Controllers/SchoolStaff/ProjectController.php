@@ -4,6 +4,9 @@ namespace App\Http\Controllers\SchoolStaff;
 
 use App\Enums\ProjectStatus;
 use App\Enums\ReviewOutcome;
+use App\Enums\ResearchProductType;
+use App\Enums\UserRole;
+use App\Services\Projects\ProposalClassifications;
 use App\Enums\ReviewResultAttachmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
@@ -18,19 +21,21 @@ use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
-    public function index(Request $request, PostReviewWorkflow $workflow): View
+    public function index(Request $request, PostReviewWorkflow $workflow, ProposalClassifications $classifications): View
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(array_column(ProjectStatus::cases(), 'value'))],
             'awaiting_inspection' => ['nullable', 'boolean'],
+            'product' => ['nullable', Rule::in([...array_column(ResearchProductType::cases(), 'value'), ProposalClassifications::UNCLASSIFIED])],
         ]);
         $search = trim($filters['q'] ?? '');
         $status = $filters['status'] ?? null;
         $inspectionFilterAvailable = $workflow->ready();
         $awaitingInspection = $inspectionFilterAvailable && $request->boolean('awaiting_inspection');
 
-        $projects = Project::query()
+        $product = $filters['product'] ?? null;
+        $query = Project::query()
             ->with(['principalStudent:id,name,email', 'supervisorLecturer:id,name'])
             ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search) {
                 $query->where('title', 'like', '%'.$search.'%')
@@ -41,14 +46,13 @@ class ProjectController extends Controller
             ->when($status, fn ($query) => $query->where('status', $status))
             ->when($awaitingInspection, fn ($query) => $workflow->awaitingInspection($query))
             ->orderByDesc('submitted_at')
-            ->orderByDesc('id')
-            ->paginate(15)
-            ->withQueryString();
+            ->orderByDesc('id');
+        [$projects, $products] = $classifications->paginate($query, UserRole::SchoolStaff, $product, 15);
 
-        return view('school-staff.projects.index', compact('projects', 'search', 'status', 'inspectionFilterAvailable', 'awaitingInspection'));
+        return view('school-staff.projects.index', compact('projects', 'search', 'status', 'inspectionFilterAvailable', 'awaitingInspection', 'product', 'products'));
     }
 
-    public function show(int $project, ReviewResultSchedule $scheduleEligibility, PostReviewWorkflow $workflow): View
+    public function show(int $project, ReviewResultSchedule $scheduleEligibility, PostReviewWorkflow $workflow, ProposalClassifications $classifications): View
     {
         $record = Project::query()->with([
             'principalStudent:id,name,email',
@@ -141,6 +145,7 @@ class ProjectController extends Controller
 
         return view('school-staff.projects.show', [
             'project' => $record,
+            'productLabels' => ProposalClassifications::labels($classifications->forProjects($record->newCollection([$record]), UserRole::SchoolStaff)[$record->id] ?? []),
             'latestSchedule' => $latestSchedule,
             'resultScheduleBlock' => $resultScheduleBlock,
             'resultAttachmentsReady' => $resultAttachmentsReady,

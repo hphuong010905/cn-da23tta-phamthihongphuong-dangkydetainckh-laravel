@@ -5,6 +5,7 @@ namespace App\Actions\Projects;
 use App\Enums\ProjectStatus;
 use App\Enums\InAppNotificationType;
 use App\Models\Project;
+use App\Models\ProjectDocument;
 use App\Models\User;
 use App\Services\Notifications\InAppNotificationPublisher;
 use Illuminate\Http\UploadedFile;
@@ -20,12 +21,12 @@ class SubmitProjectRevision
 {
     public function __construct(private readonly InAppNotificationPublisher $notifications) {}
 
-    public function handle(User $student, Project $project, UploadedFile $file): Project
+    public function handle(User $student, Project $project, UploadedFile $file, ?array $products = null): Project
     {
         $storedPath = null;
 
         try {
-            return DB::transaction(function () use ($student, $project, $file, &$storedPath): Project {
+            return DB::transaction(function () use ($student, $project, $file, $products, &$storedPath): Project {
                 $locked = Project::query()->lockForUpdate()->findOrFail($project->getKey());
                 Gate::forUser($student)->authorize('submitRevision', $locked);
                 abort_unless($locked->status === ProjectStatus::SupplementationRequested, 409, 'Hồ sơ chưa có yêu cầu bổ sung hợp lệ.');
@@ -33,7 +34,8 @@ class SubmitProjectRevision
                 $openRequests = $locked->openRevisionRequest()->limit(2)->get();
                 abort_unless($openRequests->count() === 1, 409, 'Yêu cầu bổ sung của hồ sơ không hợp lệ.');
                 $revisionRequest = $openRequests->first();
-                $version = (int) $locked->documents()->max('version_number') + 1;
+                $previous = $locked->documents()->orderByDesc('version_number')->first();
+                $version = (int) $previous?->version_number + 1;
 
                 $storedPath = $file->storeAs(
                     'projects/'.$locked->getKey().'/documents',
@@ -52,7 +54,7 @@ class SubmitProjectRevision
                     'mime_type' => $file->getMimeType(),
                     'size_bytes' => $file->getSize(),
                     'version_number' => $version,
-                ]);
+                ] + ProjectDocument::productAttributes($products ?? $previous?->product_classifications));
 
                 if ($document->project_id !== $revisionRequest->project_id) {
                     throw new RuntimeException('Tài liệu bổ sung không thuộc hồ sơ.');

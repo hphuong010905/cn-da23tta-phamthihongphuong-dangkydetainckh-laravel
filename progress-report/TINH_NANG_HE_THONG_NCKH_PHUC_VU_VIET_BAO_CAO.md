@@ -1,6 +1,6 @@
 # Mô tả chức năng hệ thống NCKH phục vụ viết báo cáo đồ án
 
-**Mốc đối chiếu 21/12/2026.** Tài liệu này mô tả chức năng theo mã nguồn, route, kiểm thử và checkpoint đang có. Có thể đính kèm toàn bộ tệp khi đưa yêu cầu viết báo cáo cho ChatGPT. Các mô tả ở đây phản ánh phạm vi của sản phẩm đồ án. Khi viết về quy định chính thức của nhà trường, cần trích dẫn văn bản được xác nhận riêng.
+**Mốc đối chiếu 28/12/2026.** Tài liệu mô tả chức năng đã hiện thực để bàn giao và viết báo cáo đồ án. Căn cứ gồm mã nguồn, route, kiểm thử và checkpoint. Các quy trình chính thức của nhà trường cần được dẫn chiếu bằng văn bản đã xác nhận.
 
 ## 1. Thông tin chung
 
@@ -30,13 +30,14 @@ Nguồn đối chiếu của dự án gồm [hướng dẫn phạm vi](../AGENTS
 - Trang chủ giới thiệu mục đích của cổng, bốn nhóm người dùng và quy trình chính từ tạo tài khoản tới kết thúc đề tài. Có lưu ý về email, điều kiện chọn GVHD, tệp thuyết minh và giới hạn chủ nhiệm.
 - Có điều hướng đến đăng nhập, đăng ký sinh viên, đăng ký giảng viên, danh mục biểu mẫu và thông tin liên hệ của Ban Khoa học và Công nghệ ở footer.
 - Trang `/bieu-mau` hiển thị và cho tải phiên bản biểu mẫu đang được công bố. Danh mục lấy dữ liệu từ hệ thống, gồm tên, mã, nhóm, phiên bản và thông tin mô tả nếu có.
-- Giao diện tiếng Việt, có menu đáp ứng desktop và điện thoại. Các khu vực nghiệp vụ dùng chung một bố cục, điều hướng thay đổi theo quyền của tài khoản.
+- Giao diện tiếng Việt dùng chung bố cục. Menu desktop và điện thoại thay đổi theo quyền. Header và footer dùng cùng hệ màu, mục đang chọn dùng nền nổi và bộ điều hướng giữ chỉ báo focus khi thao tác bàn phím.
 
 Màn hình minh họa [Trang chủ](../scr/nckh-web/resources/views/public/home.blade.php) và [Biểu mẫu công khai](../scr/nckh-web/resources/views/reference-templates/index.blade.php).
 
 ### 3.2. Đăng ký, xác minh và đăng nhập
 
 - **Sinh viên** đăng ký bằng email thuộc `@st.tvu.edu.vn`. **Giảng viên** đăng ký bằng email thuộc `@tvu.edu.vn`. Người đăng ký điền họ tên, email, mật khẩu và xác nhận mật khẩu. Hệ thống chuẩn hóa email, kiểm tra trùng và gán vai trò từ luồng đăng ký.
+- Sinh viên đăng ký mới phải khai **Mã số sinh viên** và **Lớp**. Mã số được chuẩn hóa, lưu dạng chuỗi để giữ số 0 ở đầu và được bảo vệ bằng chỉ mục `UNIQUE` trên `users.student_code`. Khi mã đã được dùng, biểu mẫu báo lỗi và tài khoản thứ hai không được tạo.
 - Sau đăng ký, hệ thống gửi liên kết xác minh email. Người dùng chưa xác minh được hướng dẫn xác minh và có thể gửi lại email theo giới hạn. Giảng viên phải xác minh email và được quản trị viên xác nhận trước khi vào nghiệp vụ dành cho giảng viên.
 - Người dùng đăng nhập bằng email và mật khẩu, có tùy chọn ghi nhớ đăng nhập. Hệ thống giới hạn lượt đăng nhập sai, kiểm tra trạng thái tài khoản và đưa người dùng vào đúng khu vực sau xác thực. Đăng xuất kết thúc phiên hiện tại.
 - Tài khoản cán bộ được cấp nội bộ và cần xác minh email. Việc cấp tài khoản cán bộ thực hiện được trên màn hình quản trị. Dự án có lệnh nội bộ `user:provision` để cấp tài khoản cán bộ hoặc quản trị viên.
@@ -49,7 +50,7 @@ Nguồn mã [route xác thực](../scr/nckh-web/routes/web.php), [kiểm tra đ�
 - Sinh viên xem **Họ và tên**, **Mã số sinh viên** và **Lớp**. Khi mã số hoặc lớp chưa có dữ liệu, màn hình hiển thị **Chưa cập nhật**. Các vai trò còn lại xem họ tên, email và vai trò.
 - Dữ liệu hồ sơ cá nhân chỉ để xem. Trang này cung cấp thao tác đổi mật khẩu cho chính tài khoản đã đăng nhập, gồm nhập mật khẩu hiện tại, mật khẩu mới và xác nhận. Biểu tượng mắt hoặc mắt gạch chéo cho phép hiện hay che độc lập từng ô.
 - Hệ thống kiểm tra mật khẩu hiện tại, kiểm tra xác nhận và các điều kiện của mật khẩu mới, giới hạn lượt thử rồi băm mật khẩu trước khi ghi. Sau khi đổi, phiên hiện tại kết thúc và các phiên cũ cùng token ghi nhớ mất hiệu lực. Người dùng đăng nhập lại bằng mật khẩu mới. Tính năng hoạt động riêng với quyền vào các màn hình nghiệp vụ.
-- Mã số sinh viên và lớp có các cột tùy chọn trong tài khoản. Cách cập nhật dữ liệu chính thức của hai trường này cần được chốt nếu làm thêm một luồng nhập hoặc quản lý riêng.
+- Mã số sinh viên và lớp được thu thập khi đăng ký sinh viên mới. Hai cột vẫn cho phép `NULL` cho tài khoản đã có. Xác minh email kiểm tra quyền truy cập hộp thư, còn mã số và lớp là thông tin người đăng ký tự khai.
 
 Màn hình đại diện `/app/profile`. [Màn hình hồ sơ cá nhân](../scr/nckh-web/resources/views/accounts/profile.blade.php) · [Xử lý đổi mật khẩu](../scr/nckh-web/app/Actions/Accounts/ChangeOwnPassword.php) · [Kiểm thử hồ sơ cá nhân](../scr/nckh-web/tests/Feature/Auth/ProfileTest.php)
 
@@ -57,7 +58,7 @@ Màn hình đại diện `/app/profile`. [Màn hình hồ sơ cá nhân](../scr/
 
 - Xem danh sách giảng viên đã xác minh email đang chờ xác nhận và xác nhận từng tài khoản. Hệ thống ghi nhận người thực hiện và gửi thông báo cho giảng viên.
 - Xem danh sách cán bộ NCKH, trạng thái xác minh và cấp mới tài khoản cán bộ.
-- Xem danh sách tài khoản cùng trạng thái hoạt động hoặc đã khóa. Có tìm kiếm theo email, lọc bốn vai trò, kết hợp bộ lọc, phân trang, đặt lại bộ lọc và thông báo khi không có kết quả. Sau thao tác, bộ lọc và trang đang xem được giữ.
+- Xem danh sách tài khoản cùng trạng thái hoạt động hoặc đã khóa. Có tìm theo họ tên hoặc email, lọc theo vai trò, trạng thái, xác minh và xác nhận giảng viên. Các bộ lọc có thể kết hợp, phân trang và đặt lại. Sau thao tác khóa hoặc mở khóa, bộ lọc và trang đang xem được giữ.
 - Khóa tài khoản chặn đăng nhập mới và làm mất hiệu lực phiên cũ. Mở khóa cho phép đăng nhập lại. Dữ liệu và liên kết với đề tài được giữ. Quy tắc hệ thống bảo vệ việc tự khóa và giữ ít nhất một quản trị viên xác minh email còn hoạt động. Lưu thời điểm và người thay đổi trạng thái.
 
 Màn hình đại diện `/app/admin/lecturers/pending`, `/app/admin/staff`, `/app/admin/accounts`. [Kiểm thử trạng thái tài khoản](../scr/nckh-web/tests/Feature/AccountStatusTest.php) · [Checkpoint BR-XN-19](2026-12-16-br-xn-19.md)
@@ -160,6 +161,13 @@ Màn hình đại diện `/app/notifications`. [Trung tâm thông báo](../scr/n
 
 Màn hình quản lý `/app/school-staff/bieu-mau`. [Mã nguồn quản lý biểu mẫu](../scr/nckh-web/app/Actions/Projects/ManageReferenceTemplate.php) · [Checkpoint BR-XN-18](2026-12-16-br-xn-18.md)
 
+### 3.15. Phân loại sản phẩm dự kiến, thống kê và kết xuất XLSX
+
+- Chủ nhiệm khai báo một hoặc nhiều loại sản phẩm dự kiến khi đăng ký. Có thể nhập số lượng theo loại. Khi nộp thuyết minh bổ sung hoặc hoàn thiện, phân loại được lưu ở bản mới. Hồ sơ lịch sử có thể ở trạng thái Chưa phân loại.
+- Sinh viên xem chỉ số đề tài tham gia, phân biệt chủ nhiệm và thành viên, công việc tiếp theo và kỳ tiến độ sắp đến hạn. GVHD thống kê và xuất danh sách đề tài mình hướng dẫn. Cán bộ xem bốn nhóm thống kê và tải năm báo cáo XLSX. Quản trị viên thống kê và xuất danh sách tài khoản với bộ lọc.
+- Đếm đề tài theo hồ sơ duy nhất, sử dụng thuyết minh theo căn cứ nghiệp vụ, hạn hiện hành sau gia hạn và kết quả đã công bố. Số lượng sản phẩm là dự kiến. XLSX do hệ thống tạo nhằm tra cứu, không có chữ ký hoặc giá trị văn bản chính thức.
+- Phân loại đã được kiểm thử trên SQLite và MySQL biệt lập. MySQL vận hành đã áp dụng cột JSON ở batch 19. Các phiên bản thuyết minh cũ giữ nguyên dữ liệu và hiện **Chưa phân loại** khi giá trị còn trống. [Checkpoint phân loại và thống kê](2026-12-24-phan-loai-thong-ke-xlsx.md).
+
 ## 4. Phân biệt các loại trạng thái khi viết báo cáo
 
 | Loại trạng thái | Ý nghĩa |
@@ -179,7 +187,7 @@ Luồng chính để vẽ sơ đồ trong báo cáo là **Đăng ký tài khoả
 - **Phiên bản và lịch sử.** Lưu phiên bản thuyết minh, lịch, chứng cứ, kết quả nội bộ hoặc công bố, kỳ, lượt, báo cáo, quyết định và biểu mẫu theo logic của từng nhóm. Dữ liệu lịch sử tham chiếu đúng bản và người thực hiện. Các bản công bố được khóa theo từng quy tắc nghiệp vụ.
 - **Tệp và kiểm soát quyền.** Thuyết minh, tài liệu hội đồng, văn bản và minh chứng lưu riêng tư. Đường tải qua Controller kiểm tra quyền, quan hệ với đề tài và trạng thái công bố. Các quy tắc định dạng, dung lượng và phiên bản được kiểm ở máy chủ. Biểu mẫu công khai chỉ tải qua phiên bản đang công bố.
 - **Xác thực và toàn vẹn.** Hệ thống băm mật khẩu, kiểm tra CSRF trên biểu mẫu thay đổi dữ liệu, kiểm tra phiên và quyền mỗi yêu cầu. Các nghiệp vụ thay đổi nhiều dữ liệu dùng giao dịch, có kiểm tra phiên bản và khóa bản ghi ở những bước cần chống thao tác đồng thời. Các luồng tải tệp có xử lý lưu và dọn tệp phù hợp với tình trạng giao dịch.
-- **Vận hành.** Có migration Laravel, bản SQL cấu trúc bàn giao và hướng dẫn hai cách khởi tạo. Bản SQL xuất ngày 17/12/2026 phản ánh mốc 48 migration. Khi dùng mốc SQL đó với mã nguồn hiện tại, đồng bộ đúng 48 migration gốc rồi chạy migration hồ sơ cá nhân mới. Bản SQL cấu trúc phục vụ cài mới. Bản sao dữ liệu và kho tệp dùng để phục hồi và được giữ ngoài repository.
+- **Vận hành.** Có migration Laravel, bản SQL cấu trúc bàn giao và hướng dẫn hai cách khởi tạo. Bản SQL ngày 28/12/2026 phản ánh đủ 51 migration, 44 bảng và 472 cột. Khi nhập bản SQL vào database rỗng, ghi nhận đúng 51 migration đã có trong schema theo hướng dẫn. Cài bằng migration trên MySQL mới tạo ra cùng schema. Bản SQL cấu trúc phục vụ cài mới. Bản sao dữ liệu và kho tệp dùng để phục hồi và được giữ ngoài repository.
 
 Nguồn [thiết kế 36 bảng V2](../setup/design/NCKH_DESIGN_V2/README.md), [hướng dẫn CSDL](../setup/database/README.md), [danh sách route](../scr/nckh-web/routes/web.php) và [migration hồ sơ cá nhân](../scr/nckh-web/database/migrations/2026_12_21_000001_add_profile_and_password_version_to_users_table.php).
 
@@ -187,10 +195,11 @@ Nguồn [thiết kế 36 bảng V2](../setup/design/NCKH_DESIGN_V2/README.md), [
 
 | Hạng mục | Kết quả đã xác nhận |
 | --- | --- |
-| Kiểm thử tự động gần nhất | **291 test, 4.460 assertion đạt** trên PHP 8.4 và SQLite in-memory, với vùng lưu trữ biệt lập. Bộ kiểm thử bao phủ xác thực, quyền theo vai trò, hồ sơ, các bước thẩm định và hoàn thiện, văn bản, tiến độ, gia hạn, nghiệm thu, biểu mẫu và thông báo. |
-| Cơ sở dữ liệu vận hành | MySQL 8.0.30. Kiểm tra `migrate:status` xác nhận **49 migration đã chạy, 0 đang chờ**. Migration hồ sơ cá nhân chỉ bổ sung cột cho bảng `users`, vẫn có 44 bảng. |
-| MySQL biệt lập và trình duyệt | Các checkpoint ghi kết quả kiểm thử theo từng mô-đun. Lần bổ sung hồ sơ đã thử nâng cấp 48 → 49 migration trên MySQL biệt lập. Chrome đã kiểm tra trang hồ sơ và đổi mật khẩu ở desktop và mobile, gồm đăng nhập lại và vô hiệu phiên ở trình duyệt thứ hai. |
-| Giao diện và cài đặt | Blade cache và Vite build đã được kiểm tra khi triển khai. Giao diện đã được rà ở các chiều rộng 390, 768, 1366 và 1920 px trong đợt hoàn thiện UI. CSDL và tệp lưu trữ đã có checkpoint sao lưu và phục hồi thử. |
+| Kiểm thử toàn bộ ngày 28/12/2026 | **301 test, 4.621 assertion đạt** trên PHP 8.4 và SQLite in-memory với storage biệt lập. Bộ kiểm thử bao phủ xác thực, quyền theo vai trò, hồ sơ, thẩm định và hoàn thiện, văn bản, tiến độ, gia hạn, nghiệm thu, biểu mẫu và thông báo. |
+| Cơ sở dữ liệu vận hành ngày 28/12/2026 | MySQL 8.0.30 có **51 Ran, 0 Pending**, 44 bảng và 472 cột. Batch 17 bổ sung hồ sơ cá nhân. Batch 18 bổ sung chỉ mục duy nhất cho mã số sinh viên. Batch 19 áp dụng phân loại sản phẩm. Bản sao đầy đủ đã phục hồi thử trước nâng cấp. |
+| Kiểm thử trên MySQL biệt lập ngày 28/12/2026 | **17 test, 206 assertion đạt** cho đăng ký, chống trùng mã số, phiên bản phân loại, thống kê, phân quyền và XLSX. Dựng mới bằng migration và nhập SQL cấu trúc mới rồi ghi nhận đúng 51 migration cho cùng schema 44 bảng và 472 cột. |
+| Kiểm thử đăng ký sinh viên ngày 28/12/2026 | Chrome tại 390 và 1366 px đã kiểm tra đăng ký, xem mã số và lớp trên hồ sơ, báo lỗi trùng mã và biểu mẫu giảng viên. MySQL biệt lập đã thử thêm và gỡ chỉ mục, giữ tài khoản cũ, cùng các ca đăng ký, nhập lỗi và xung đột khi ghi. |
+| Giao diện và tài nguyên | PHP lint, Blade cache và Vite build đạt trong lần rà soát cuối. Các checkpoint trước ghi nhận Chrome ở 390, 768, 1366 và 1920 px, gồm đổi mật khẩu, vô hiệu phiên cũ, phân quyền và mở các tệp XLSX. |
 
 Các cơ chế đã kiểm thử là phạm vi có thể trình bày trong chương kiểm thử. Mốc thời gian xử lý, khả năng phục vụ tải lớn, tỷ lệ hài lòng người dùng, RPO/RTO và kết quả nghiệm thu chính thức cần số liệu hoặc biên bản riêng nếu đưa vào báo cáo.
 
@@ -198,12 +207,8 @@ Các cơ chế đã kiểm thử là phạm vi có thể trình bày trong chư�
 
 - Kết quả hội đồng, quyết định giao nhiệm vụ, hợp đồng, quyết định gia hạn và văn bản thẩm quyền bắt nguồn từ quy trình bên ngoài. Hệ thống hỗ trợ lưu căn cứ, xử lý hồ sơ và công bố theo quyền. Ngoài phạm vi hiện tại gồm họp, bỏ phiếu hoặc chấm điểm hội đồng trực tuyến, phát hành văn bản pháp lý, ký số và tự cấp các quyết định.
 - Ngoài phạm vi gồm quản lý kinh phí, tạm ứng, giải ngân, quyết toán, thanh lý tài chính, kết nối SSO, tích hợp chuyển hồ sơ tự động sang hệ thống khác và thông báo nghiệp vụ bằng SMS hoặc email.
-- Hiện có tổng hợp tiến độ ở phạm vi đề tài và các bộ lọc nghiệp vụ. Phân hệ thống kê tổng hợp độc lập, tự xuất BM11/BM15 và quy trình tự phục hồi mật khẩu khi quên chưa có luồng sử dụng hoàn chỉnh được xác nhận trong mã nguồn hiện tại.
+- XLSX xét duyệt và tiến độ tham chiếu bố cục BM11 và BM15. Mẫu chính thức ký ban hành và tự phục hồi mật khẩu khi quên nằm ngoài phần đã triển khai.
 - Chỉnh sửa, thay thế hoặc thu hồi quyết định giao nhiệm vụ, hợp đồng sau công bố nằm ngoài luồng hiện hành. Kết quả xét duyệt và nghiệm thu bị khóa sau công bố. Giữ riêng trường hợp hiệu chỉnh quyết định gia hạn có căn cứ và trường hợp nghiệm thu lại hợp lệ.
 - Mã số sinh viên và lớp trên trang cá nhân là dữ liệu chỉ đọc. Chức năng nhập hoặc đồng bộ các trường này qua giao diện quản trị hoặc hệ thống đào tạo cần thiết kế riêng nếu bổ sung.
 - Nhóm route `/prototype/*` là các màn hình nguyên mẫu để đối chiếu thiết kế. Khi chụp ảnh minh họa chương kết quả, ưu tiên chụp trang nghiệp vụ hiện hành bằng tài khoản thử nghiệm.
 - Có thể dùng Use Case, luồng nghiệp vụ, sơ đồ kiến trúc và ERD V2 trong phần phân tích, thiết kế. DFD v0.1 là tài liệu tham khảo lịch sử và nằm ngoài phạm vi thiết kế chính thức.
-
-## 8. Yêu cầu gợi ý khi đính kèm tệp này cho ChatGPT
-
-> Dựa vào tài liệu đính kèm, hãy viết phần khảo sát, phân tích yêu cầu, mô tả chức năng, thiết kế và kết quả kiểm thử cho đồ án “Xây dựng ứng dụng đăng ký đề tài nghiên cứu khoa học của sinh viên dựa trên TailwindCSS và Laravel”. Viết bằng tiếng Việt, giọng văn học thuật dễ hiểu. Hãy mô tả bốn vai trò, quyền chủ nhiệm và thành viên, quy trình từ đăng ký đến kết thúc, các nhánh bổ sung, gia hạn và nghiệm thu lại. Phân biệt tiếp nhận hồ sơ, kết quả xét duyệt, xác nhận thực hiện và nghiệm thu. Bám sát số liệu đã kiểm chứng trong tài liệu. Với thông tin về quy định nhà trường, triển khai thực tế, hiệu năng hoặc khảo sát chưa được cung cấp, đánh dấu chỗ cần bổ sung nguồn thay vì suy diễn. Giữ riêng chức năng hiện có, giới hạn hiện tại và hướng phát triển.

@@ -7,6 +7,8 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Student\StoreProjectRequest;
 use App\Models\Project;
+use App\Models\ProjectDocument;
+use App\Services\Projects\ProposalClassifications;
 use App\Models\ProjectPostReviewSubmission;
 use App\Models\User;
 use App\Support\PostReviewWorkflow;
@@ -18,7 +20,7 @@ use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ProposalClassifications $classifications): View
     {
         $studentId = $request->user()->getKey();
 
@@ -35,6 +37,7 @@ class ProjectController extends Controller
         return view('student.projects.index', [
             'projects' => $projects,
             'studentId' => $studentId,
+            'products' => $classifications->forProjects($projects->getCollection()->where('principal_student_id', $studentId), UserRole::Student),
             'hasUnfinishedProject' => $request->user()->principalProjects()->unfinished()->exists(),
             'unfinishedProjectMessage' => SubmitProject::UNFINISHED_PROJECT_MESSAGE,
         ]);
@@ -53,7 +56,7 @@ class ProjectController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'email']);
 
-        return view('student.projects.create', ['lecturers' => $lecturers]);
+        return view('student.projects.create', ['lecturers' => $lecturers, 'productsReady' => ProjectDocument::supportsProductClassifications()]);
     }
 
     public function store(StoreProjectRequest $request, SubmitProject $submitProject): RedirectResponse
@@ -68,7 +71,7 @@ class ProjectController extends Controller
             ->with('status', 'Đã gửi đăng ký đề tài.');
     }
 
-    public function show(Request $request, int $project, PostReviewWorkflow $workflow): View
+    public function show(Request $request, int $project, PostReviewWorkflow $workflow, ProposalClassifications $classifications): View
     {
         $record = $request->user()->principalProjects()
             ->with([
@@ -116,6 +119,8 @@ class ProjectController extends Controller
 
         return view('student.projects.show', [
             'project' => $record,
+            'productsReady' => ProjectDocument::supportsProductClassifications(),
+            'productLabels' => ProposalClassifications::labels($classifications->forProjects($record->newCollection([$record]), UserRole::Student)[$record->id] ?? []),
             'currentDocument' => $record->documents->sortByDesc('version_number')->first(),
             'latestSchedule' => $latestSchedule,
             'activeSchedule' => $latestSchedule?->event_type !== \App\Enums\ReviewScheduleEventType::Cancelled ? $latestSchedule : null,

@@ -4,13 +4,16 @@
 
 @section('content')
     <div class="mb-6 space-y-2">
-        <a href="{{ $back }}" class="text-sm font-semibold text-blue-700 hover:underline">← Quay lại</a>
-        <h1 class="text-2xl font-bold">Văn bản và thực hiện đề tài</h1>
-        <p class="break-words text-sm text-slate-600">{{ $project->title }}</p>
+        <a href="{{ $back }}" class="portal-action-link">← Quay lại</a>
+        <h1 class="font-bold text-site-footer">Văn bản và thực hiện đề tài</h1>
+        <x-site.project-products :products="$productLabels" class="mt-2" />
+        <p class="max-w-4xl text-slate-700">{{ $project->title }}</p>
         @if ($project->execution_started_on)
-            <a href="{{ route('progress.show', $project) }}" class="inline-block text-sm font-semibold text-blue-700 hover:underline">Kế hoạch và tiến độ</a>
-            <a href="{{ route('extensions.show', $project) }}" class="ml-3 inline-block text-sm font-semibold text-blue-700 hover:underline">Gia hạn đề tài</a>
-            <a href="{{ route('acceptance.show', $project) }}" class="ml-3 inline-block text-sm font-semibold text-blue-700 hover:underline">Nghiệm thu đề tài</a>
+            <div class="flex flex-wrap gap-x-5 gap-y-1">
+                <a href="{{ route('progress.show', $project) }}" class="portal-action-link">Kế hoạch và tiến độ</a>
+                <a href="{{ route('extensions.show', $project) }}" class="portal-action-link">Gia hạn đề tài</a>
+                <a href="{{ route('acceptance.show', $project) }}" class="portal-action-link">Nghiệm thu đề tài</a>
+            </div>
         @endif
     </div>
 
@@ -34,7 +37,7 @@
 
     <div class="grid items-start gap-5 lg:grid-cols-2">
         <section class="min-w-0 space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <h2 class="font-semibold">Quyết định giao nhiệm vụ</h2>
+            <h2 class="portal-section-title">Quyết định giao nhiệm vụ</h2>
             @if ($staff && $links->isEmpty())
                 <a href="{{ route('execution.decisions.create', ['project' => $project->id]) }}" class="inline-block rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white">Ghi nhận quyết định</a>
             @endif
@@ -64,7 +67,7 @@
         </section>
 
         <section class="min-w-0 space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <h2 class="font-semibold">Hợp đồng đã ký</h2>
+            <h2 class="portal-section-title">Hợp đồng đã ký</h2>
             @if ($staff && $validAssignment && ! $hasContract)
                 @include('projects.execution.contract-form', ['draft' => null])
             @endif

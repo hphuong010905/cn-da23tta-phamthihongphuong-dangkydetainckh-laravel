@@ -15,6 +15,18 @@
                 <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required maxlength="255" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
                 @error('name') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
             </div>
+            @if ($role === \App\Enums\UserRole::Student)
+                <div>
+                    <label for="student_code" class="block text-sm font-medium">Mã số sinh viên</label>
+                    <input id="student_code" name="student_code" type="text" value="{{ is_string(old('student_code')) ? old('student_code') : '' }}" required maxlength="50" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
+                    @error('student_code') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="class_name" class="block text-sm font-medium">Lớp</label>
+                    <input id="class_name" name="class_name" type="text" value="{{ is_string(old('class_name')) ? old('class_name') : '' }}" required maxlength="255" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
+                    @error('class_name') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                </div>
+            @endif
             <div>
                 <label for="email" class="block text-sm font-medium">Email</label>
                 <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required maxlength="255" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base focus:border-blue-600 focus:outline-2 focus:outline-blue-600">
@@ -32,6 +44,10 @@
             @foreach (['role', 'approved_at', 'approved_by_user_id', 'email_verified_at'] as $protectedField)
                 @error($protectedField) <p class="text-sm text-red-700">{{ $message }}</p> @enderror
             @endforeach
+            @if ($role === \App\Enums\UserRole::Lecturer)
+                @error('student_code') <p class="text-sm text-red-700">{{ $message }}</p> @enderror
+                @error('class_name') <p class="text-sm text-red-700">{{ $message }}</p> @enderror
+            @endif
             <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700">Tạo tài khoản</button>
         </form>
         <p class="mt-5 text-sm text-slate-600"><a href="{{ route('login') }}" class="font-semibold text-blue-700 hover:underline">Quay lại đăng nhập</a></p>

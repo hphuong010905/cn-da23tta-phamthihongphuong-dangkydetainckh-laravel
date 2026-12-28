@@ -9,6 +9,13 @@ use Illuminate\Validation\Rules\File;
 
 class SubmitProjectRevisionRequest extends FormRequest
 {
+    use ValidatesProductClassifications;
+
+    protected function prepareForValidation(): void
+    {
+        $this->prepareProductClassifications();
+    }
+
     public function authorize(): bool
     {
         return $this->user()?->role === UserRole::Student
@@ -21,7 +28,7 @@ class SubmitProjectRevisionRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        return $this->productClassificationRules() + [
             'proposal_file' => ['required', 'file', File::types(['pdf', 'docx'])->max('10mb'), 'extensions:pdf,docx'],
             'title' => ['prohibited'],
             'principal_student_id' => ['prohibited'],
@@ -37,7 +44,7 @@ class SubmitProjectRevisionRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return $this->productClassificationMessages() + [
             'proposal_file.required' => 'Vui lòng chọn một tệp thuyết minh.',
             'proposal_file.file' => 'Tệp thuyết minh không hợp lệ.',
             'proposal_file.uploaded' => 'Không thể tải tệp thuyết minh. Vui lòng chọn lại tệp.',

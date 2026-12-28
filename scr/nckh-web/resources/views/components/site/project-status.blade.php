@@ -8,4 +8,4 @@
     };
 @endphp
 
-<span {{ $attributes->class(['rounded-full px-3 py-1 text-xs font-semibold', $colors]) }}>{{ $status->label() }}</span>
+<span {{ $attributes->class(['portal-pill', $colors]) }}>{{ $status->label() }}</span>

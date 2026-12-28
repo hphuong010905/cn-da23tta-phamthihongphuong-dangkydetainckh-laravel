@@ -86,6 +86,19 @@ Chủ dự án xác nhận các quy tắc dưới đây. FR-17–19 và UC-13 d�
 - Xóa logic đánh dấu lưu trữ toàn nhóm. Ngừng công bố chỉ áp dụng cho phiên bản đang công khai. Cả hai thao tác chặn đường tải công khai và giữ lịch sử, bản ghi, tệp. Cán bộ có thể đưa nội dung trở lại bằng cách tải tệp thành phiên bản mới và công bố theo quyền.
 - Quy tắc chỉnh sửa này chỉ áp dụng cho biểu mẫu tham khảo. Văn bản và kết quả đã khóa của các nghiệp vụ khác giữ quy tắc tương ứng.
 
+## Phân loại sản phẩm, thống kê và kết xuất ngày 24/12/2026
+
+- Bổ sung `project_documents.product_classifications` JSON nullable. Tám mã ổn định thuộc nhóm khoa học và ứng dụng. Bản đăng ký mới khai báo ít nhất một loại khi schema sẵn sàng. Số lượng là dự kiến và có thể bỏ trống. Dữ liệu cũ giữ nguyên NULL.
+- Ưu tiên thuyết minh gắn với căn cứ giao nhiệm vụ, sau đó căn cứ hoàn thiện được chấp nhận hoặc miễn hoàn thiện, rồi bản được xét duyệt hoặc bản hiện hành. GVHD chỉ xem loại sản phẩm nằm trong phạm vi phiên bản được phép chia sẻ.
+- Đếm đề tài duy nhất. Kết quả hiện hành phải đã công bố, hoàn thành được xác định bằng giai đoạn. Quá hạn chỉ áp dụng với kỳ đã công bố, chưa hủy và chưa có lượt nộp khi qua hạn. Số lượng dự kiến không dùng làm số liệu nghiệm thu thực tế.
+- Quản trị viên thống kê tài khoản, GVHD thống kê đề tài hướng dẫn, cán bộ thống kê tập hồ sơ chung và sinh viên có tổng quan cá nhân. Báo cáo XLSX phục vụ tra cứu. Chi tiết kỹ thuật và đối chiếu mẫu tại [checkpoint triển khai](../../progress-report/2026-12-24-phan-loai-thong-ke-xlsx.md).
+
+## Đăng ký và thông tin cá nhân ngày 28/12/2026
+
+- Sinh viên đăng ký mới phải khai mã số sinh viên và lớp. Mã số được chuẩn hóa và có ràng buộc `UNIQUE` trên `users.student_code`. Tài khoản cũ được giữ dữ liệu hiện có, gồm giá trị NULL.
+- Hai trường hiển thị dưới dạng chỉ đọc ở trang thông tin cá nhân. Xác minh email và thông tin tự khai là hai loại căn cứ riêng.
+- Người dùng đổi mật khẩu cho chính tài khoản. Hệ thống xác nhận mật khẩu hiện tại, áp dụng giới hạn thử và vô hiệu phiên cũ khi đổi thành công.
+
 ## Cần xác minh trước khi thiết kế/code từng module
 
 | Mã | Câu hỏi/đầu vào cần có | Tác động nếu chưa chốt | Người/nguồn xác nhận |

@@ -2,10 +2,10 @@
 @section('title', 'Kế hoạch và tiến độ')
 @section('content')
     <header class="mb-6 space-y-2">
-        <h1 class="text-2xl font-bold">Kế hoạch và tiến độ</h1>
-        <p class="break-words text-slate-700">{{ $project->title }}</p>
+        <h1 class="font-bold text-site-footer">Kế hoạch và tiến độ</h1>
+        <p class="max-w-4xl text-slate-700">{{ $project->title }}</p>
         @if ($project->execution_started_on)
-            <a href="{{ route('acceptance.show', $project) }}" class="inline-block text-sm font-semibold text-blue-700 hover:underline">Nghiệm thu đề tài</a>
+            <a href="{{ route('acceptance.show', $project) }}" class="portal-action-link">Nghiệm thu đề tài</a>
         @endif
         @if ($execution)
             <p class="text-sm text-slate-600">Thời gian thực hiện {{ $project->execution_started_on->format('d/m/Y') }} – {{ $project->current_due_on->format('d/m/Y') }}</p>
@@ -17,7 +17,7 @@
 
     <div class="grid gap-5 xl:grid-cols-2 xl:items-start">
         <section class="min-w-0 space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <h2 class="text-lg font-semibold">Kế hoạch và mốc công việc</h2>
+            <h2 class="portal-section-title">Kế hoạch và mốc công việc</h2>
             @if ($principal && $execution && ($plans->isEmpty() || $plans->first()->planReview))
                 @include('projects.progress.plan-form')
             @endif
@@ -46,7 +46,7 @@
         </section>
 
         <section class="min-w-0 space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <h2 class="text-lg font-semibold">Kỳ báo cáo tiến độ</h2>
+            <h2 class="portal-section-title">Kỳ báo cáo tiến độ</h2>
             @if ($staff)
                 <p class="text-sm text-slate-700">{{ $periods->whereNull('cancelled_at')->filter(fn ($period) => $period->reports->isNotEmpty() && $states[$period->reports->first()->id] === 'received')->count() }} kỳ đã tiếp nhận báo cáo.</p>
             @endif
