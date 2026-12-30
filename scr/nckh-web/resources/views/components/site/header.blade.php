@@ -34,7 +34,7 @@
     } : [];
 @endphp
 
-<header data-portal-header class="border-b border-blue-950/20 bg-site-footer text-white">
+<header data-portal-header class="sticky top-0 z-40 border-b border-blue-950/20 bg-site-footer text-white">
     <div class="portal-container flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
         <x-site.brand :href="$user ? route('home') : route('public.home')" class="max-w-64 xl:max-w-72" inverse />
 
